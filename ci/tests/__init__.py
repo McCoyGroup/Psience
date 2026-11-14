@@ -8,6 +8,9 @@ def load_tests(loader, tests, pattern):
     # Peeves selects test modules before importing them, just as it selects
     # methods afterwards through each module's own load_tests hook.
     harness = sys.modules.get("Peeves.TestUtils")
+    if harness is not None and not hasattr(harness, "ManagedTestLoader"):
+        from inspect import getmodule
+        harness = getmodule(harness.TestManager)
     manager = getattr(getattr(harness, "ManagedTestLoader", None), "manager", None)
     selected = None if manager is None else manager.test_files
     if selected == "All":
@@ -15,9 +18,16 @@ def load_tests(loader, tests, pattern):
     elif isinstance(selected, str):
         selected = selected.split(",")
 
+    if selected is not None:
+        selected = {os.path.splitext(os.path.basename(os.fspath(name).strip()))[0] for name in selected}
+
     for filename in sorted(os.listdir(os.path.dirname(__file__))):
         if not filename.endswith("Tests.py"):
             continue
+        if pattern not in (None, "test*.py"):
+            from fnmatch import fnmatch
+            if not fnmatch(filename, pattern):
+                continue
         name = filename[:-3]
         if selected is not None and name not in selected:
             continue

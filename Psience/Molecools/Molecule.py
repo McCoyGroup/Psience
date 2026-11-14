@@ -4616,12 +4616,13 @@ class Molecule(AbstractMolecule):
                 internals='reembed'
             )
             sim = AIMDSimulator(
-                self.masses,
+                self.atomic_masses,
                 init_pos,
                 lambda c: -potential_function(c, order=1)[1].reshape(c.shape),
                 timestep=timestep,
                 track_kinetic_energy=track_kinetic_energy,
-                track_velocities=track_velocities
+                track_velocities=track_velocities,
+                **etc
             )
         else:
             new = self.modify(potential_derivatives=potential_function(self.coords, order=2)[1:])

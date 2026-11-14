@@ -1,6 +1,6 @@
 import collections, functools, json, os, numpy as np
 import abc
-from McUtils.Data import AtomData, UnitsData
+from McUtils.Data import AtomData, UnitsData, PotentialData
 from McUtils.Zachary import FiniteDifferenceDerivative, RBFDInterpolator
 import McUtils.Numputils as nput
 
@@ -11,6 +11,8 @@ __all__ = [
     "AIMDSimulator",
     "RMSDBiasPotential",
     "PairwisePotential",
+    "CoarseGrainedMapping",
+    "RigidBodyStepPredictor",
     "MDThermostat",
     "MDStepPredictor"
 ]
@@ -36,7 +38,9 @@ class MDThermostat:
     def __init__(self, target_temperature=None, **opts):
         if target_temperature is None:
             raise ValueError(f"{type(self).__name__} requires `target_temperature`")
-        self.target_temperature = target_temperature
+        if np.ndim(target_temperature) != 0 or not np.isfinite(target_temperature) or target_temperature < 0:
+            raise ValueError("target_temperature must be finite and nonnegative")
+        self.target_temperature = float(target_temperature)
         self.opts = opts  # unconsumed kwargs kept around for introspection/debugging
 
     def get_state(self):
@@ -97,7 +101,9 @@ class RescaleThermostat(MDThermostat):
 
     def apply_thermostat(self, positions, velocities, sim=None):
         T = sim._temperature(velocities)
-        scale = np.sqrt(self.target_temperature / T)
+        if self.target_temperature > 0 and np.any(T <= 0):
+            raise ValueError("cannot rescale zero kinetic energy to a positive temperature; supply initial velocities or use Langevin")
+        scale = np.sqrt(np.divide(self.target_temperature, T, out=np.zeros_like(T), where=T > 0))
         scale = np.reshape(scale, scale.shape + (1,) * (velocities.ndim - np.ndim(scale)))
         return positions, velocities * scale
 
@@ -108,23 +114,37 @@ class BerendsenThermostat(MDThermostat):
 
     def __init__(self, target_temperature=None, tau=None, **opts):
         super().__init__(target_temperature=target_temperature, **opts)
+        if tau is not None and (np.ndim(tau) != 0 or not np.isfinite(tau) or tau <= 0):
+            raise ValueError("tau must be finite and positive")
         self.tau = tau  # falls back to 100*dt if unset, resolved at call time
 
     def apply_thermostat(self, positions, velocities, sim=None):
         tau = self.tau if self.tau is not None else 100 * sim.dt
         T = sim._temperature(velocities)
-        lam = np.sqrt(1 + (sim.dt / tau) * (self.target_temperature / T - 1))
+        if self.target_temperature > 0 and np.any(T <= 0):
+            raise ValueError("cannot rescale zero kinetic energy to a positive temperature; supply initial velocities or use Langevin")
+        ratio = np.divide(self.target_temperature, T, out=np.ones_like(T), where=T > 0)
+        factor = 1 + (sim.dt / tau) * (ratio - 1)
+        if np.any(factor < 0):
+            raise ValueError("Berendsen timestep/tau would produce negative kinetic energy")
+        lam = np.sqrt(factor)
         lam = np.reshape(lam, lam.shape + (1,) * (velocities.ndim - np.ndim(lam)))
         return positions, velocities * lam
 
 
 class LangevinThermostat(MDThermostat):
-    """Euler Langevin velocity update; use friction * timestep much smaller than one."""
+    """Exact Ornstein-Uhlenbeck velocity update (friction in inverse atomic time).
+
+    This removes the Euler thermostat's stationary kinetic-energy bias. The
+    force/drift predictor still has its own finite-timestep sampling error.
+    """
     name = 'langevin'
 
     def __init__(self, target_temperature=None, friction=0.01, seed=None, **opts):
         super().__init__(target_temperature=target_temperature, **opts)
-        self.friction = friction
+        if np.ndim(friction) != 0 or not np.isfinite(friction) or friction < 0:
+            raise ValueError("friction must be finite and nonnegative")
+        self.friction = float(friction)
         self._rng = np.random.default_rng(seed)
 
     def apply_thermostat(self, positions, velocities, sim=None):
@@ -134,9 +154,10 @@ class LangevinThermostat(MDThermostat):
         thermal_energy = self.target_temperature * UnitsData.convert(
             "Kelvins", "Hartrees", equivalences=("thermal",)
         )
-        sigma = np.sqrt(2 * gamma * thermal_energy * mass)
+        decay = np.exp(-gamma * sim.dt)
+        sigma = np.sqrt(-np.expm1(-2 * gamma * sim.dt) * thermal_energy / mass)
         rand = self._rng.normal(size=velocities.shape)
-        velocities = velocities + sim.dt * (-gamma * velocities) + np.sqrt(sim.dt) * sigma * rand / mass
+        velocities = decay * velocities + sigma * rand
         return positions, velocities
 
 class MDStepPredictor(metaclass=abc.ABCMeta):
@@ -162,6 +183,14 @@ class MDStepPredictor(metaclass=abc.ABCMeta):
 
     def set_state(self, state):
         pass
+
+    def initialize_simulation(self, sim):
+        """Initialize predictor-specific constraints and degrees of freedom."""
+        pass
+
+    def finalize_step(self, positions, velocities, sim=None):
+        """Restore predictor constraints after a thermostat update."""
+        return positions, velocities
 
     @abc.abstractmethod
     def predict_step(self, positions, velocities, forces, sim=None):
@@ -230,17 +259,14 @@ class PositionVerletStepPredictor(MDStepPredictor):
     """
     Position-Verlet: velocity-centered dual of velocity-Verlet. Same order of
     accuracy and symplectic properties, different bookkeeping (updates
-    velocity at the half-step, position twice per step). Costs the same one
-    force eval/step as velocity-Verlet; included mostly for completeness /
+    velocity at the half-step, position twice per step). Uses two force evaluations per step
+    to also return an endpoint force; included mostly for completeness /
     cases where you specifically want position updates centered on the force
     evaluation point.
     """
     name = 'position-verlet'
 
     def predict_step(self, positions, velocities, forces, sim=None):
-        if forces is None:
-            forces = sim.get_forces(positions)
-
         dt, mass = sim.dt, sim._mass
         mid_positions = sim._recenter(positions + velocities * dt / 2)
 
@@ -248,7 +274,7 @@ class PositionVerletStepPredictor(MDStepPredictor):
         new_velocities = velocities + mid_forces / mass * dt
 
         new_positions = sim._recenter(mid_positions + new_velocities * dt / 2)
-        new_forces = mid_forces  # force at the midpoint stands in for this step
+        new_forces = sim.get_forces(new_positions)  # the public/cache contract is the endpoint force
 
         return new_positions, new_velocities, new_forces
 
@@ -290,120 +316,21 @@ class BeemanStepPredictor(MDStepPredictor):
         return new_positions, new_velocities, new_forces
 
 class InternalCoordinateStepPredictor(MDStepPredictor):
-    """
-    As before, but with `include_curvature=True` this adds the
-    -1/2 qdot^T (dG/dq) qdot term arising from the curvilinear metric,
-    using order-2 Jacobians (d^2q/dx^2) already available via the same
-    `.jacobian(...)` call used for the B-matrix.
+    """Reserved internal-coordinate integrator; incomplete equations are disabled.
 
-    NOTE ON SHAPES: this assumes the same square-ish (n_cartesian ==
-    n_internal) convention your existing get_forces() reshape uses. If your
-    `self._internals` setup uses a genuinely redundant or reduced internal
-    set, the reshapes below will need adjusting to match however
-    `ccs(coords).jacobian(ics, order=2, ...)` actually shapes its output --
-    I haven't been able to verify that against a live run, so treat the
-    tensor-shape bookkeeping here as a first draft to validate, not gospel.
-    A good validation step: finite-difference G(q) numerically and compare
-    to `_dG_dq` before trusting this in production.
+    Internal force callbacks remain supported by ``AIMDSimulator(internals=...)``
+    with the Cartesian velocity-Verlet, position-Verlet, or Beeman predictors.
     """
     name = 'internal-verlet'
 
-    def __init__(self,
-                 include_curvature=False, **opts):
-        super().__init__(**opts)
-        self.include_curvature = include_curvature
-
-    def _get_internals(self, sim, coords):
-        ccs, ics = sim._internals
-        icoords = ccs.convert_coords(coords, ics)
-        if not isinstance(icoords, np.ndarray):
-            icoords = icoords[0]
-        return icoords
-
-    def _get_B(self, sim, coords):
-        ccs, ics = sim._internals
-        B = ccs(coords).jacobian(ics, order=1, all_numerical=True)[0]
-        ncs = np.prod(coords.shape[-2:], dtype=int)
-        return np.reshape(np.moveaxis(B, 1, 0), (len(coords), -1, ncs))
-
-    def _get_dBdx(self, sim, coords):
-        # second Cartesian derivative of the internals: d^2 q_m / dx_j dx_l
-        # shape -> (n_traj, n_internal, n_cartesian, n_cartesian)
-        ccs, ics = sim._internals
-        d2q = ccs(coords).jacobian(ics, order=2, all_numerical=True)[0]
-        ncs = np.prod(coords.shape[-2:], dtype=int)
-        n_traj = len(coords)
-        # mirror the order=1 moveaxis/reshape convention, extended one axis --
-        # VERIFY this against your actual jacobian() output shape before trusting it
-        d2q = np.moveaxis(d2q, 2, 0)  # bring n_traj to front, if it sits at axis 2 like order=1's axis 1
-        return np.reshape(d2q, (n_traj, -1, ncs, ncs))
-
-    def _mass_weighted_pinv(self, sim, B):
-        m_inv = 1 / sim._mass.reshape(len(B), -1)
-        Minv_Bt = B.transpose(0, 2, 1) * m_inv[:, :, np.newaxis]
-        G = B @ Minv_Bt
-        G_inv = np.linalg.pinv(G)
-        return Minv_Bt @ G_inv, G, G_inv
-
-    def _dG_dq(self, sim, coords, B, A):
-        # dB_mj/dq_k = sum_l  d2q[m,j,l] * A[l,k]
-        C = self._get_dBdx(sim, coords)             # (n_traj, n_int_m, n_cart_j, n_cart_l)
-        dB_dq = np.einsum('tmjl,tlk->tmjk', C, A)    # (n_traj, n_int_m, n_cart_j, n_int_k)
-
-        m_inv = 1 / sim._mass.reshape(len(B), -1)    # (n_traj, n_cart_j)
-        # dG_mn/dq_k = sum_j [ dB_mj/dq_k * m_inv_j * B_nj  +  B_mj * m_inv_j * dB_nj/dq_k ]
-        term1 = np.einsum('tmjk,tj,tnj->tmnk', dB_dq, m_inv, B)
-        term2 = np.einsum('tmj,tj,tnjk->tmnk', B, m_inv, dB_dq)
-        return term1 + term2                          # (n_traj, n_int_m, n_int_n, n_int_k)
-
-    def _curvature(self, dG_dq, qdot):
-        # curvature_m = -1/2 * sum_{n,k} qdot_n * dG_mn/dq_k * qdot_k
-        return -0.5 * np.einsum('tmnk,tn,tk->tm', dG_dq, qdot, qdot)
-
-    def _back_transform(self, sim, x0, q_target):
-        x = x0
-        for _ in range(self.max_iters):
-            residual = q_target - self._get_internals(sim, x)
-            if np.max(np.abs(residual)) < self.back_transform_tol:
-                break
-            B = self._get_B(sim, x)
-            A, _, _ = self._mass_weighted_pinv(sim, B)
-            x = sim._recenter(x + (A @ residual.reshape(len(x), -1, 1)).reshape(x.shape))
-        return x
-
-    def _internal_accel(self, sim, coords, velocities, forces):
-        B = self._get_B(sim, coords)
-        A, G, G_inv = self._mass_weighted_pinv(sim, B)
-        q = self._get_internals(sim, coords)
-        qdot = (B @ velocities.reshape(len(coords), -1, 1)).reshape(q.shape)
-        f_int = (B @ (forces / sim._mass).reshape(len(coords), -1, 1)).reshape(q.shape)
-
-        accel = f_int
-        if self.include_curvature:
-            dG_dq = self._dG_dq(sim, coords, B, A)
-            accel = accel + self._curvature(dG_dq, qdot)
-
-        return q, qdot, f_int, accel, B, A
+    def initialize_simulation(self, sim):
+        raise NotImplementedError(
+            "internal-verlet is not validated: its back transform and curvilinear acceleration are incomplete; "
+            "use velocity-verlet with internals=... for internal force callbacks and Cartesian propagation"
+        )
 
     def predict_step(self, positions, velocities, forces, sim=None):
-        if forces is None:
-            forces = sim.get_forces(positions)
-
-        q, qdot, f_int, accel, B, A = self._internal_accel(sim, positions, velocities, forces)
-
-        dt = sim.dt
-        q_new = q + qdot * dt + accel / 2 * dt ** 2
-        new_positions = self._back_transform(sim, positions, q_new)
-
-        new_forces = sim.get_forces(new_positions)
-        _, qdot_new_placeholder, f_int_new, accel_new, B_new, A_new = self._internal_accel(
-            sim, new_positions, velocities, new_forces  # velocities here is a placeholder for qdot estimate below
-        )
-        qdot_new = qdot + (accel + accel_new) / 2 * dt
-
-        new_velocities = (A_new @ qdot_new.reshape(len(positions), -1, 1)).reshape(positions.shape)
-
-        return new_positions, new_velocities, new_forces
+        self.initialize_simulation(sim)
 
 class RMSDBiasPotential:
     """
@@ -649,14 +576,24 @@ class AIMDSimulator:
                  thermostat=None,           # None | str | dict | MDThermostat instance
                  target_temperature=None,   # Kelvin; used as default if `thermostat` doesn't set its own
                  remove_rotation=False,
+                 recenter=True,
                  trajectory_file=None,      # stream frames to this file (see `flush`, `restart`)
                  flush_every=100            # frames held in memory before they are written
                  ):
+        for name, value in [('sampling_rate', sampling_rate), ('flush_every', flush_every)]:
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+        if np.ndim(timestep) != 0 or not np.isfinite(timestep) or timestep <= 0:
+            raise ValueError("timestep must be finite and positive")
         self.masses = np.array([
                 AtomData[a, "Mass"] * UnitsData.convert("AtomicMassUnits", "ElectronMass")
             if isinstance(a, str) else a for a in atoms
         ])
-        coords = np.asanyarray(coordinates)
+        if self.masses.ndim != 1 or len(self.masses) == 0 or not np.all(np.isfinite(self.masses)) or np.any(self.masses <= 0):
+            raise ValueError("masses must be a finite positive one-dimensional array")
+        coords = np.array(coordinates, dtype=float, copy=True)
+        if coords.ndim == 0 or 0 in coords.shape or not np.all(np.isfinite(coords)):
+            raise ValueError("coordinates must be finite with nonempty coordinate axes")
         if coords.ndim == 1:
             coords = coords[np.newaxis]
 
@@ -667,6 +604,10 @@ class AIMDSimulator:
                 coords.shape[-2] == len(self.masses)
             )
         self._atomic_structs = atomic_structures
+        if atomic_structures and (coords.ndim < 2 or coords.shape[-2:] != (len(self.masses), 3)):
+            raise ValueError("atomic coordinates must have shape (..., n_atoms, 3)")
+        if not atomic_structures and coords.shape[-1] != len(self.masses):
+            raise ValueError("regular coordinates require one mass per coordinate")
         if self._atomic_structs:
             if coords.ndim == 2: coords = coords[np.newaxis]
             self._mass = np.expand_dims(self.masses, -1)
@@ -678,6 +619,7 @@ class AIMDSimulator:
             for _ in range(coords.ndim - 2):
                 self._mass = np.expand_dims(self._mass, 0)
         self.coords = coords
+        self._recenter_positions = bool(recenter)
         # for _ in range(coordinates.ndim - 2):
         #     self._mass = np.expand_dims(self._mass, -1)
         if isinstance(velocities, (int, float, np.integer, np.floating)):
@@ -685,6 +627,12 @@ class AIMDSimulator:
         velocities = np.asanyarray(velocities)
         if velocities.ndim < self.coords.ndim:  # same leading axes as the coordinates, so frames stack
             velocities = velocities.reshape((1,) * (self.coords.ndim - velocities.ndim) + velocities.shape)
+        try:
+            velocities = np.broadcast_to(np.asarray(velocities, dtype=float), self.coords.shape).copy()
+        except ValueError as exc:
+            raise ValueError("velocities must broadcast to the coordinate shape") from exc
+        if not np.all(np.isfinite(velocities)):
+            raise ValueError("velocities must be finite")
         self.velocities = velocities
         if isinstance(force_function, RMSDBiasPotential) and internals is not None:
             raise ValueError("RMSDBiasPotential requires a Cartesian force callback (internals=None)")
@@ -730,14 +678,18 @@ class AIMDSimulator:
         )
         self.step_predictor = MDStepPredictor.from_spec(step_predictor)
 
-        if self._atomic_structs:
-            n_dof = 3 * len(self.masses) - 3  # COM removed
-            if remove_rotation:
-                n_dof -= 3
-        else:
-            n_dof = self.coords.shape[-1] * self.coords.shape[-2] if self.coords.ndim > 2 else self.coords.shape[-1]
-        self._n_dof = max(n_dof, 1)
-        self._remove_rotation = remove_rotation
+        self._remove_rotation = bool(remove_rotation)
+        if self._remove_rotation and not self._atomic_structs:
+            raise ValueError("remove_rotation requires Cartesian atomic structures")
+        self._n_dof = 3*len(self.masses) - (3 if recenter else 0) if self._atomic_structs else int(np.prod(self.coords.shape[1:]))
+        self.velocities = self._project_velocities(self.coords, self.velocities)
+        self.step_predictor.initialize_simulation(self)
+        if np.any(np.asarray(self._n_dof) <= 0) and self.thermostat is not None:
+            raise ValueError("a thermostat requires at least one unconstrained degree of freedom; use recenter=False for a free atom")
+        if self.velocity_deque is not None:
+            self.velocity_deque[0] = self.velocities
+        if self.kinetic_energies is not None:
+            self.kinetic_energies[0] = self._ke(self._mass, self.velocities)
         self._ckpt = None
         self.trajectory_file = None
         self._flush_every = flush_every
@@ -800,6 +752,7 @@ class AIMDSimulator:
                 track_velocities=self.velocity_deque is not None,
                 target_temperature=self.target_temperature,
                 remove_rotation=bool(self._remove_rotation),
+                recenter=bool(self._recenter_positions),
                 thermostat=None if self.thermostat is None else self.thermostat.name,
                 step_predictor=self.step_predictor.name
             ))
@@ -807,9 +760,22 @@ class AIMDSimulator:
             ck['state/velocities'] = np.asarray(self.velocities)
             if self._prev_forces is not None:
                 ck['state/forces'] = np.asarray(self._prev_forces)
-            for name, value in self.step_predictor.get_state().items():
+            predictor_state = self.step_predictor.get_state()
+            for name, value in predictor_state.items():
                 ck['state/predictor/' + name] = np.asarray(value)
+            if isinstance(self.force_function, RMSDBiasPotential) and self.force_function._histories is not None:
+                ck['state/bias/history'] = self.force_function._histories
             ck['state/meta'] = _pack_json(dict(
+                forces_valid=self._prev_forces is not None,
+                predictor_keys=list(predictor_state),
+                bias=None if not isinstance(self.force_function, RMSDBiasPotential) else dict(
+                    k=self.force_function.k, height=self.force_function.height, width=self.force_function.width,
+                    stride=self.force_function.stride, mass_weighted=self.force_function.mass_weighted,
+                    masses=None if self.force_function.masses is None else self.force_function.masses.tolist(),
+                    shared_history=self.force_function.shared_history,
+                    pointer=self.force_function._history_pointer, full=self.force_function._full_history,
+                    calls=self.force_function._call_count, version=self.force_function._history_version,
+                    has_history=self.force_function._histories is not None),
                 steps=self.steps,
                 chunks=self._chunks,
                 frames=self._flushed_frames,
@@ -848,8 +814,11 @@ class AIMDSimulator:
             meta = _unpack_json(ckpt['state/meta'])
             coords = np.array(ckpt['state/coords'])
             velocities = np.array(ckpt['state/velocities'])
-            forces = np.array(ckpt['state/forces']) if 'state/forces' in keys else None
-            predictor_state = {k.rsplit('/', 1)[-1]: np.array(ckpt[k]) for k in keys if k.startswith('state/predictor/')}
+            forces = np.array(ckpt['state/forces']) if meta.get('forces_valid', 'state/forces' in keys) else None
+            bias_state = meta.get('bias')
+            bias_history = np.array(ckpt['state/bias/history']) if bias_state is not None and bias_state['has_history'] else None
+            predictor_state = {k.rsplit('/', 1)[-1]: np.array(ckpt[k]) for k in keys if k.startswith('state/predictor/')
+                               and ('predictor_keys' not in meta or k.rsplit('/', 1)[-1] in meta['predictor_keys'])}
         opts = dict(
             atoms=config['masses'],
             coordinates=coords,
@@ -861,7 +830,8 @@ class AIMDSimulator:
             timestep=config['timestep'],
             sampling_rate=config['sampling_rate'],
             target_temperature=config['target_temperature'],
-            remove_rotation=config['remove_rotation']
+            remove_rotation=config['remove_rotation'],
+            recenter=config.get('recenter', True)
         )
         opts.update(overrides)
         sim = cls(**opts)
@@ -876,6 +846,23 @@ class AIMDSimulator:
             sim.kinetic_energies.clear()
         if sim.velocity_deque is not None:
             sim.velocity_deque.clear()
+        if bias_state is not None:
+            if not isinstance(force_function, RMSDBiasPotential):
+                raise ValueError("restart requires the same RMSDBiasPotential")
+            for name in ('k', 'height', 'width', 'stride', 'mass_weighted', 'shared_history', 'masses'):
+                if not np.array_equal(getattr(force_function, name), bias_state[name]):
+                    raise ValueError(f"restart requires the same bias {name}")
+            force_function.reset()
+            if bias_history is not None:
+                force_function.get_weights(coords)
+            force_function._histories = bias_history
+            force_function._history_pointer = bias_state['pointer']
+            force_function._full_history = bias_state['full']
+            force_function._call_count = bias_state['calls']
+            force_function._history_version = bias_state['version']
+            sim._prev_bias_version = force_function._history_version
+        elif isinstance(force_function, RMSDBiasPotential):
+            raise ValueError("the saved simulation did not record a bias state; resume with the original unbiased callback")
         sim.steps = meta['steps']
         sim._prev_forces = forces
         if sim.thermostat is not None:
@@ -902,7 +889,8 @@ class AIMDSimulator:
         ke = self._ke(self._mass, vels)
         # Equipartition: T = 2 K / (n_dof k_B), with kinetic energy in Hartrees.
         boltzmann = UnitsData.convert("Kelvins", "Hartrees", equivalences=("thermal",))
-        return 2 * ke / (self._n_dof * boltzmann)
+        return np.divide(2*ke, np.asarray(self._n_dof)*boltzmann,
+                         out=np.zeros_like(ke), where=np.asarray(self._n_dof) > 0)
 
     @classmethod
     def mode_energies_to_velocities(cls, modes, masses, energy_splits, inverse=None):
@@ -950,8 +938,12 @@ class AIMDSimulator:
             forces = self.force_function(icoords)
             jacs = ccs(coords).jacobian(ics, order=1, all_numerical=True)[0] #dRdX?
             ncs = np.prod(coords.shape[-2:], dtype=int)
-            jacs = np.reshape(np.moveaxis(jacs, 1, 0), (len(coords), ncs, ncs))
-            forces = jacs@forces.reshape((len(coords), ncs, 1))
+            # Numerical Jacobians put the Cartesian derivative index first,
+            # and squeeze a singleton walker axis. Restore it before moving
+            # axes; otherwise a one-walker run permutes atom and input axes.
+            nwalkers = int(np.prod(coords.shape[:-2]))
+            jacs = np.moveaxis(np.reshape(jacs, (ncs, nwalkers, -1)), 0, 1)
+            forces = jacs @ np.asarray(forces).reshape((nwalkers, -1, 1))
             forces = forces.reshape(coords.shape)
             # raise Exception(forces.shape)
         else:
@@ -959,25 +951,55 @@ class AIMDSimulator:
                 forces = self.force_function.forces(coords)
             else:
                 forces = self.force_function(coords)
+        forces = np.asarray(forces, dtype=float)
+        if forces.shape != coords.shape or not np.all(np.isfinite(forces)):
+            raise ValueError("force callback must return finite forces with the coordinate shape")
         return forces
 
     def _recenter(self, coords):
-        if self._atomic_structs:
-            com = np.tensordot(self.masses, coords, axes=[0, -2]) / np.sum(self._mass)
-            coords = coords - com[:, np.newaxis, :]
+        if self._atomic_structs and self._recenter_positions:
+            coords = coords - nput.center_of_mass(coords, self.masses)[..., None, :]
         return coords
+
+    def _project_velocities(self, coords, velocities):
+        """Enforce the frame constraints used in the temperature denominator."""
+        if not self._atomic_structs:
+            return velocities
+        if self._remove_rotation:
+            projector, modes = nput.translation_rotation_projector(coords, self.masses, return_modes=True)
+            original_com = nput.center_of_mass(velocities, self.masses)[..., None, :]
+            projected = (projector @ velocities.reshape(coords.shape[:-2] + (-1, 1))).reshape(coords.shape)
+            if not self._recenter_positions:
+                projected = projected + original_com
+            # Linear molecules have two rotational modes, atoms have none.
+            ranks = np.linalg.matrix_rank(modes)
+            self._n_dof = 3*len(self.masses) - ranks + (0 if self._recenter_positions else 3)
+        elif self._recenter_positions:
+            projected = velocities - nput.center_of_mass(velocities, self.masses)[..., None, :]
+        else:
+            return velocities
+        # Do not perturb already-constrained velocities on a restart.
+        scale = np.max(np.abs(velocities), axis=(-2, -1), keepdims=True)
+        close = np.max(np.abs(projected-velocities), axis=(-2, -1), keepdims=True) <= 256*np.finfo(float).eps*np.maximum(scale, np.finfo(float).tiny)
+        return np.where(close, velocities, projected)
 
     def step(self):
         forces = self._prev_forces
         bias = self.force_function if isinstance(self.force_function, RMSDBiasPotential) else None
         if bias is not None and self._prev_bias_version != bias._history_version:
             forces = None
+            if isinstance(self.step_predictor, BeemanStepPredictor):
+                self.step_predictor.set_state({})
         coords, vels, forces_new = self.step_predictor.predict_step(
             self.coords, self.velocities, forces, sim=self
         )
 
+        vels = self._project_velocities(coords, vels)
         if self.thermostat is not None:
             coords, vels = self.thermostat.apply_thermostat(coords, vels, sim=self)
+
+        coords, vels = self.step_predictor.finalize_step(coords, vels, sim=self)
+        vels = self._project_velocities(coords, vels)
 
         self._prev_forces = forces_new
         self.velocities = vels
@@ -989,14 +1011,15 @@ class AIMDSimulator:
             # next step must recompute them against the new potential.
             if bias.advance(coords):
                 self._prev_forces = None
+                if isinstance(self.step_predictor, BeemanStepPredictor):
+                    self.step_predictor.set_state({})
             self._prev_bias_version = bias._history_version
 
         return coords, vels, forces_new
 
-    @staticmethod
-    def _ke(_mass, v):
-        # _mass and v are 2D b.c. atomic structs
-        return 1 / 2 * np.sum(np.sum(_mass * v ** 2, axis=-1), axis=-1)
+    def _ke(self, _mass, v):
+        axes = (-2, -1) if self._atomic_structs else tuple(range(1, v.ndim))
+        return .5 * np.sum(_mass * v**2, axis=axes)
     def propagate(self, num_steps=1):
 
         for _ in range(num_steps):
@@ -1016,7 +1039,7 @@ class AIMDSimulator:
                             equilibration_steps=None,
                             interpolator_class=None, eckart_embed=True, reference=None, **interpolator_options):
 
-        traj = np.array(self.trajectory)
+        traj = self._read_frames('coords', self.trajectory)
         if equilibration_steps is not None:
             traj = traj[equilibration_steps:]
         traj = traj.reshape((-1,) + traj.shape[-2:])
@@ -1027,7 +1050,7 @@ class AIMDSimulator:
         # must not deposit new hills or mix histories across flattened walkers.
         physical_force_function = (
             self.force_function.force_function
-            if isinstance(self.force_function, RMSDBiasPotential) else self.force_function
+            if isinstance(self.force_function, RMSDBiasPotential) else self.get_forces
         )
 
         # if clustering_criterion > ...:
@@ -1179,93 +1202,644 @@ def _unpack_json(array):
 
 
 class PairwisePotential:
-    def __init__(self, fun, deriv=None):
+    """Radial pair interactions on ``(..., n, dimension)`` coordinates.
+
+    ``fun(r, **parameters)`` and its radial derivative are vectorized over
+    pairs. A PotentialData name (e.g. ``'LennardJonesPotential'``) uses that
+    record's analytic first derivative. Type parameters are mixed only by
+    explicit rules; unordered pair overrides take precedence. An explicit
+    pair list can select bonds, and exclusions remove nonbonded pairs.
+
+    A finite cutoff uses McUtils' sparse BVH/Verlet search. ``switch_start``
+    enables a C2 quintic energy switch, including its force contribution.
+    Omitting it makes the cutoff hard. A box specifies fixed orthorhombic
+    minimum-image boundaries and requires a finite cutoff.
+
+    For compatibility, ``eval``/``__call__`` return the full incident pair
+    energy at each particle. ``energy`` counts each pair once. ``forces``
+    returns Cartesian forces, ready for AIMDSimulator. All units are supplied
+    by the caller; use Bohr, Hartree and electron masses with atomic-time MD.
+    """
+    def __init__(self, fun, deriv=None, *, parameters=None, particle_types=None,
+                 type_parameters=None, pair_parameters=None, mixing_rules=None,
+                 pairs=None, exclusions=None, cutoff=None, switch_start=None,
+                 skin=0., box=None):
+        if isinstance(fun, str):
+            fun = PotentialData[fun]
+            if deriv is None:
+                def deriv(r, **params):
+                    return fun(r, deriv_order=1, **params)[1]
         self.fun = fun
         if deriv is None:
-            if hasattr(deriv, 'deriv'):
-                fun.deriv()
-            else:
-                deriv = self.numerical_deriv(fun)
+            deriv = fun.deriv() if hasattr(fun, 'deriv') else self.numerical_deriv(fun)
+        if not callable(fun) or not callable(deriv):
+            raise TypeError('potential and radial derivative must be callable')
         self.deriv = deriv
-        self._inds = None # to cache indices when applied to same-shape data
+        self.parameters = {} if parameters is None else dict(parameters)
+        self.particle_types = None if particle_types is None else tuple(particle_types)
+        self.type_parameters = {} if type_parameters is None else {k: dict(v) for k, v in type_parameters.items()}
+        self.mixing_rules = {} if mixing_rules is None else dict(mixing_rules)
+        self.pair_parameters = {}
+        for pair, values in ({} if pair_parameters is None else pair_parameters).items():
+            if len(pair) != 2:
+                raise ValueError('type-pair parameters require two labels')
+            key = frozenset(pair)
+            if key in self.pair_parameters:
+                raise ValueError('duplicate unordered type-pair parameters')
+            self.pair_parameters[key] = dict(values)
+        if (self.type_parameters or self.pair_parameters) and self.particle_types is None:
+            raise ValueError('type parameters require particle_types')
+        if self.particle_types is not None:
+            labels = list(dict.fromkeys(self.particle_types))
+            self._labels = labels
+            codes = {label: i for i, label in enumerate(labels)}
+            self._type_codes = np.array([codes[label] for label in self.particle_types], dtype=int)
+        self.pairs = self._index_pairs(pairs, 'pairs')
+        self.exclusions = self._index_pairs(exclusions, 'exclusions')
+        self.cutoff = None if cutoff is None else float(cutoff)
+        if self.cutoff is not None and (not np.isfinite(self.cutoff) or self.cutoff <= 0):
+            raise ValueError('cutoff must be finite and positive')
+        self.switch_start = None if switch_start is None else float(switch_start)
+        if self.switch_start is not None and (self.cutoff is None or not np.isfinite(self.switch_start)
+                                              or not 0 <= self.switch_start < self.cutoff):
+            raise ValueError('switch_start must satisfy 0 <= switch_start < cutoff')
+        self.skin = float(skin)
+        if not np.isfinite(self.skin) or self.skin < 0:
+            raise ValueError('skin must be finite and nonnegative')
+        self.box = None if box is None else np.array(box, dtype=float, copy=True)
+        if box is not None and cutoff is None:
+            raise ValueError('periodic interactions require a finite minimum-image cutoff')
+        self._neighbors = []
+        self._neighbor_config = None
+        self._all_pairs = None
+
+    @staticmethod
+    def _index_pairs(pairs, name):
+        if pairs is None:
+            return None
+        pairs = np.asarray(pairs)
+        if pairs.size == 0:
+            return np.empty((0, 2), dtype=int)
+        if pairs.ndim != 2 or pairs.shape[1] != 2 or not np.issubdtype(pairs.dtype, np.integer):
+            raise ValueError(name + ' must be an integer (n, 2) array')
+        pairs = np.sort(pairs, axis=1)
+        if np.any(pairs < 0) or np.any(pairs[:, 0] == pairs[:, 1]) or len(np.unique(pairs, axis=0)) != len(pairs):
+            raise ValueError(name + ' must contain unique nonnegative pairs of distinct indices')
+        return pairs.copy()
 
     @classmethod
     def numerical_deriv(cls, fun, step_size=.01):
         @functools.wraps(fun)
-        def deriv(dists):
-            return (fun(dists + step_size) - fun(dists - step_size)) / (2 * step_size)
+        def deriv(dists, **parameters):
+            return (fun(dists + step_size, **parameters) - fun(dists - step_size, **parameters)) / (2 * step_size)
         return deriv
 
-    def _get_inds_cached(self, coords):
-        if self._inds is not None and len(coords) != self._inds[0]:
-            self._inds = None
-        if self._inds is None:
-            row_inds, col_inds = np.triu_indices(len(coords), k=1)
-            _, row_map = np.unique(row_inds, return_index=True) # One element less than the coords
-            sorting = np.argsort(col_inds)
-            _, col_map = np.unique(col_inds, return_index=True) # One element less than the coords
-            self._inds = [len(coords), (row_inds, col_inds, row_map, sorting, col_map)]
-        return self._inds[1]
+    def _parameters_for(self, a, b):
+        result = dict(self.parameters)
+        override = self.pair_parameters.get(frozenset((a, b)), {})
+        left, right = self.type_parameters.get(a, {}), self.type_parameters.get(b, {})
+        for name in (left.keys() | right.keys()) - override.keys():
+            x, y = left.get(name, result.get(name)), right.get(name, result.get(name))
+            if x is None or y is None:
+                raise ValueError('missing type parameter {!r} for {!r}, {!r}'.format(name, a, b))
+            if a == b:
+                value = x
+            else:
+                rule = self.mixing_rules.get(name)
+                if rule == 'arithmetic':
+                    value = (x + y) / 2
+                elif rule == 'geometric':
+                    if x < 0 or y < 0:
+                        raise ValueError('geometric mixing requires nonnegative parameters')
+                    value = np.sqrt(x) * np.sqrt(y)
+                elif callable(rule):
+                    value = rule(x, y)
+                else:
+                    raise ValueError('an explicit mixing rule or pair override is required for ' + name)
+            result[name] = value
+        result.update(override)
+        return result
+
+    def _parameter_groups(self, pairs):
+        if self.particle_types is None:
+            yield np.arange(len(pairs)), self.parameters
+        else:
+            codes = np.sort(self._type_codes[pairs], axis=1)
+            unique, inverse = np.unique(codes, axis=0, return_inverse=True)
+            for group, (a, b) in enumerate(unique):
+                yield np.flatnonzero(inverse == group), self._parameters_for(self._labels[a], self._labels[b])
+
+    def _geometry(self, coords, walker, nwalkers):
+        n = len(coords)
+        for pairs in (self.pairs, self.exclusions):
+            if pairs is not None and pairs.size and pairs.max() >= n:
+                raise ValueError('pair index exceeds the number of particles')
+        if self.cutoff is not None and self.pairs is None:
+            config = (nwalkers, n, coords.shape[1], self.cutoff, self.skin,
+                      None if self.box is None else tuple(np.ravel(self.box)))
+            if self._neighbor_config != config:
+                self._neighbors = [nput.NeighborList(self.cutoff, skin=self.skin, box=self.box) for _ in range(nwalkers)]
+                self._neighbor_config = config
+            pairs, diffs, distances = self._neighbors[walker].geometry(coords)
+        else:
+            if self.pairs is not None:
+                pairs = self.pairs
+            else:
+                if self._all_pairs is None or self._all_pairs[0] != n:
+                    self._all_pairs = n, np.stack(np.triu_indices(n, 1), axis=-1)
+                pairs = self._all_pairs[1]
+            diffs = coords[pairs[:, 0]] - coords[pairs[:, 1]]
+            if self.box is not None:
+                box = np.asarray(self.box, dtype=float)
+                if box.ndim == 0:
+                    box = np.full(coords.shape[1], float(box))
+                if box.shape != (coords.shape[1],) or not np.all(np.isfinite(box)) or np.any(box <= 0):
+                    raise ValueError('box must be positive orthorhombic lengths')
+                if self.cutoff > box.min() / 2:
+                    raise ValueError('minimum-image cutoff must not exceed half the shortest box length')
+                diffs -= box * np.rint(diffs / box)
+            distances = np.linalg.norm(diffs, axis=-1)
+            if self.cutoff is not None:
+                keep = distances < self.cutoff
+                pairs, diffs, distances = pairs[keep], diffs[keep], distances[keep]
+        if self.exclusions is not None and len(self.exclusions) and len(pairs):
+            excluded = self.exclusions[:, 0].astype(np.int64) * n + self.exclusions[:, 1]
+            keep = ~np.isin(pairs[:, 0].astype(np.int64) * n + pairs[:, 1], excluded)
+            pairs, diffs, distances = pairs[keep], diffs[keep], distances[keep]
+        if np.any(distances == 0):
+            raise ValueError('interacting particles must not coincide')
+        return pairs, diffs, distances
+
+    @staticmethod
+    def _values(values, shape):
+        values = np.broadcast_to(np.asarray(values, dtype=float), shape)
+        if not np.all(np.isfinite(values)):
+            raise ValueError('pair energies and derivatives must be finite')
+        return values
+
+    def _evaluate(self, coords, with_forces=False):
+        coords = np.asarray(coords, dtype=float)
+        if coords.ndim < 2 or coords.shape[-1] == 0 or not np.all(np.isfinite(coords)):
+            raise ValueError('coordinates must have finite (..., n, dimension) shape')
+        n, dimension = coords.shape[-2:]
+        if self.particle_types is not None and len(self.particle_types) != n:
+            raise ValueError('particle_types must have one label per particle')
+        batch = coords.shape[:-2]
+        nwalkers = int(np.prod(batch)) if batch else 1
+        flat = coords.reshape((nwalkers, n, dimension))
+        energies = np.zeros((nwalkers, n))
+        forces = np.zeros_like(flat) if with_forces else None
+        for walker, current in enumerate(flat):
+            pairs, diffs, distances = self._geometry(current, walker, nwalkers)
+            if not len(pairs):
+                continue
+            for indices, parameters in self._parameter_groups(pairs):
+                r = distances[indices]
+                values = self._values(self.fun(r, **parameters), r.shape)
+                derivative = self._values(self.deriv(r, **parameters), r.shape) if with_forces else None
+                if self.switch_start is not None:
+                    width = self.cutoff - self.switch_start
+                    t = np.clip((r - self.switch_start) / width, 0., 1.)
+                    switch = 1 - 10*t**3 + 15*t**4 - 6*t**5
+                    ds = (-30*t**2 + 60*t**3 - 30*t**4) / width
+                    if with_forces:
+                        derivative = derivative * switch + values * ds
+                    values = values * switch
+                i, j = pairs[indices].T
+                np.add.at(energies[walker], i, values)
+                np.add.at(energies[walker], j, values)
+                if with_forces:
+                    pair_force = -derivative[:, None] * diffs[indices] / r[:, None]
+                    np.add.at(forces[walker], i, pair_force)
+                    np.add.at(forces[walker], j, -pair_force)
+        return energies.reshape(batch + (n,)), None if forces is None else forces.reshape(coords.shape)
 
     def eval(self, coords):
-        row_inds, col_inds, row_map, col_sort, col_map = self._get_inds_cached(coords)
-        pot = self.fun
+        return self._evaluate(coords)[0]
 
-        # compute unsigned force for each pair
-        diffs = coords[row_inds] - coords[col_inds]
-        dists = np.linalg.norm(diffs, axis=1)
-        pot_vals = pot(dists)
-
-        # print(row_map)
-
-        # now reduce over different chunks for the positive contribs...
-        pos_chunks = np.add.reduceat(
-            pot_vals,
-            row_map
-        )
-        neg_chunks = np.add.reduceat(
-            pot_vals[col_sort],
-            col_map
-        )
-
-        return np.concatenate(
-            [
-                pos_chunks[:1],
-                pos_chunks[1:] + neg_chunks[:-1],
-                pos_chunks[-1:]
-            ],
-            axis=0
-        )
+    def energy(self, coords):
+        return np.sum(self.eval(coords), axis=-1) / 2
 
     def forces(self, coords):
-        row_inds, col_inds, row_map, col_sort, col_map = self._get_inds_cached(coords)
-        pot_deriv = self.deriv
+        return self._evaluate(coords, with_forces=True)[1]
 
-        # compute unsigned force for each pair
-        diffs = coords[row_inds] - coords[col_inds]
-        dists = np.linalg.norm(diffs, axis=1)
-        base_force = pot_deriv(dists)
-        normals = diffs / dists[:, np.newaxis]
-        force_list = -normals * base_force[:, np.newaxis]
+    def energy_and_forces(self, coords):
+        energies, forces = self._evaluate(coords, with_forces=True)
+        return np.sum(energies, axis=-1) / 2, forces
 
-        # now reduce over different chunks for the positive contribs...
-        pos_chunks = np.add.reduceat(
-            force_list,
-            row_map
-        )
-        neg_chunks = np.add.reduceat(
-            force_list[col_sort],
-            col_map
-        )
-
-        return np.concatenate(
-            [
-                pos_chunks[:1],
-                pos_chunks[1:] - neg_chunks[:-1],
-                pos_chunks[-1:]
-            ],
-            axis=0
-        )
+    def evaluate(self, coords, order=None):
+        if order is None:
+            return self.energy(coords)
+        if order == 0:
+            return [self.energy(coords)]
+        if order == 1:
+            energy, forces = self.energy_and_forces(coords)
+            return [energy, -forces]
+        raise NotImplementedError('Cartesian pair-potential derivatives support orders 0 and 1')
 
     def __call__(self, coords):
         return self.eval(coords)
+
+
+class CoarseGrainedMapping:
+    """One coupled system of point beads and rigid reference fragments.
+
+    groups partition the source atoms. rigid is a bool or one Boolean per group.
+    A bead group collapses to one site with summed mass. A rigid group retains
+    its reference interaction sites and rotational inertia. Numeric masses use
+    electron masses; coordinates use unwrapped Bohr coordinates with AIMD.
+    Generic frame fitting, wrench/velocity mechanics and rotation live in
+    McUtils.Numputils; this class owns the molecular grouping and site layout.
+    """
+    def __init__(self, groups, masses, *, reference_coordinates=None, rigid=None):
+        self.atom_masses = np.array(masses, dtype=float, copy=True)
+        if (self.atom_masses.ndim != 1 or not len(self.atom_masses)
+                or not np.all(np.isfinite(self.atom_masses)) or np.any(self.atom_masses <= 0)):
+            raise ValueError('atom masses must be a nonempty positive finite vector')
+        parsed = []
+        for group in groups:
+            indices = np.asarray(group)
+            if indices.ndim != 1 or not len(indices) or not np.issubdtype(indices.dtype, np.integer):
+                raise ValueError('each group must be a nonempty sequence of integer atom indices')
+            parsed.append(indices.copy())
+        if not parsed or not np.array_equal(np.sort(np.concatenate(parsed)), np.arange(len(self.atom_masses))):
+            raise ValueError('groups must partition all atoms exactly once')
+        self.groups = tuple(parsed)
+        self.masses = np.array([self.atom_masses[g].sum() for g in self.groups])
+        self.rigid_groups = self._rigidity(rigid, reference_coordinates is not None)
+        self._atom_groups = np.empty(len(self.atom_masses), dtype=int)
+        kept = np.zeros(len(self.atom_masses), dtype=bool)
+        for bead, group in enumerate(self.groups):
+            self._atom_groups[group] = bead
+            kept[group if self.rigid_groups[bead] else [group.min()]] = True
+        self._retained_indices = np.flatnonzero(kept)
+        source_to_site = np.full(len(kept), -1, dtype=int)
+        source_to_site[kept] = np.arange(kept.sum())
+        self.site_groups = tuple(source_to_site[g] if self.rigid_groups[b]
+                                 else np.array([source_to_site[g.min()]]) for b, g in enumerate(self.groups))
+        self.site_masses = np.zeros(kept.sum())
+        self.site_sources = self._retained_indices.copy()  # -1 marks a collapsed bead.
+        self._site_groups = np.empty(kept.sum(), dtype=int)
+        for bead, (group, sites) in enumerate(zip(self.groups, self.site_groups)):
+            self.site_masses[sites] = self.atom_masses[group] if self.rigid_groups[bead] else self.masses[bead]
+            self._site_groups[sites] = bead
+            if not self.rigid_groups[bead]:
+                self.site_sources[sites] = -1
+        self.reference_coordinates = None
+        self.body_coordinates = np.zeros((len(self.atom_masses), 3))
+        self.moments = np.zeros((len(self.groups), 3))
+        if reference_coordinates is not None:
+            reference = np.asarray(reference_coordinates, dtype=float)
+            if reference.shape != (len(self.atom_masses), 3) or not np.all(np.isfinite(reference)):
+                raise ValueError('reference_coordinates must describe one finite source configuration')
+            self.reference_coordinates = reference.copy()
+            for bead, group in enumerate(self.groups):
+                if self.rigid_groups[bead]:
+                    self.moments[bead], frame = nput.rigid_body_frame(reference[group], self.atom_masses[group])
+                    self.body_coordinates[group] = frame.coords
+        self.rotational_dofs = np.count_nonzero(self.moments, axis=-1)
+
+    def _rigidity(self, rigid, default):
+        flags = np.asarray(default if rigid is None else rigid)
+        if flags.dtype != np.dtype(bool):
+            raise ValueError('rigid must be a bool or one Boolean flag per group')
+        if flags.ndim == 0:
+            return np.full(len(self.groups), bool(flags), dtype=bool)
+        if flags.shape != (len(self.groups),):
+            raise ValueError('rigid must have one Boolean flag per group')
+        return flags.copy()
+
+    @classmethod
+    def from_molecule(cls, molecule, groups=None, *, rigid=False):
+        """Use fragments or explicit groups; rigid can select groups individually."""
+        flags = np.asarray(rigid)
+        if flags.dtype != np.dtype(bool):
+            raise ValueError('rigid must be a bool or one Boolean flag per group')
+        return cls(molecule.fragment_indices if groups is None else groups, molecule.atomic_masses,
+                   reference_coordinates=molecule.coords if np.any(flags) else None, rigid=flags)
+
+    def _atomic_array(self, values):
+        values = np.asarray(values, dtype=float)
+        if (values.ndim < 2 or values.shape[-1] != 3
+                or values.shape[-2] not in (len(self.atom_masses), len(self.site_masses))
+                or not np.all(np.isfinite(values))):
+            raise ValueError('arrays must have finite (..., source atoms or simulation sites, 3) shape')
+        return values
+
+    def _layout(self, values):
+        if values.shape[-2] == len(self.atom_masses):
+            return self.groups, self.atom_masses
+        return self.site_groups, self.site_masses
+
+    def _paired_arrays(self, coordinates, values):
+        coordinates, values = self._atomic_array(coordinates), self._atomic_array(values)
+        if coordinates.shape[-2:] != values.shape[-2:]:
+            raise ValueError('coordinates and vectors must use the same site representation')
+        return np.broadcast_arrays(coordinates, values)
+
+    def _bead_array(self, values, name):
+        values = np.asarray(values, dtype=float)
+        if values.ndim < 2 or values.shape[-2:] != (len(self.groups), 3) or not np.all(np.isfinite(values)):
+            raise ValueError(name + ' must have finite (..., ngroups, 3) shape')
+        return values
+
+    def _require_reference(self):
+        if np.any(self.rigid_groups) and self.reference_coordinates is None:
+            raise ValueError('rigid groups require reference_coordinates or from_molecule(..., rigid=...)')
+
+    def to_simulation(self, values):
+        """Reduce source positions/velocities to retained rigid sites and point beads.
+
+        Simulation sites follow retained source-index order. site_groups maps
+        each user group to those indices; site_sources is -1 for a collapsed bead.
+        Already-reduced arrays are accepted. This linear map is not a force map.
+        """
+        values = self._atomic_array(values)
+        if values.shape[-2] != len(self.atom_masses):
+            return values.copy()
+        result = values[..., self._retained_indices, :].copy()
+        for bead, group in enumerate(self.groups):
+            if not self.rigid_groups[bead]:
+                result[..., self.site_groups[bead][0], :] = nput.center_of_mass(values[..., group, :], self.atom_masses[group])
+        return result
+
+    def map_positions(self, coordinates):
+        """Centers in group order, from source coordinates or simulation sites."""
+        coordinates = self._atomic_array(coordinates)
+        groups, masses = self._layout(coordinates)
+        if all(len(g) == 1 for g in groups):
+            return coordinates[..., [g[0] for g in groups], :]
+        return np.stack([nput.center_of_mass(coordinates[..., g, :], masses[g]) for g in groups], axis=-2)
+
+    def map_velocities(self, velocities):
+        return self.map_positions(velocities)
+
+    def map_forces(self, forces):
+        forces = self._atomic_array(forces)
+        groups, _ = self._layout(forces)
+        return np.stack([forces[..., g, :].sum(axis=-2) for g in groups], axis=-2)
+
+    def pullback_forces(self, bead_forces, *, representation='source'):
+        """COM-Jacobian transpose; choose source atoms or reduced simulation sites."""
+        forces = self._bead_array(bead_forces, 'forces')
+        if representation == 'source':
+            group_ids, masses = self._atom_groups, self.atom_masses
+        elif representation == 'simulation':
+            group_ids, masses = self._site_groups, self.site_masses
+        else:
+            raise ValueError('representation must be source or simulation')
+        return forces[..., group_ids, :]*(masses/self.masses[group_ids])[:, None]
+
+    def map_orientations(self, coordinates, *, check=True):
+        """Body-to-lab rotations in group order; point beads have identity orientation."""
+        self._require_reference()
+        coordinates = self._atomic_array(coordinates)
+        groups, masses = self._layout(coordinates)
+        rotations = []
+        for bead, (source, current) in enumerate(zip(self.groups, groups)):
+            if self.rigid_groups[bead]:
+                rotation = nput.rigid_body_orientations(self.body_coordinates[source], coordinates[..., current, :],
+                                                       masses[current], moments=self.moments[bead], check=check)
+            else:
+                rotation = np.broadcast_to(np.eye(3), coordinates.shape[:-2]+(3, 3))
+            rotations.append(rotation)
+        return np.stack(rotations, axis=-3)
+
+    def reconstruct_positions(self, centers, orientations):
+        """Reconstruct simulation sites: fixed shapes for rigid groups, one site per bead."""
+        self._require_reference()
+        centers = self._bead_array(centers, 'centers')
+        rotations = np.asarray(orientations, dtype=float)
+        if rotations.ndim < 3 or rotations.shape[-3:] != (len(self.groups), 3, 3):
+            raise ValueError('orientations must have (..., ngroups, 3, 3) shape')
+        shape = np.broadcast_shapes(centers.shape[:-2], rotations.shape[:-3])
+        result = np.zeros(shape+(len(self.site_masses), 3))
+        for bead, (group, sites) in enumerate(zip(self.groups, self.site_groups)):
+            body = self.body_coordinates[group] if self.rigid_groups[bead] else np.zeros((1, 3))
+            result[..., sites, :] = nput.rigid_body_coordinates(body, centers[..., bead, :], rotations[..., bead, :, :])
+        return result
+
+    def map_wrenches(self, coordinates, forces):
+        coordinates, forces = self._paired_arrays(coordinates, forces)
+        groups, masses = self._layout(coordinates)
+        net, torques = [], []
+        for bead, group in enumerate(groups):
+            if self.rigid_groups[bead]:
+                force, torque = nput.rigid_body_wrench(coordinates[..., group, :], forces[..., group, :], masses[group])
+            else:
+                force = forces[..., group, :].sum(axis=-2)
+                torque = np.zeros_like(force)
+            net.append(force)
+            torques.append(torque)
+        return np.stack(net, axis=-2), np.stack(torques, axis=-2)
+
+    def map_angular_velocities(self, coordinates, velocities=None, *, angular_momenta=None):
+        """Lab angular velocities of rigid groups; beads have no rotational state."""
+        coordinates = self._atomic_array(coordinates)
+        if (velocities is None) == (angular_momenta is None):
+            raise ValueError('provide exactly one of velocities or angular_momenta')
+        if velocities is not None:
+            coordinates, velocities = self._paired_arrays(coordinates, velocities)
+            shape = coordinates.shape[:-2]
+        else:
+            angular_momenta = self._bead_array(angular_momenta, 'angular momenta')
+            shape = np.broadcast_shapes(coordinates.shape[:-2], angular_momenta.shape[:-2])
+        groups, masses = self._layout(coordinates)
+        result = []
+        for bead, group in enumerate(groups):
+            if self.rigid_groups[bead]:
+                value = nput.rigid_body_angular_velocity(
+                    coordinates[..., group, :], None if velocities is None else velocities[..., group, :], masses[group],
+                    angular_momentum=None if angular_momenta is None else angular_momenta[..., bead, :])
+            else:
+                value = np.zeros(shape+(3,))
+            result.append(value)
+        return np.stack(result, axis=-2)
+
+    def reconstruct_velocities(self, coordinates, linear_velocities, angular_velocities):
+        coordinates = self._atomic_array(coordinates)
+        linear, angular = self._bead_array(linear_velocities, 'linear velocities'), self._bead_array(angular_velocities, 'angular velocities')
+        shape = np.broadcast_shapes(coordinates.shape[:-2], linear.shape[:-2], angular.shape[:-2])
+        groups, masses = self._layout(coordinates)
+        result = np.zeros(shape+coordinates.shape[-2:])
+        for bead, group in enumerate(groups):
+            if self.rigid_groups[bead]:
+                result[..., group, :] = nput.rigid_body_velocities(coordinates[..., group, :], linear[..., bead, :],
+                                                                 angular[..., bead, :], masses[group])
+            else:
+                result[..., group, :] = linear[..., bead, None, :]
+        return result
+
+    def project_velocities(self, coordinates, velocities):
+        coordinates, velocities = self._paired_arrays(coordinates, velocities)
+        groups, masses = self._layout(coordinates)
+        result = np.empty_like(velocities)
+        for bead, group in enumerate(groups):
+            if self.rigid_groups[bead]:
+                result[..., group, :] = nput.rigid_body_velocity_projection(coordinates[..., group, :], velocities[..., group, :], masses[group])
+            else:
+                result[..., group, :] = nput.center_of_mass(velocities[..., group, :], masses[group])[..., None, :]
+        return result
+
+    def pullback_wrenches(self, coordinates, forces, torques):
+        self.map_orientations(coordinates)
+        coordinates = self._atomic_array(coordinates)
+        forces, torques = self._bead_array(forces, 'forces'), self._bead_array(torques, 'torques')
+        groups, masses = self._layout(coordinates)
+        shape = np.broadcast_shapes(coordinates.shape[:-2], forces.shape[:-2], torques.shape[:-2])
+        result = np.zeros(shape+coordinates.shape[-2:])
+        for bead, group in enumerate(groups):
+            if self.rigid_groups[bead]:
+                result[..., group, :] = nput.rigid_body_force_distribution(coordinates[..., group, :], forces[..., bead, :],
+                                                                          torques[..., bead, :], masses[group])
+            else:
+                if np.any(np.linalg.norm(torques[..., bead, :], axis=-1) > 1.e-10):
+                    raise ValueError('torque acts about an unobservable point-bead axis')
+                result[..., group, :] = forces[..., bead, None, :]*(masses[group]/self.masses[bead])[:, None]
+        return result
+
+    def setup_AIMD(self, coordinates, force_function=None, *, velocities=0., rigid=None,
+                   angular_velocities=None, body_force_function=None, site_force_function=None, **options):
+        """Simulate beads and rigid fragments together with one force evaluation.
+
+        Center-force callbacks see all groups in group order. Body callbacks
+        receive centers and orientations and return lab forces/torques; bead
+        torques must vanish. Site callbacks see reduced simulation sites.
+        Stored frames use those sites, not discarded microscopic bead atoms.
+        """
+        if sum(f is not None for f in (force_function, body_force_function, site_force_function)) != 1:
+            raise ValueError('provide exactly one bead, body-wrench, or site force callback')
+        coordinates = self._atomic_array(coordinates)
+        flags = self.rigid_groups if rigid is None else self._rigidity(rigid, False)
+        mapping = self
+        if not np.array_equal(flags, self.rigid_groups) or (np.any(flags) and self.reference_coordinates is None):
+            reference = self.reference_coordinates
+            if np.any(flags) and reference is None:
+                if coordinates.shape[-2] != len(self.atom_masses):
+                    raise ValueError('source coordinates are needed to define the rigid reference')
+                reference = coordinates.reshape((-1, len(self.atom_masses), 3))[0]
+            mapping = type(self)(self.groups, self.atom_masses, reference_coordinates=reference, rigid=flags)
+        active_rigid = bool(np.any(mapping.rigid_groups))
+        if active_rigid and options.get('internals') is not None:
+            raise ValueError('rigid-body dynamics requires Cartesian coordinates (internals=None)')
+        sites = mapping.to_simulation(coordinates)
+        mapping.map_orientations(sites)
+        if np.isscalar(velocities):
+            site_velocities = np.full_like(sites, velocities)
+        else:
+            site_velocities = mapping.to_simulation(velocities)
+        if angular_velocities is not None:
+            if not active_rigid:
+                raise ValueError('angular velocities require at least one rigid group')
+            site_velocities = mapping.reconstruct_velocities(sites, mapping.map_velocities(site_velocities), angular_velocities)
+        direct_bead_callback = (not active_rigid and force_function is not None
+                                and np.array_equal(mapping._site_groups, np.arange(len(mapping.groups))))
+        if isinstance(force_function, RMSDBiasPotential) and not direct_bead_callback:
+            raise ValueError('use site_force_function for rigid or reordered RMSDBiasPotential scheduling')
+        if site_force_function is not None:
+            callback = site_force_function
+        elif direct_bead_callback:
+            callback = force_function
+        else:
+            def callback(current_sites):
+                centers = mapping.map_positions(current_sites)
+                if body_force_function is not None:
+                    forces, torques = body_force_function(centers, mapping.map_orientations(current_sites))
+                    return mapping.pullback_wrenches(current_sites, forces, torques)
+                return mapping.pullback_forces(force_function(centers), representation='simulation')
+        if active_rigid:
+            if 'step_predictor' in options:
+                raise ValueError('mixed/rigid setup selects the rigid-body step predictor')
+            options['step_predictor'] = RigidBodyStepPredictor(mapping)
+        return AIMDSimulator(mapping.site_masses, sites, callback, velocities=site_velocities, **options)
+
+
+class RigidBodyStepPredictor(MDStepPredictor):
+    """Adapter for coupled rigid fragments and point beads in AIMDSimulator.
+
+    McUtils.Numputils owns the generic rotation and rigid-body mechanics.
+    All group translations and rigid rotations share one force evaluation per
+    kick, permitting bead-body interactions and momentum/torque exchange.
+    """
+    name = 'rigid-body'
+
+    def __init__(self, mapping):
+        super().__init__()
+        mapping._require_reference()
+        self.mapping = mapping
+
+    def initialize_simulation(self, sim):
+        if sim._internals is not None or not sim._atomic_structs:
+            raise ValueError('rigid-body dynamics requires Cartesian atomic structures')
+        if sim._remove_rotation:
+            raise ValueError('remove_rotation is not supported for rigid-body dynamics')
+        if not np.array_equal(sim.masses, self.mapping.site_masses):
+            raise ValueError('coarse mapping site masses must match simulator masses')
+        self.mapping.map_orientations(sim.coords)
+        original = np.broadcast_to(np.asarray(sim.velocities, dtype=float), sim.coords.shape)
+        projected = self.mapping.project_velocities(sim.coords, original)
+        if sim._recenter_positions:
+            projected -= nput.center_of_mass(projected, sim.masses)[..., None, :]
+        # Preserve an already-valid stored velocity exactly on restart.
+        scale = max(float(np.max(np.abs(original))), np.finfo(float).tiny)
+        sim.velocities = original.copy() if np.max(np.abs(projected-original)) <= 256*np.finfo(float).eps*scale else projected
+        dofs = 3*len(self.mapping.groups) + int(self.mapping.rotational_dofs.sum())
+        dofs -= 3 if sim._recenter_positions else 0
+        if dofs <= 0 and sim.thermostat is not None:
+            raise ValueError('a thermostat requires at least one unconstrained degree of freedom')
+        sim._n_dof = max(dofs, 1)
+        if sim.velocity_deque is not None:
+            sim.velocity_deque[0] = sim.velocities
+        if sim.kinetic_energies is not None:
+            sim.kinetic_energies[0] = sim._ke(sim._mass, sim.velocities)
+
+    def finalize_step(self, positions, velocities, sim=None):
+        if sim.thermostat is not None:
+            # Gaussian atom kicks must be projected back onto rigid velocities.
+            self.mapping.map_orientations(positions)
+            velocities = self.mapping.project_velocities(positions, velocities)
+            if sim._recenter_positions:
+                velocities -= nput.center_of_mass(velocities, sim.masses)[..., None, :]
+        return positions, velocities
+
+    def get_state(self):
+        membership = np.empty(len(self.mapping.atom_masses), dtype=np.int64)
+        for bead, group in enumerate(self.mapping.groups):
+            membership[group] = bead
+        return dict(rigid_membership=membership,
+                    rigid_order=np.concatenate(self.mapping.groups),
+                    rigid_flags=self.mapping.rigid_groups,
+                    rigid_masses=self.mapping.atom_masses,
+                    rigid_reference=self.mapping.reference_coordinates,
+                    simulation_masses=self.mapping.site_masses,
+                    simulation_sources=self.mapping.site_sources)
+
+    def set_state(self, state):
+        expected = self.get_state()
+        if set(state) != set(expected) or any(not np.array_equal(state[key], value) for key, value in expected.items()):
+            raise ValueError('restart requires the same rigid groups, masses and reference geometry')
+
+    def predict_step(self, positions, velocities, forces, sim=None):
+        mapping = self.mapping
+        centers = mapping.map_positions(positions)
+        rotations = mapping.map_orientations(positions)
+        linear = mapping.map_velocities(velocities)
+        _, angular = mapping.map_wrenches(positions, mapping.site_masses[:, None] * velocities)
+        if forces is None:
+            forces = sim.get_forces(positions)
+        net_force, torque = mapping.map_wrenches(positions, forces)
+        dt = float(sim.dt)
+        if not np.isfinite(dt) or dt == 0:
+            raise ValueError('rigid-body timestep must be finite and nonzero')
+        linear = linear + (dt/2) * net_force / mapping.masses[:, None]
+        angular = angular + (dt/2) * torque
+        centers = centers + dt*linear
+        rotations = nput.rigid_body_free_rotation(rotations, angular, mapping.moments, dt)
+        new_positions = sim._recenter(mapping.reconstruct_positions(centers, rotations))
+        new_forces = sim.get_forces(new_positions)
+        net_force, torque = mapping.map_wrenches(new_positions, new_forces)
+        linear = linear + (dt/2) * net_force / mapping.masses[:, None]
+        angular = angular + (dt/2) * torque
+        omega = mapping.map_angular_velocities(new_positions, angular_momenta=angular)
+        new_velocities = mapping.reconstruct_velocities(new_positions, linear, omega)
+        return new_positions, new_velocities, new_forces

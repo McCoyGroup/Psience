@@ -16,8 +16,7 @@ default: it builds ``mol.get_harmonic_spectrum()`` and hands it to this interfac
 import numpy as np
 
 from McUtils.Readouts import (ReadoutAdapter, readout_section, register_readout, ReadoutTable, TabularData, Column,
-                              ReadoutSectionUnavailable)
-from McUtils.Readouts.Builders import stick_chart, line_chart, level_chart
+                              ReadoutSectionUnavailable, stick_chart, line_chart, level_chart)
 from .BaseSpectrum import DiscreteSpectrum
 
 __all__ = ["DiscreteSpectrumReadoutInterface"]
