@@ -637,6 +637,10 @@ class MolecularTopology:
                     root = [ix[0] for ix in inds]
                 if root is None:
                     root = [root]
+                elif isinstance(root, (int, np.integer)):
+                    # a single (global) atom index anchors the fragment containing it; the
+                    # per-fragment subgraphs are reindexed, so pass its local position
+                    root = [list(ix).index(int(root)) if int(root) in list(ix) else None for ix in inds]
 
 
                 if initial_backbone is not None:

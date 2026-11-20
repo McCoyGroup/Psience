@@ -1927,6 +1927,110 @@ class MolecularZMatrixCoordinateSystem(ZMatrixCoordinateSystem):
         nats = len(masses)
         super().__init__(converter_options=converter_options, dimension=(nats, 3), coordinate_shape=(nats, 3), opts=opts)
         self.set_embedding()
+
+    def constrain_coords(self, coords, *, constraints, return_derivs=False, order=None,
+                         constraint_options=None, derivative_kind='zmatrix',
+                         reference_coordinates=None, apply_pre_converter=False, **kw):
+        """Adapt the standard constraint operation to molecular embedding rows."""
+        opts = dict(self.converter_options or {})
+        opts.update(getattr(coords, 'converter_options', None) or {})
+        opts.update(kw)
+        for control in ('constraints', 'constraint_options', 'return_derivs', 'order'):
+            opts.pop(control, None)
+        # Project the physical Z-matrix before the converters add three dummy
+        # atoms. Its independent entries are exactly rows 1: of the molecular
+        # values, excluding the usual three undefined angular slots. Thus atom
+        # labels stay physical and all six embedding values stay unchanged.
+        corrected = np.array(coords, dtype=float, copy=True)
+        opts.pop('derivs', None)
+
+        def solved_reference(regular_values):
+            reference = corrected.copy()
+            reference[..., 1:, :] = regular_values
+            if reference_coordinates is not None:
+                return reference_coordinates(reference) if callable(reference_coordinates) else reference_coordinates
+            raw_options = dict(opts, constraints=None, constraint_options=None, return_derivs=False, order=None)
+            cartesian_values, _ = super(MolecularZMatrixCoordinateSystem, self).convert_coords(
+                CoordinateSet(reference, self), self.coords.system,
+                apply_pre_converter=apply_pre_converter, **raw_options
+            )
+            return cartesian_values
+
+        regular, projection_options = ZMatrixCoordinates.constrain_coords(
+            corrected[..., 1:, :], ordering=opts.get('ordering'), constraints=constraints,
+            use_rad=opts.get('use_rad', True),
+            constraint_options=constraint_options,
+            derivative_kind=derivative_kind, reference_coordinates=solved_reference,
+            return_derivs=return_derivs, order=order
+        )
+        corrected[..., 1:, :] = regular
+        info = projection_options['constraint_result']
+        if isinstance(info, dict):
+            info['zmatrix'] = corrected.copy()
+        else:
+            for diagnostic, frame in zip(info.flat, corrected.reshape((-1,) + corrected.shape[-2:])):
+                diagnostic['zmatrix'] = frame.copy()
+        derivatives = None
+        standard_derivatives = projection_options.get('derivs')
+        if standard_derivatives is not None:
+            base_shape = corrected.shape[:-2]
+            frame_count = int(np.prod(base_shape)) if base_shape else 1
+            tensors_by_order = [t.reshape((frame_count,) + t.shape[len(base_shape):])
+                                for t in standard_derivatives]
+            frame_derivatives = []
+            for frame_index in range(frame_count):
+                tensors = [t[frame_index] for t in tensors_by_order]
+                frame_derivatives.append(self._pad_constraint_derivatives(tensors, corrected.shape[-2:], derivative_kind))
+            derivatives = [np.stack([e[n] for e in frame_derivatives]).reshape(base_shape + frame_derivatives[0][n].shape)
+                           for n in range(len(standard_derivatives))]
+        if derivatives is not None:
+            opts['derivs'] = derivatives
+        return corrected, dict(opts, constraint_result=info)
+
+    def convert_coords(self, coords, system, converter=None, apply_pre_converter=False, **kw):
+        opts = dict(self.converter_options or {})
+        opts.update(getattr(coords, 'converter_options', None) or {})
+        opts.update(kw)
+        constraints = opts.pop('constraints', None)
+        if constraints is None:
+            return super().convert_coords(coords, system, converter=converter,
+                                          apply_pre_converter=apply_pre_converter, **kw)
+        derivative_kind = ('zmatrix' if isinstance(system, ZMatrixCoordinateSystem) else
+                           'cartesian' if isinstance(system, CartesianCoordinateSystem) else None)
+        corrected, projection_options = self.constrain_coords(
+            coords, constraints=constraints, derivative_kind=derivative_kind,
+            apply_pre_converter=apply_pre_converter, **opts
+        )
+        if system is self:
+            return corrected, projection_options
+        raw_options = dict(projection_options, constraints=None, constraint_options=None,
+                           return_derivs=False, order=None)
+        raw_options.pop('derivs', None)
+        converted, result_opts = super().convert_coords(
+            CoordinateSet(corrected, self), system, converter=converter,
+            apply_pre_converter=apply_pre_converter, **raw_options
+        )
+        result_opts = dict(result_opts)
+        result_opts.pop('constraints', None)
+        result_opts.pop('constraint_options', None)
+        result_opts['constraint_result'] = projection_options['constraint_result']
+        if 'derivs' in projection_options:
+            result_opts['derivs'] = projection_options['derivs']
+        return converted, result_opts
+
+    @staticmethod
+    def _pad_constraint_derivatives(tensors, shape, kind):
+        """Restore the frozen molecular embedding row on the relevant axes."""
+        size = int(np.prod(shape))
+        inputs = np.arange(size) if kind == 'cartesian_to_zmatrix' else np.arange(3, size)
+        outputs = np.arange(size) if kind == 'cartesian' else np.arange(3, size)
+        result = []
+        for n, tensor in enumerate(tensors, 1):
+            padded = np.zeros((size,) * (n + 1))
+            padded[np.ix_(*([inputs] * n + [outputs]))] = tensor.reshape((len(inputs),) * n + (len(outputs),))
+            result.append(padded.reshape(shape * (n + 1)))
+        return result
+
     @property
     def origins(self):
         """
@@ -2301,7 +2405,7 @@ class MolecularCartesianCoordinateSystem(CartesianCoordinateSystem):
             )
         except KeyError:
             if zmat_conv:
-                analytic_deriv_order = 0
+                analytic_deriv_order = -1 if merged_convert_options.get('constraints') is not None else 0
             else:
                 # if return_derivs is None:
                 #     return_derivs = order
@@ -2424,6 +2528,9 @@ class MolecularCartesianToZMatrixConverter(CoordinateSystemConverter):
                                        origins=origins, axes=axes, ordering=ordering, **kwargs)
         zmcs = zmcs[0]
 
+        if 'constraint_result' in opts:
+            opts['constraint_result'] = opts['constraint_result'][0]
+
         if 'derivs' in opts:
             derivs = opts['derivs']
             reshaped_derivs = [None] * len(derivs)
@@ -2472,6 +2579,15 @@ class MolecularCartesianToZMatrixConverter(CoordinateSystemConverter):
         n_sys = coords.shape[0]
         n_coords = coords.shape[1]
         n_atoms = len(masses)
+
+        constraints = kwargs.pop('constraints', None)
+        constraint_options = kwargs.pop('constraint_options', None)
+        derivative_request = {}
+        if constraints is not None:
+            derivative_request = dict(return_derivs=return_derivs, order=kwargs.pop('order', None))
+            return_derivs = False
+            if not strip_embedding or strip_dummies:
+                raise ValueError("constrained conversion requires strip_embedding=True and strip_dummies=False")
 
         # we add three dummy atoms at the origins and along the axes before doing the conversion
         if origins.ndim == 1:
@@ -2557,6 +2673,13 @@ class MolecularCartesianToZMatrixConverter(CoordinateSystemConverter):
                 opts['derivs'] = reshaped_derivs
 
             zmcs = zmcs[..., sub_excludes, :]
+        if constraints is not None:
+            zmat_system = self.types[1]
+            zmcs, opts = zmat_system.constrain_coords(
+                CoordinateSet(zmcs, zmat_system, converter_options=opts),
+                constraints=constraints, constraint_options=constraint_options,
+                derivative_kind='cartesian_to_zmatrix', **derivative_request
+            )
         return zmcs, opts
 # MolecularCartesianToZMatrixConverter = MolecularCartesianToZMatrixConverter()
 # MolecularCartesianToZMatrixConverter.register(CoordinateSystemConverters)

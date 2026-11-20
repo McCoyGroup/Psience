@@ -90,7 +90,7 @@ class ReactionPathOptimizer(InterpolatingProfileGenerator):
 
 ``from_coordinate_search`` retains the selected globally valid Z-matrix and
 its sampled parameter grid. Optimizers subsequently relax Cartesian images;
-the initial interpolation certificate does not certify the relaxed path.
+the path checks on the initial interpolation do not cover the relaxed path.
 No per-image re-embedding is performed, and chain endpoints remain fixed.
 
 ``energy_evaluator`` follows Molecule's EnergyEvaluator protocol: evaluate

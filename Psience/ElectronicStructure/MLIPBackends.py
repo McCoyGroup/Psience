@@ -1049,8 +1049,9 @@ class HIPNNBackend(ElectronicStructureBackend):
 @ElectronicStructureBackend.register('ase')
 class ASECalculatorBackend(ElectronicStructureBackend):
     """
-    Any ASE calculator. Energies come with forces and (if the calculator has `get_hessian`)
-    Hessians; any other result the calculator produces (`'charges'`, `'dipole'`, model-specific
+    Any ASE calculator. Energies come with forces and, when the calculator provides one,
+    Hessians (see `hessian_method`; otherwise the evaluator finite-differences the forces);
+    any other result the calculator produces (`'charges'`, `'dipole'`, model-specific
     keys) is available without derivatives, and is computed in the same calculator pass as the
     energy and forces.
     """
@@ -1068,15 +1069,23 @@ class ASECalculatorBackend(ElectronicStructureBackend):
         'charges': lambda n: (n,),
         'dipole': (3,),
     }
-    hessian_function_attribute = 'get_hessian'
+    hessian_method = None  # `None`: `ASEMolecule.default_hessian_methods`
 
     def __init__(self, atoms, charge=None, multiplicity=None, quiet=True, calculator=None, info=None, calc=None,
+                 hessian_method=None,
                  **calculator_settings):
         """
         :param calculator: an ASE calculator (built by `setup_calculator(**calculator_settings)` if not given)
         :param info: extra entries for the ASE `Atoms.info` dict (charge and spin are set from the state)
         :type info: dict | None
         :param calc: an alias for `calculator`
+        :param hessian_method: how to get an analytic Hessian from the calculator: a method name
+          (called with the `Atoms`), a calculator property name, a callable `f(calc, atoms)`, or a
+          sequence of these tried in order; `None` tries `get_hessian` and then the `'hessian'`
+          property; `False` never asks for one. When none is available the energy's analytic
+          derivative order drops to 1 and the evaluator finite-differences the forces. An explicitly
+          given method that the calculator does not provide is an error.
+        :type hessian_method: str | Callable | Sequence | bool | None
         """
         super().__init__(atoms, charge=charge, multiplicity=multiplicity, quiet=quiet)
         if calculator is None:
@@ -1087,6 +1096,11 @@ class ASECalculatorBackend(ElectronicStructureBackend):
             raise ValueError(f"got calculator settings {list(calculator_settings)} along with a calculator")
         self.model = calculator
         self.info = {} if info is None else dict(info)
+        if hessian_method is not None:
+            self.hessian_method = hessian_method
+        self._hessian_function = None
+        if self.hessian_method not in (None, True, False) and self.hessian_function is None:
+            raise ValueError(f"{type(self.model).__name__} provides no Hessian via {self.hessian_method!r}")
 
     @classmethod
     def setup_calculator(cls, **settings):
@@ -1096,9 +1110,23 @@ class ASECalculatorBackend(ElectronicStructureBackend):
     def calculator(self):
         return self.model
 
+    @property
+    def hessian_function(self):
+        """
+        The calculator's Hessian as a function of the `Atoms` (`None` if it has none), resolved
+        from `hessian_method` by `ASEMolecule.resolve_hessian_function`.
+        """
+        if self._hessian_function is None:
+            from McUtils.ExternalPrograms import ASEMolecule
+            self._hessian_function = ASEMolecule.resolve_hessian_function(self.model, self.hessian_method)
+        return self._hessian_function
+
     def get_analytic_derivative_order(self, prop):
         # anything else the calculator returns is available, without derivatives
-        return self.analytic_derivative_orders.get(prop, 0)
+        order = self.analytic_derivative_orders.get(prop, 0)
+        if prop == 'energy' and order > 1 and self.hessian_function is None:
+            order = 1
+        return order
 
     def prep_ase(self, coords, charge=None, multiplicity=None, info=None):
         """
@@ -1138,7 +1166,11 @@ class ASECalculatorBackend(ElectronicStructureBackend):
         ncoord = 3 * self.natoms
         if e_order is not None and e_order > 1:
             mol = self.prep_ase(coords, charge=charge, multiplicity=multiplicity, info=info)
-            out['energy'] = list(mol.calculate_energy(coords, order=e_order, hessian_func_attr=self.hessian_function_attribute))
+            hessian_function = self.hessian_function
+            out['energy'] = list(mol.calculate_energy(
+                coords, order=e_order,
+                hessian_func_attr=None if hessian_function is None else (lambda calc, atoms: hessian_function(atoms))
+            ))
             keys = others
         else:
             keys = list(others)
@@ -1366,7 +1398,18 @@ class UMABackend(ASECalculatorBackend):
                          device=None, task_name=None, model_dir=None,
                          login=None,
                          hf_token=None,
-                         predict_unit_options=None, **settings):
+                         predict_unit_options=None,
+                         enable_hessians=True,
+                         **settings):
+        """
+        :param enable_hessians: give the calculator a `get_hessian` that predicts analytic
+          Hessians (fairchem's `predict_untrained_hessian` for `task_name`). FAIRChem computes every
+          enabled property on every call, so the Hessian comes from a second predict unit built on
+          the first Hessian request (uncompiled, since fairchem's compiled models don't support the
+          double backward pass); energy and force calls cost the same as without it. With
+          `False`, Hessians are finite differences of the forces.
+        :type enable_hessians: bool
+        """
         from fairchem.core import pretrained_mlip, FAIRChemCalculator
 
         if login is None:
@@ -1397,9 +1440,62 @@ class UMABackend(ASECalculatorBackend):
                 device = resolve_torch_device(device)
                 predict_unit_options['device'] = device
             predictor = pretrained_mlip.get_predict_unit(model, **predict_unit_options)
-            calc = FAIRChemCalculator(predictor, task_name=task_name, **settings)
+            if enable_hessians:
+                def hessian_predict_unit(model=model, task_name=task_name, options=predict_unit_options):
+                    import dataclasses
+                    from fairchem.core.units.mlip_unit.api.inference import guess_inference_settings
+                    options = dict(options)
+                    base = guess_inference_settings(options.get('inference_settings', 'default'))
+                    options['inference_settings'] = dataclasses.replace(
+                        base,
+                        predict_untrained_hessian=set(base.predict_untrained_hessian) | {task_name},
+                        compile=False  # compiled backward graphs can't be differentiated again
+                    )
+                    with quiet_mode():
+                        return pretrained_mlip.get_predict_unit(model, **options)
+                calc = get_fairchem_hessian_calculator_type()(predictor, task_name=task_name,
+                                                              hessian_predict_unit=hessian_predict_unit,
+                                                              **settings)
+            else:
+                calc = FAIRChemCalculator(predictor, task_name=task_name, **settings)
 
         return calc
+
+
+_fairchem_hessian_calculator_type = None
+def get_fairchem_hessian_calculator_type():
+    """
+    A `FAIRChemCalculator` subclass with `get_hessian(atoms)`, which `UMABackend` builds when
+    `enable_hessians` is set (defined on first use so fairchem is only imported when needed)
+    """
+    global _fairchem_hessian_calculator_type
+    if _fairchem_hessian_calculator_type is None:
+        from fairchem.core import FAIRChemCalculator
+
+        class FAIRChemHessianCalculator(FAIRChemCalculator):
+            """
+            Energies and forces as usual; analytic Hessians from a second predict unit with Hessian
+            prediction on, made by `hessian_predict_unit()` on the first `get_hessian` call
+            """
+            def __init__(self, predict_unit, task_name=None, hessian_predict_unit=None, **opts):
+                super().__init__(predict_unit, task_name=task_name, **opts)
+                self.hessian_predict_unit = hessian_predict_unit
+                self._hessian_calculator = None
+
+            @property
+            def hessian_calculator(self):
+                if self._hessian_calculator is None:
+                    self._hessian_calculator = FAIRChemCalculator(self.hessian_predict_unit(),
+                                                                  task_name=self.task_name)
+                return self._hessian_calculator
+
+            def get_hessian(self, atoms=None):
+                if atoms is None:
+                    atoms = self.atoms
+                return self.hessian_calculator.get_property('hessian', atoms)
+
+        _fairchem_hessian_calculator_type = FAIRChemHessianCalculator
+    return _fairchem_hessian_calculator_type
 
 
 @ElectronicStructureBackend.register('upet')

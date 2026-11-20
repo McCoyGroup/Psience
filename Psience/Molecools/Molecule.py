@@ -830,7 +830,9 @@ class Molecule(AbstractMolecule):
         """
         **LLM Docstring**
 
-        Property getter/setter for the atomic masses. The setter also updates the embedding's masses (via `atomic_masses`, i.e. in atomic units).
+        Property getter/setter for the masses of the atoms in AMU (by default).
+        `self.atomic_masses` uses a heuristic check to ensure masses are supplied in atomic units.
+        The setter also updates the embedding's masses (via `atomic_masses`)
 
         :param masses: (setter only) the new masses
         :type masses: np.ndarray

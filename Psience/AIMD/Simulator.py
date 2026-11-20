@@ -1,8 +1,10 @@
-import collections, functools, json, os, numpy as np
+import collections, functools, os, numpy as np
 import abc
 from McUtils.Data import AtomData, UnitsData, PotentialData
 from McUtils.Zachary import FiniteDifferenceDerivative, RBFDInterpolator
 import McUtils.Numputils as nput
+
+from .Coordinates import PropagationCoordinates, _pack_json, _unpack_json
 
 from ..Molecools import Molecule, MolecularZMatrixCoordinateSystem
 from ..Molecools.Properties import PropertyManager
@@ -14,7 +16,9 @@ __all__ = [
     "CoarseGrainedMapping",
     "RigidBodyStepPredictor",
     "MDThermostat",
-    "MDStepPredictor"
+    "MDStepPredictor",
+    "BrownianStepPredictor",
+    "PropagationCoordinates"
 ]
 
 
@@ -164,9 +168,12 @@ class MDStepPredictor(metaclass=abc.ABCMeta):
     """
     Base class for MD step integrators. Subclasses register themselves under
     `name` so they can be constructed from a plain string or a dict spec,
-    exactly like MDThermostat.
+    exactly like MDThermostat. Positions-only predictors set
+    ``has_velocities=False`` and return None for velocities.
     """
     name = None
+    has_velocities = True
+    history_fields = ()
     _registry = {}
 
     def __init_subclass__(cls, **kwargs):
@@ -237,6 +244,75 @@ class MDStepPredictor(metaclass=abc.ABCMeta):
         return cls._registry[kind](**opts)
 
 
+class BrownianStepPredictor(MDStepPredictor):
+    """Euler-Maruyama propagation with constant isotropic particle diffusion.
+
+    ``diffusion`` is a scalar or one value per particle, in length squared
+    per time. ``thermal_energy`` is k_B T in the force callback's energy units.
+    Coordinates stay unwrapped; periodic force callbacks handle their own
+    minimum-image geometry. Velocities and kinetic energy are undefined.
+
+    With interacting particles this first-order scheme has finite-timestep
+    equilibrium bias; decrease the timestep to establish convergence.
+    """
+    name = 'brownian'
+    has_velocities = False
+
+    def __init__(self, diffusion=None, *, thermal_energy, seed=None, **opts):
+        super().__init__(**opts)
+        self.default_diffusion = None if diffusion is None else np.array(diffusion, dtype=float, copy=True)
+        if self.default_diffusion is not None and (self.default_diffusion.ndim > 1 or self.default_diffusion.size == 0
+                or not np.all(np.isfinite(self.default_diffusion)) or np.any(self.default_diffusion < 0)):
+            raise ValueError('diffusion must be finite nonnegative scalar or particle vector')
+        if np.ndim(thermal_energy) != 0 or not np.isfinite(thermal_energy) or thermal_energy <= 0:
+            raise ValueError('thermal_energy must be finite and positive')
+        self.thermal_energy = float(thermal_energy)
+        # Own a PCG64 stream so all state is JSON-serializable, as with the
+        # simulator's other stochastic components. Pass a seed/SeedSequence.
+        self._rng = np.random.Generator(np.random.PCG64(seed))
+
+    def _diffusion_for(self, positions):
+        return positions.diffusion_array
+
+    def initialize_simulation(self, sim):
+        if not sim._atomic_structs:
+            raise ValueError('brownian currently requires Cartesian particle coordinates')
+        if sim._internals is not None:
+            raise ValueError('brownian requires a Cartesian force callback, without internals')
+        if sim.thermostat is not None:
+            raise ValueError('brownian includes its own thermal noise; do not add a velocity thermostat')
+        if sim._recenter_positions or sim._remove_rotation:
+            raise ValueError('brownian requires recenter=False and remove_rotation=False')
+        for chunk in sim.coords.chunks:
+            if chunk.diffusion is None:
+                if self.default_diffusion is None:
+                    raise ValueError('diffusion must be provided on PropagationCoordinates or as a predictor default')
+                chunk.set_diffusion(self.default_diffusion)
+            self._diffusion_for(chunk)
+
+    def get_state(self):
+        state = dict(thermal_energy=np.array(self.thermal_energy), rng=_pack_json(self._rng.bit_generator.state))
+        if self.default_diffusion is not None:
+            state['diffusion'] = self.default_diffusion.copy()
+        return state
+
+    def set_state(self, state):
+        if not np.array_equal(state.get('diffusion'), self.default_diffusion):
+            raise ValueError('restart requires the same diffusion constants')
+        if float(state['thermal_energy']) != self.thermal_energy:
+            raise ValueError('restart requires the same thermal_energy')
+        self._rng.bit_generator.state = _unpack_json(state['rng'])
+
+    def predict_step(self, positions, velocities, forces, sim=None):
+        if forces is None:
+            forces = sim.get_forces(positions)
+        diffusion = self._diffusion_for(positions)
+        dt = sim.dt
+        new_positions = (positions.displaced((diffusion*dt/self.thermal_energy)*forces
+                         + np.sqrt(2*diffusion*dt)*self._rng.normal(size=positions.shape)))
+        return new_positions, None, sim.get_forces(new_positions)
+
+
 class VelocityVerletStepPredictor(MDStepPredictor):
     """Standard velocity-Verlet -- symplectic, time-reversible, 1 force eval/step."""
     name = 'velocity-verlet'
@@ -246,7 +322,7 @@ class VelocityVerletStepPredictor(MDStepPredictor):
             forces = sim.get_forces(positions)
 
         dt, mass = sim.dt, sim._mass
-        new_positions = positions + velocities * dt + forces / (2 * mass) * dt ** 2
+        new_positions = positions.displaced(velocities * dt + forces / (2 * mass) * dt ** 2)
         new_positions = sim._recenter(new_positions)
 
         new_forces = sim.get_forces(new_positions)
@@ -268,12 +344,12 @@ class PositionVerletStepPredictor(MDStepPredictor):
 
     def predict_step(self, positions, velocities, forces, sim=None):
         dt, mass = sim.dt, sim._mass
-        mid_positions = sim._recenter(positions + velocities * dt / 2)
+        mid_positions = sim._recenter(positions.displaced(velocities * dt / 2))
 
         mid_forces = sim.get_forces(mid_positions)
         new_velocities = velocities + mid_forces / mass * dt
 
-        new_positions = sim._recenter(mid_positions + new_velocities * dt / 2)
+        new_positions = sim._recenter(mid_positions.displaced(new_velocities * dt / 2))
         new_forces = sim.get_forces(new_positions)  # the public/cache contract is the endpoint force
 
         return new_positions, new_velocities, new_forces
@@ -289,6 +365,7 @@ class BeemanStepPredictor(MDStepPredictor):
     prior force between calls, so state lives on the instance.
     """
     name = 'beeman'
+    history_fields = ('f_prev',)
 
     def __init__(self, **opts):
         super().__init__(**opts)
@@ -306,7 +383,7 @@ class BeemanStepPredictor(MDStepPredictor):
         f_prev = self._f_prev if self._f_prev is not None else forces
 
         dt, mass = sim.dt, sim._mass
-        new_positions = positions + velocities * dt + (4 * forces - f_prev) * dt ** 2 / (6 * mass)
+        new_positions = positions.displaced(velocities * dt + (4 * forces - f_prev) * dt ** 2 / (6 * mass))
         new_positions = sim._recenter(new_positions)
 
         new_forces = sim.get_forces(new_positions)
@@ -550,6 +627,17 @@ class RMSDBiasPotential:
         self._history_version += 1
 
 class AIMDSimulator:
+    """Particle dynamics with a pluggable step predictor.
+
+    ``coords`` is a PropagationCoordinates instance owning aligned particle
+    data. Homogeneous batches retain one ordinary coordinate array; compatible
+    chunks let independent walkers change particle count or type separately.
+    Predictors select algorithms while the structure manages array operations.
+
+    Positions-only predictors allow ``atoms=None`` and have no velocities or
+    kinetic observables. Recentering and trajectory embedding default off for
+    these runs; their existing inertial defaults remain enabled.
+    """
     __props__ = (
         "atomic_structures",
         "internals",
@@ -567,7 +655,7 @@ class AIMDSimulator:
                  force_function,
                  atomic_structures=None,
                  internals=None,
-                 velocities=0,
+                 velocities=None,
                  track_kinetic_energy=False,
                  track_velocities=False,
                  timestep=.1,
@@ -576,7 +664,7 @@ class AIMDSimulator:
                  thermostat=None,           # None | str | dict | MDThermostat instance
                  target_temperature=None,   # Kelvin; used as default if `thermostat` doesn't set its own
                  remove_rotation=False,
-                 recenter=True,
+                 recenter=None,  # defaults to True for inertial, False for Brownian
                  trajectory_file=None,      # stream frames to this file (see `flush`, `restart`)
                  flush_every=100            # frames held in memory before they are written
                  ):
@@ -585,55 +673,39 @@ class AIMDSimulator:
                 raise ValueError(f"{name} must be a positive integer")
         if np.ndim(timestep) != 0 or not np.isfinite(timestep) or timestep <= 0:
             raise ValueError("timestep must be finite and positive")
-        self.masses = np.array([
-                AtomData[a, "Mass"] * UnitsData.convert("AtomicMassUnits", "ElectronMass")
-            if isinstance(a, str) else a for a in atoms
-        ])
-        if self.masses.ndim != 1 or len(self.masses) == 0 or not np.all(np.isfinite(self.masses)) or np.any(self.masses <= 0):
-            raise ValueError("masses must be a finite positive one-dimensional array")
-        coords = np.array(coordinates, dtype=float, copy=True)
-        if coords.ndim == 0 or 0 in coords.shape or not np.all(np.isfinite(coords)):
-            raise ValueError("coordinates must be finite with nonempty coordinate axes")
-        if coords.ndim == 1:
-            coords = coords[np.newaxis]
-
-        if atomic_structures is None:
-            atomic_structures = (
-                coords.shape[-1] == 3
-                    and
-                coords.shape[-2] == len(self.masses)
-            )
-        self._atomic_structs = atomic_structures
-        if atomic_structures and (coords.ndim < 2 or coords.shape[-2:] != (len(self.masses), 3)):
-            raise ValueError("atomic coordinates must have shape (..., n_atoms, 3)")
-        if not atomic_structures and coords.shape[-1] != len(self.masses):
-            raise ValueError("regular coordinates require one mass per coordinate")
-        if self._atomic_structs:
-            if coords.ndim == 2: coords = coords[np.newaxis]
-            self._mass = np.expand_dims(self.masses, -1)
-            for _ in range(coords.ndim - 2):
-                self._mass = np.expand_dims(self._mass, 0)
-            # self._mass = self.masses[np.newaxis, :,  np.newaxis]
-        else: # regular coordinates
-            self._mass = self.masses[np.newaxis]
-            for _ in range(coords.ndim - 2):
-                self._mass = np.expand_dims(self._mass, 0)
-        self.coords = coords
-        self._recenter_positions = bool(recenter)
-        # for _ in range(coordinates.ndim - 2):
-        #     self._mass = np.expand_dims(self._mass, -1)
-        if isinstance(velocities, (int, float, np.integer, np.floating)):
-            velocities = np.full_like(self.coords, velocities)
-        velocities = np.asanyarray(velocities)
-        if velocities.ndim < self.coords.ndim:  # same leading axes as the coordinates, so frames stack
-            velocities = velocities.reshape((1,) * (self.coords.ndim - velocities.ndim) + velocities.shape)
-        try:
-            velocities = np.broadcast_to(np.asarray(velocities, dtype=float), self.coords.shape).copy()
-        except ValueError as exc:
-            raise ValueError("velocities must broadcast to the coordinate shape") from exc
-        if not np.all(np.isfinite(velocities)):
-            raise ValueError("velocities must be finite")
-        self.velocities = velocities
+        self._active_coordinates = None
+        self.step_predictor = MDStepPredictor.from_spec(step_predictor)
+        self._has_velocities = self.step_predictor.has_velocities
+        if isinstance(coordinates, PropagationCoordinates):
+            if atoms is not None:
+                raise ValueError('atoms/masses belong to the supplied PropagationCoordinates')
+            if atomic_structures is not None and bool(atomic_structures) != coordinates.atomic_structures:
+                raise ValueError('coordinate representation disagrees with PropagationCoordinates')
+            self._coords = coordinates.copy()
+        else:
+            self._coords = PropagationCoordinates(coordinates, atoms=atoms,
+                                                   atomic_structures=atomic_structures)
+        self._atomic_structs = self.coords.atomic_structures
+        self._recenter_positions = self._has_velocities if recenter is None else bool(recenter)
+        for chunk in self.coords.chunks:
+            if self._has_velocities:
+                if chunk.masses is None:
+                    raise ValueError('inertial propagation requires atoms or masses')
+                if velocities is not None:
+                    if not self.coords.is_homogeneous:
+                        raise ValueError('set per-walker velocities on PropagationCoordinates')
+                    chunk.velocities = velocities
+                elif chunk.velocities is None:
+                    chunk.velocities = 0.
+            elif velocities is not None or chunk.velocities is not None or track_velocities or track_kinetic_energy:
+                raise ValueError('positions-only propagation has no velocities or kinetic energy to initialize/track')
+        self.coords.invalidate()
+        if internals is not None and not self.coords.is_homogeneous:
+            raise ValueError('internal-coordinate forces require a fixed homogeneous particle layout')
+        if isinstance(force_function, RMSDBiasPotential) and not self.coords.is_homogeneous:
+            raise ValueError('RMSD bias requires a fixed homogeneous particle layout')
+        if not self._has_velocities and internals is not None:
+            raise ValueError('positions-only propagation currently requires Cartesian forces, without internals')
         if isinstance(force_function, RMSDBiasPotential) and internals is not None:
             raise ValueError("RMSDBiasPotential requires a Cartesian force callback (internals=None)")
         if internals is not None:
@@ -649,17 +721,16 @@ class AIMDSimulator:
                 internals = [internals.molecule.coords.system, internals]
         self._internals = internals
         self.force_function = force_function
-        self._prev_forces = None
         self._prev_bias_version = (
             force_function._history_version if isinstance(force_function, RMSDBiasPotential) else None
         )
 
         self.trajectory = collections.deque()
-        self.trajectory.append(self.coords)
+        self.trajectory.append(self.coords.snapshot(include_velocities=track_velocities))
         if track_kinetic_energy:
             self.kinetic_energies = collections.deque()
             self.kinetic_energies.append(
-                self._ke(self._mass, self.velocities)
+                self.coords.kinetic_energy()
             )
         else:
             self.kinetic_energies = None
@@ -676,20 +747,25 @@ class AIMDSimulator:
         self.target_temperature = (
             self.thermostat.target_temperature if self.thermostat is not None else target_temperature
         )
-        self.step_predictor = MDStepPredictor.from_spec(step_predictor)
-
         self._remove_rotation = bool(remove_rotation)
         if self._remove_rotation and not self._atomic_structs:
             raise ValueError("remove_rotation requires Cartesian atomic structures")
-        self._n_dof = 3*len(self.masses) - (3 if recenter else 0) if self._atomic_structs else int(np.prod(self.coords.shape[1:]))
-        self.velocities = self._project_velocities(self.coords, self.velocities)
+        for chunk in self.coords.chunks:
+            if self._has_velocities:
+                chunk.n_dof = ((3*chunk.n_particles-(3 if self._recenter_positions else 0))
+                               if chunk.atomic_structures else chunk.n_particles)
+            chunk.velocities = chunk.project_velocities(chunk.velocities,
+                recenter=self._recenter_positions, remove_rotation=self._remove_rotation)
         self.step_predictor.initialize_simulation(self)
-        if np.any(np.asarray(self._n_dof) <= 0) and self.thermostat is not None:
-            raise ValueError("a thermostat requires at least one unconstrained degree of freedom; use recenter=False for a free atom")
+        self._coords = self.coords.coalesced()
+        if self.thermostat is not None and any(np.any(np.asarray(c.n_dof) <= 0) for c in self.coords.chunks):
+            raise ValueError('a thermostat requires at least one unconstrained degree of freedom')
+        self.trajectory[0] = self.coords.snapshot(include_velocities=track_velocities)
         if self.velocity_deque is not None:
             self.velocity_deque[0] = self.velocities
         if self.kinetic_energies is not None:
-            self.kinetic_energies[0] = self._ke(self._mass, self.velocities)
+            self.kinetic_energies[0] = self.coords.kinetic_energy()
+        self._legacy_layout = None
         self._ckpt = None
         self.trajectory_file = None
         self._flush_every = flush_every
@@ -697,6 +773,40 @@ class AIMDSimulator:
         self._flushed_frames = 0
         if trajectory_file is not None:
             self._open_trajectory_file(trajectory_file)
+
+    @property
+    def _coordinate_target(self):
+        return self._coords if self._active_coordinates is None else self._active_coordinates
+
+    @property
+    def coords(self):
+        return self._coords
+
+    @coords.setter
+    def coords(self, value):
+        if not isinstance(value, PropagationCoordinates):
+            value = self._coords.with_coordinates(value)
+            value.invalidate()
+        if not self._coords.same_particle_layout(value):
+            owner = getattr(getattr(self, 'force_function', None), '__self__', None)
+            if (getattr(self, '_internals', None) is not None
+                    or isinstance(getattr(self, 'step_predictor', None), RigidBodyStepPredictor)
+                    or isinstance(getattr(self, 'force_function', None), RMSDBiasPotential)
+                    or (isinstance(owner, PairwisePotential) and (owner.pairs is not None or owner.exclusions is not None)
+                        and not self._coords.same_particle_layout(value, include_metadata=False))):
+                raise ValueError('particle edits require rebuilding the fixed internal, rigid, bias or indexed-pair topology')
+        self._coords = value
+        self._atomic_structs = value.atomic_structures
+
+    # Compatibility accessors; storage and broadcasting live in the structure.
+    masses = property(lambda self: self._coordinate_target.masses)
+    _mass = property(lambda self: self._coordinate_target.mass)
+    velocities = property(lambda self: self._coordinate_target.velocities,
+                          lambda self, v: setattr(self._coordinate_target, 'velocities', v))
+    _prev_forces = property(lambda self: self._coordinate_target.forces,
+                           lambda self, v: setattr(self._coordinate_target, 'forces', v))
+    _n_dof = property(lambda self: self._coordinate_target.n_dof,
+                     lambda self, v: setattr(self._coordinate_target, 'n_dof', v))
 
     #region trajectory files
     def _open_trajectory_file(self, path, resume=False, chunks=0, frames=0):
@@ -730,11 +840,11 @@ class AIMDSimulator:
         with self._ckpt as ck:
             if pending:
                 prefix = 'frames/{:06d}/'.format(self._chunks)
-                ck[prefix + 'coords'] = np.array(self.trajectory)
+                frames = PropagationCoordinates.stack(list(self.trajectory))
+                for name, value in frames.to_checkpoint().items():
+                    ck[prefix+'coordinates/'+name] = value
                 if self.kinetic_energies is not None:
-                    ck[prefix + 'kinetic_energies'] = np.array(self.kinetic_energies)
-                if self.velocity_deque is not None:
-                    ck[prefix + 'velocities'] = np.array(self.velocity_deque)
+                    ck[prefix+'kinetic_energies'] = np.array(self.kinetic_energies)
                 self._chunks += 1
                 self._flushed_frames += pending
                 self.trajectory.clear()
@@ -743,8 +853,11 @@ class AIMDSimulator:
                 if self.velocity_deque is not None:
                     self.velocity_deque.clear()
             ck['config'] = _pack_json(dict(
-                format=1,
-                masses=[float(m) for m in self.masses],
+                format=3,
+                masses=(None if not self.coords.is_homogeneous or self.coords.masses is None
+                        else self.coords.masses.tolist()),
+                legacy_layout=self._legacy_layout,
+                has_velocities=self._has_velocities,
                 atomic_structures=bool(self._atomic_structs),
                 timestep=self.dt,
                 sampling_rate=self.sampling_rate,
@@ -756,13 +869,12 @@ class AIMDSimulator:
                 thermostat=None if self.thermostat is None else self.thermostat.name,
                 step_predictor=self.step_predictor.name
             ))
-            ck['state/coords'] = np.asarray(self.coords)
-            ck['state/velocities'] = np.asarray(self.velocities)
-            if self._prev_forces is not None:
-                ck['state/forces'] = np.asarray(self._prev_forces)
-            predictor_state = self.step_predictor.get_state()
+            for name, value in self.coords.to_checkpoint().items():
+                ck['state/coordinates/'+name] = value
+            predictor_state = {k: v for k, v in self.step_predictor.get_state().items()
+                               if k not in self.step_predictor.history_fields}
             for name, value in predictor_state.items():
-                ck['state/predictor/' + name] = np.asarray(value)
+                ck['state/predictor/'+name] = np.asarray(value)
             if isinstance(self.force_function, RMSDBiasPotential) and self.force_function._histories is not None:
                 ck['state/bias/history'] = self.force_function._histories
             ck['state/meta'] = _pack_json(dict(
@@ -812,15 +924,25 @@ class AIMDSimulator:
                 raise ValueError("{} has no saved simulation state (was the simulator flushed?)".format(file))
             config = _unpack_json(ckpt['config'])
             meta = _unpack_json(ckpt['state/meta'])
-            coords = np.array(ckpt['state/coords'])
-            velocities = np.array(ckpt['state/velocities'])
-            forces = np.array(ckpt['state/forces']) if meta.get('forces_valid', 'state/forces' in keys) else None
+            version = config.get('format', 1)
+            if version not in (1, 2, 3):
+                raise ValueError('unsupported trajectory checkpoint format')
+            coordinate_state = None
+            if version == 3:
+                coordinate_state = PropagationCoordinates.from_checkpoint({
+                    k[len('state/coordinates/'):]: np.array(ckpt[k]) for k in keys
+                    if k.startswith('state/coordinates/')})
+                coords, velocities, forces = coordinate_state, None, None
+            else:
+                coords = np.array(ckpt['state/coords'])
+                velocities = np.array(ckpt['state/velocities']) if config.get('has_velocities', True) else None
+                forces = np.array(ckpt['state/forces']) if meta.get('forces_valid', 'state/forces' in keys) else None
             bias_state = meta.get('bias')
             bias_history = np.array(ckpt['state/bias/history']) if bias_state is not None and bias_state['has_history'] else None
             predictor_state = {k.rsplit('/', 1)[-1]: np.array(ckpt[k]) for k in keys if k.startswith('state/predictor/')
                                and ('predictor_keys' not in meta or k.rsplit('/', 1)[-1] in meta['predictor_keys'])}
         opts = dict(
-            atoms=config['masses'],
+            atoms=None if coordinate_state is not None else config['masses'],
             coordinates=coords,
             force_function=force_function,
             atomic_structures=config['atomic_structures'],
@@ -864,33 +986,67 @@ class AIMDSimulator:
         elif isinstance(force_function, RMSDBiasPotential):
             raise ValueError("the saved simulation did not record a bias state; resume with the original unbiased callback")
         sim.steps = meta['steps']
-        sim._prev_forces = forces
+        if coordinate_state is not None:
+            sim._coords = coordinate_state.copy()
+        else:
+            sim._prev_forces = forces
+            history = {k: predictor_state[k] for k in sim.step_predictor.history_fields if k in predictor_state}
+            if history:
+                sim.coords.set_history(history)
+        sim._legacy_layout = config.get('legacy_layout')
+        if version < 3:
+            sim._legacy_layout = dict(masses=config['masses'],
+                                      atomic_structures=config['atomic_structures'])
+            if config['step_predictor'] == 'brownian' and 'diffusion' in predictor_state:
+                sim._legacy_layout['diffusion'] = predictor_state['diffusion'].tolist()
         if sim.thermostat is not None:
             sim.thermostat.set_state(meta['thermostat'] or {})
-        sim.step_predictor.set_state(predictor_state)
+        sim.step_predictor.set_state({k: v for k, v in predictor_state.items()
+                                      if k not in sim.step_predictor.history_fields})
         sim._flush_every = flush_every
         sim._open_trajectory_file(file, resume=True, chunks=meta['chunks'], frames=meta['frames'])
         return sim
 
     def _read_frames(self, name, pending):
-        """Recorded `name` frames ('coords', 'velocities', 'kinetic_energies'): file chunks first, then memory"""
-        parts = []
+        """Read aligned trajectory frames, preserving changing particle layouts."""
+        frames, values = [], []
         if self._ckpt is not None and self._chunks > 0:
             with self._ckpt as ck:
-                parts = [np.array(ck['frames/{:06d}/{}'.format(i, name)]) for i in range(self._chunks)]
-        if len(pending) > 0:
-            parts.append(np.array(pending))
-        if not parts:
-            return np.array(pending)
-        return parts[0] if len(parts) == 1 else np.concatenate(parts, axis=0)
+                keys = set(ck.keys())
+                config = _unpack_json(ck['config'])
+                legacy = self._legacy_layout or config.get('legacy_layout') or config
+                for i in range(self._chunks):
+                    prefix = 'frames/{:06d}/'.format(i)
+                    if name == 'kinetic_energies':
+                        values.append(np.array(ck[prefix+name]))
+                    elif prefix+'coordinates/layout' in keys:
+                        data = {k[len(prefix+'coordinates/'):]: np.array(ck[k]) for k in keys
+                                if k.startswith(prefix+'coordinates/')}
+                        frames.extend(PropagationCoordinates.from_checkpoint(data).frames())
+                    else:
+                        data = {'coords': np.array(ck[prefix+'coords'])}
+                        if prefix+'velocities' in keys:
+                            data['velocities'] = np.array(ck[prefix+'velocities'])
+                        frames.extend(PropagationCoordinates.from_checkpoint(data, legacy_layout=legacy).frames())
+        if name == 'kinetic_energies':
+            if pending:
+                values.append(np.array(pending))
+            return np.concatenate(values) if values else np.array([])
+        if name == 'coords':
+            frames.extend(pending)
+        # Velocity data are already aligned in the coordinate snapshots; do
+        # not infer particle layouts from a separate ragged list of arrays.
+        elif name == 'velocities':
+            frames.extend(self.trajectory)
+        if not frames:
+            raise ValueError('no trajectory frames were recorded')
+        result = PropagationCoordinates.stack(frames)
+        return result if name == 'coords' else result.velocities
     #endregion
 
     def _temperature(self, vels):
-        ke = self._ke(self._mass, vels)
-        # Equipartition: T = 2 K / (n_dof k_B), with kinetic energy in Hartrees.
-        boltzmann = UnitsData.convert("Kelvins", "Hartrees", equivalences=("thermal",))
-        return np.divide(2*ke, np.asarray(self._n_dof)*boltzmann,
-                         out=np.zeros_like(ke), where=np.asarray(self._n_dof) > 0)
+        boltzmann = UnitsData.convert('Kelvins', 'Hartrees', equivalences=('thermal',))
+        return self._coordinate_target.temperature(vels, boltzmann)
 
     @classmethod
     def mode_energies_to_velocities(cls, modes, masses, energy_splits, inverse=None):
@@ -930,109 +1086,94 @@ class AIMDSimulator:
     #TODO: add internal coordinate propagation following the Krimm paper using the B-matrix
     #      or not...maybe I just need a faster Jacobian?
     def get_forces(self, coords):
-        if self._internals is not None:
-            ccs, ics = self._internals
-            icoords = ccs.convert_coords(coords, ics)
-            if not isinstance(icoords, np.ndarray):
-                icoords = icoords[0] # converter info
-            forces = self.force_function(icoords)
-            jacs = ccs(coords).jacobian(ics, order=1, all_numerical=True)[0] #dRdX?
-            ncs = np.prod(coords.shape[-2:], dtype=int)
-            # Numerical Jacobians put the Cartesian derivative index first,
-            # and squeeze a singleton walker axis. Restore it before moving
-            # axes; otherwise a one-walker run permutes atom and input axes.
-            nwalkers = int(np.prod(coords.shape[:-2]))
-            jacs = np.moveaxis(np.reshape(jacs, (ncs, nwalkers, -1)), 0, 1)
-            forces = jacs @ np.asarray(forces).reshape((nwalkers, -1, 1))
-            forces = forces.reshape(coords.shape)
-            # raise Exception(forces.shape)
-        else:
-            if isinstance(self.force_function, RMSDBiasPotential):
-                forces = self.force_function.forces(coords)
-            else:
-                forces = self.force_function(coords)
-        forces = np.asarray(forces, dtype=float)
-        if forces.shape != coords.shape or not np.all(np.isfinite(forces)):
-            raise ValueError("force callback must return finite forces with the coordinate shape")
-        return forces
+        if not isinstance(coords, PropagationCoordinates):
+            shape = np.shape(coords)
+            state = self._coordinate_target.at_coordinates(coords)
+            return np.asarray(self.get_forces(state)).reshape(shape)
+        callback = self.force_function.forces if isinstance(self.force_function, RMSDBiasPotential) else self.force_function
+        return coords.evaluate_forces(callback, internals=self._internals,
+            with_state=isinstance(getattr(callback, '__self__', None), PairwisePotential))
 
     def _recenter(self, coords):
-        if self._atomic_structs and self._recenter_positions:
-            coords = coords - nput.center_of_mass(coords, self.masses)[..., None, :]
-        return coords
+        if not isinstance(coords, PropagationCoordinates):
+            coords = self._coordinate_target.with_coordinates(coords)
+        return coords.recentered() if self._recenter_positions else coords
 
     def _project_velocities(self, coords, velocities):
-        """Enforce the frame constraints used in the temperature denominator."""
-        if not self._atomic_structs:
-            return velocities
-        if self._remove_rotation:
-            projector, modes = nput.translation_rotation_projector(coords, self.masses, return_modes=True)
-            original_com = nput.center_of_mass(velocities, self.masses)[..., None, :]
-            projected = (projector @ velocities.reshape(coords.shape[:-2] + (-1, 1))).reshape(coords.shape)
-            if not self._recenter_positions:
-                projected = projected + original_com
-            # Linear molecules have two rotational modes, atoms have none.
-            ranks = np.linalg.matrix_rank(modes)
-            self._n_dof = 3*len(self.masses) - ranks + (0 if self._recenter_positions else 3)
-        elif self._recenter_positions:
-            projected = velocities - nput.center_of_mass(velocities, self.masses)[..., None, :]
-        else:
-            return velocities
-        # Do not perturb already-constrained velocities on a restart.
-        scale = np.max(np.abs(velocities), axis=(-2, -1), keepdims=True)
-        close = np.max(np.abs(projected-velocities), axis=(-2, -1), keepdims=True) <= 256*np.finfo(float).eps*np.maximum(scale, np.finfo(float).tiny)
-        return np.where(close, velocities, projected)
+        if not isinstance(coords, PropagationCoordinates):
+            coords = self._coordinate_target.with_coordinates(coords)
+        return coords.project_velocities(velocities, recenter=self._recenter_positions,
+                                        remove_rotation=self._remove_rotation)
 
     def step(self):
-        forces = self._prev_forces
         bias = self.force_function if isinstance(self.force_function, RMSDBiasPotential) else None
         if bias is not None and self._prev_bias_version != bias._history_version:
-            forces = None
-            if isinstance(self.step_predictor, BeemanStepPredictor):
+            self.coords.invalidate()
+            if self.step_predictor.history_fields:
                 self.step_predictor.set_state({})
-        coords, vels, forces_new = self.step_predictor.predict_step(
-            self.coords, self.velocities, forces, sim=self
-        )
 
-        vels = self._project_velocities(coords, vels)
-        if self.thermostat is not None:
-            coords, vels = self.thermostat.apply_thermostat(coords, vels, sim=self)
+        def advance(chunk):
+            self._active_coordinates = chunk
+            try:
+                if self.step_predictor.history_fields:
+                    self.step_predictor.set_state(chunk.get_history())
+                coords, velocities, forces = self.step_predictor.predict_step(
+                    chunk, chunk.velocities, chunk.forces, sim=self)
+                if not isinstance(coords, PropagationCoordinates):
+                    coords = chunk.with_coordinates(coords)
+                predicted = coords
+                velocities = self._project_velocities(coords, velocities)
+                self._active_coordinates = coords
+                if self.thermostat is not None:
+                    if np.any(np.asarray(coords.n_dof) <= 0):
+                        raise ValueError('a thermostat requires positive degrees of freedom in every walker')
+                    coords, velocities = self.thermostat.apply_thermostat(coords, velocities, sim=self)
+                    if not isinstance(coords, PropagationCoordinates):
+                        coords = predicted.with_coordinates(coords)
+                    self._active_coordinates = coords
+                coords, velocities = self.step_predictor.finalize_step(coords, velocities, sim=self)
+                if not isinstance(coords, PropagationCoordinates):
+                    coords = predicted.with_coordinates(coords)
+                self._active_coordinates = coords
+                velocities = self._project_velocities(coords, velocities)
+                if coords is not predicted and (not predicted.same_particle_layout(coords) or not predicted.same_positions(coords)):
+                    forces = self.get_forces(coords)
+                    if self.step_predictor.history_fields:
+                        self.step_predictor.set_state({})
+                coords.velocities, coords.forces = velocities, forces
+                if self.step_predictor.history_fields:
+                    coords.set_history(self.step_predictor.get_state())
+                return coords
+            finally:
+                self._active_coordinates = None
 
-        coords, vels = self.step_predictor.finalize_step(coords, vels, sim=self)
-        vels = self._project_velocities(coords, vels)
-
-        self._prev_forces = forces_new
-        self.velocities = vels
-        self.coords = coords
+        self._coords = self.coords.map_chunks(advance)
         self.steps += 1
         if bias is not None:
-            # All force evaluations within this step see one frozen history.
-            # A deposit or eviction can change forces at every walker, so the
-            # next step must recompute them against the new potential.
-            if bias.advance(coords):
-                self._prev_forces = None
-                if isinstance(self.step_predictor, BeemanStepPredictor):
+            if not self.coords.is_homogeneous:
+                raise ValueError('RMSD bias requires a fixed homogeneous particle layout')
+            if bias.advance(self.coords.coords):
+                self.coords.invalidate()
+                if self.step_predictor.history_fields:
                     self.step_predictor.set_state({})
             self._prev_bias_version = bias._history_version
-
-        return coords, vels, forces_new
+        return self.coords, self.velocities, self.coords.forces
 
     def _ke(self, _mass, v):
-        axes = (-2, -1) if self._atomic_structs else tuple(range(1, v.ndim))
-        return .5 * np.sum(_mass * v**2, axis=axes)
-    def propagate(self, num_steps=1):
+        return self._coordinate_target.kinetic_energy(v, mass=_mass)
 
+    def propagate(self, num_steps=1):
         for _ in range(num_steps):
-            c, v, f = self.step()
+            self.step()
             if self.steps % self.sampling_rate == 0:
+                snapshot = self.coords.snapshot(include_velocities=self.velocity_deque is not None)
+                self.trajectory.append(snapshot)
                 if self.kinetic_energies is not None:
-                    self.kinetic_energies.append(self._ke(self._mass, v))
-                self.trajectory.append(c)
+                    self.kinetic_energies.append(self.coords.kinetic_energy())
                 if self.velocity_deque is not None:
-                    self.velocity_deque.append(v)
+                    self.velocity_deque.append(snapshot.velocities)
                 if self._ckpt is not None and len(self.trajectory) >= self._flush_every:
                     self.flush()
-
         return self.trajectory
 
     def build_interpolation(self, energy_function, interpolation_order=2,
@@ -1130,75 +1271,47 @@ class AIMDSimulator:
 
         return interpolator_class(traj, *vals, **interpolator_options)
 
-    def extract_trajectory(self, flatten=True, embed=True, extract_velocities=None):
+    def extract_trajectory(self, flatten=True, embed=None, extract_velocities=None):
+        base = self._read_frames('coords', self.trajectory)
+        if flatten:
+            base = base.reshape_batch((-1,))
+        if embed is None:
+            embed = self._has_velocities and base.is_homogeneous and base.atomic_structures
         ref_struct = None
         if isinstance(embed, (np.ndarray, list, tuple)):
-            ref_struct = np.asanyarray(embed)
-            embed = True
-        base_coords = self._read_frames('coords', self.trajectory)
-        if flatten:
-            base_coords = base_coords.reshape((-1,)+base_coords.shape[-2:])
+            ref_struct, embed = np.asarray(embed), True
         if extract_velocities is None:
             extract_velocities = self.velocity_deque is not None
-        if extract_velocities:
-            velocities = self._read_frames('velocities', self.velocity_deque)
-        else:
-            velocities = None
+        if extract_velocities and (self.velocity_deque is None or base.velocities is None):
+            raise ValueError('velocity frames were not recorded')
+        velocities = base.velocities if extract_velocities else None
         if embed:
+            if not base.is_homogeneous or not base.atomic_structures or base.masses is None:
+                raise ValueError('embedding requires a homogeneous Cartesian trajectory with physical masses')
+            array = base.coords
             if ref_struct is None:
-                if not flatten:
-                    ref_crds = base_coords.reshape((-1,)+base_coords.shape[-2:])
-                else:
-                    ref_crds = base_coords
+                candidates = array.reshape((-1,)+array.shape[-2:])
                 if self.kinetic_energies is not None:
-                    # assuming symplectic integration...
-                    kes = self._read_frames('kinetic_energies', self.kinetic_energies).flatten()
-                    max_pos = np.argmax(kes)
-                    ref_struct = base_coords[max_pos]
+                    energy = self._read_frames('kinetic_energies', self.kinetic_energies).reshape(-1)
+                    ref_struct = candidates[np.argmax(energy)]
                 else:
-                    ref_struct = ref_crds[0]
-            mol = Molecule(["H"]*len(self.masses), ref_struct, masses=self.masses)
+                    ref_struct = candidates[0]
+            mol = Molecule(['H']*base.n_particles, ref_struct, masses=base.masses)
             if extract_velocities:
-                embedding = mol.get_embedding_data(base_coords)
-                coords = np.tensordot(
-                    nput.vec_tensordot(
-                        embedding.coord_data.coords,
-                        embedding.rotations,
-                        shared=1,
-                        axes=[-1, 2]
-                    ),
-                    embedding.reference_data.axes,
-                    axes=[-1, 1]
-                )
-                velocities = np.tensordot(
-                    nput.vec_tensordot(
-                        np.reshape(velocities, coords.shape),  # dx/dt has same embedding
-                        embedding.rotations,
-                        shared=1,
-                        axes=[-1, 2]
-                    ),
-                    embedding.reference_data.axes,
-                    axes=[-1, 1]
-                )
-                coords = np.reshape(coords, base_coords.shape)
-                velocities = np.reshape(velocities, base_coords.shape)
+                embedding = mol.get_embedding_data(array)
+                coords = np.tensordot(nput.vec_tensordot(
+                    embedding.coord_data.coords, embedding.rotations, shared=1, axes=[-1, 2]),
+                    embedding.reference_data.axes, axes=[-1, 1])
+                velocities = np.tensordot(nput.vec_tensordot(
+                    np.reshape(velocities, coords.shape), embedding.rotations, shared=1, axes=[-1, 2]),
+                    embedding.reference_data.axes, axes=[-1, 1]).reshape(array.shape)
+                coords = coords.reshape(array.shape)
             else:
-                coords = mol.embed_coords(base_coords)
+                coords = mol.embed_coords(array)
         else:
-            coords = base_coords
-        if extract_velocities:
-            return coords, velocities
-        else:
-            return coords
+            coords = base
+        return (coords, velocities) if extract_velocities else coords
 
-
-
-def _pack_json(value):
-    return np.frombuffer(json.dumps(value).encode('utf-8'), dtype=np.uint8).copy()
-
-
-def _unpack_json(array):
-    return json.loads(np.asarray(array, dtype=np.uint8).tobytes().decode('utf-8'))
 
 
 class PairwisePotential:
@@ -1247,8 +1360,6 @@ class PairwisePotential:
             if key in self.pair_parameters:
                 raise ValueError('duplicate unordered type-pair parameters')
             self.pair_parameters[key] = dict(values)
-        if (self.type_parameters or self.pair_parameters) and self.particle_types is None:
-            raise ValueError('type parameters require particle_types')
         if self.particle_types is not None:
             labels = list(dict.fromkeys(self.particle_types))
             self._labels = labels
@@ -1320,14 +1431,23 @@ class PairwisePotential:
         result.update(override)
         return result
 
-    def _parameter_groups(self, pairs):
-        if self.particle_types is None:
+    def _parameter_groups(self, pairs, particle_types=None):
+        types = self.particle_types if particle_types is None else tuple(particle_types)
+        if types is None:
+            if self.type_parameters or self.pair_parameters:
+                raise ValueError('type parameters require particle_types on the potential or coordinate structure')
             yield np.arange(len(pairs)), self.parameters
         else:
-            codes = np.sort(self._type_codes[pairs], axis=1)
+            if particle_types is None:
+                labels, type_codes = self._labels, self._type_codes
+            else:
+                labels = list(dict.fromkeys(types))
+                lookup = {label: i for i, label in enumerate(labels)}
+                type_codes = np.array([lookup[label] for label in types])
+            codes = np.sort(type_codes[pairs], axis=1)
             unique, inverse = np.unique(codes, axis=0, return_inverse=True)
             for group, (a, b) in enumerate(unique):
-                yield np.flatnonzero(inverse == group), self._parameters_for(self._labels[a], self._labels[b])
+                yield np.flatnonzero(inverse == group), self._parameters_for(labels[a], labels[b])
 
     def _geometry(self, coords, walker, nwalkers):
         n = len(coords)
@@ -1378,11 +1498,18 @@ class PairwisePotential:
         return values
 
     def _evaluate(self, coords, with_forces=False):
+        particle_types = None
+        if isinstance(coords, PropagationCoordinates):
+            particle_types = coords.particle_types
+            if particle_types is None and self.particle_types is None:
+                particle_types = coords.atoms
+            coords = coords.coords
         coords = np.asarray(coords, dtype=float)
         if coords.ndim < 2 or coords.shape[-1] == 0 or not np.all(np.isfinite(coords)):
             raise ValueError('coordinates must have finite (..., n, dimension) shape')
         n, dimension = coords.shape[-2:]
-        if self.particle_types is not None and len(self.particle_types) != n:
+        types = self.particle_types if particle_types is None else particle_types
+        if types is not None and len(types) != n:
             raise ValueError('particle_types must have one label per particle')
         batch = coords.shape[:-2]
         nwalkers = int(np.prod(batch)) if batch else 1
@@ -1393,7 +1520,7 @@ class PairwisePotential:
             pairs, diffs, distances = self._geometry(current, walker, nwalkers)
             if not len(pairs):
                 continue
-            for indices, parameters in self._parameter_groups(pairs):
+            for indices, parameters in self._parameter_groups(pairs, particle_types):
                 r = distances[indices]
                 values = self._values(self.fun(r, **parameters), r.shape)
                 derivative = self._values(self.deriv(r, **parameters), r.shape) if with_forces else None
@@ -1415,15 +1542,23 @@ class PairwisePotential:
         return energies.reshape(batch + (n,)), None if forces is None else forces.reshape(coords.shape)
 
     def eval(self, coords):
+        if isinstance(coords, PropagationCoordinates) and not coords.is_homogeneous:
+            return coords.map_values(self.eval)
         return self._evaluate(coords)[0]
 
     def energy(self, coords):
+        if isinstance(coords, PropagationCoordinates) and not coords.is_homogeneous:
+            return coords.map_values(self.energy)
         return np.sum(self.eval(coords), axis=-1) / 2
 
     def forces(self, coords):
+        if isinstance(coords, PropagationCoordinates) and not coords.is_homogeneous:
+            return coords.map_values(self.forces)
         return self._evaluate(coords, with_forces=True)[1]
 
     def energy_and_forces(self, coords):
+        if isinstance(coords, PropagationCoordinates) and not coords.is_homogeneous:
+            return self.energy(coords), self.forces(coords)
         energies, forces = self._evaluate(coords, with_forces=True)
         return np.sum(energies, axis=-1) / 2, forces
 
@@ -1434,6 +1569,8 @@ class PairwisePotential:
             return [self.energy(coords)]
         if order == 1:
             energy, forces = self.energy_and_forces(coords)
+            if isinstance(forces, tuple):
+                return [energy, tuple(-f for f in forces)]
             return [energy, -forces]
         raise NotImplementedError('Cartesian pair-potential derivatives support orders 0 and 1')
 

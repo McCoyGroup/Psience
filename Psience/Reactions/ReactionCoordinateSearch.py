@@ -93,14 +93,16 @@ class ZMatrixReactionInterpolator:
     endpoints and reference points. Linear interpolation is the default.
 
     Distances, bend angles, reference planes, and Cartesian round trips are
-    checked on evaluation. Continuous nonsingularity is certified for the
-    default linear path by conservative interval bounds, or a candidate is
-    rejected. Custom paths are checked only at their evaluated images.
+    checked on evaluation. The default linear path is also checked on
+    construction at ``path_samples`` evenly spaced parameters: every distance,
+    bend and reference-plane sine must stay ``path_margin`` away from singular,
+    or the candidate is rejected. Custom paths are checked only at their
+    evaluated images.
     """
 
     def __init__(self, reactant, product, zmatrix, *, origin=None, axes=None,
                  interpolation=None, singularity_tolerance=1.e-7,
-                 roundtrip_tolerance=1.e-7, certificate_depth=12):
+                 roundtrip_tolerance=1.e-7, path_samples=2049, path_margin=1.e-3):
         self.endpoints = np.array([reactant, product], dtype=float)
         if (self.endpoints.ndim != 3 or self.endpoints.shape[-1] != 3
                 or self.endpoints.shape[1] == 0 or not np.all(np.isfinite(self.endpoints))):
@@ -119,10 +121,11 @@ class ZMatrixReactionInterpolator:
         if (not np.isfinite(self.singularity_tolerance) or self.singularity_tolerance <= 0
                 or not np.isfinite(self.roundtrip_tolerance) or self.roundtrip_tolerance <= 0):
             raise ValueError('Conversion tolerances must be finite and positive')
-        self.certificate_depth = ReactionCoordinateSearch._integer(certificate_depth, 'certificate_depth')
+        self.path_samples = ReactionCoordinateSearch._integer(path_samples, 'path_samples', minimum=2)
+        self.path_margin = float(path_margin)
+        if not np.isfinite(self.path_margin) or self.path_margin <= 0:
+            raise ValueError('path_margin must be finite and positive')
         self.interpolation = interpolation
-        self.certified = False
-        self.certificate_intervals = 0
         default_origin, default_axes = self._frame(self.endpoints)
         self.origin = np.array(default_origin if origin is None else origin, dtype=float)
         self.axes = np.array(default_axes if axes is None else axes, dtype=float)
@@ -155,10 +158,10 @@ class ZMatrixReactionInterpolator:
         check = self(np.array([0., 1.]))
         if not np.allclose(check, self.endpoints, rtol=0, atol=self.roundtrip_tolerance):
             raise ValueError('Z-matrix endpoint conversion does not preserve the embedding')
-        # General reference triples can become collinear between sampled images.
-        # Certification is deliberately conservative rather than silently accepting them.
+        # General reference triples can become collinear between the images a
+        # caller asks for, so the default path is checked densely here.
         if interpolation is None:
-            self._certify_linear_path()
+            self._check_path()
 
     @staticmethod
     def _periodic(delta):
@@ -236,102 +239,22 @@ class ZMatrixReactionInterpolator:
                 raise ValueError('Interpolation does not preserve the endpoints')
         return carts[0, 3:] if scalar else carts[:, 3:]
 
-    def _certify_linear_path(self):
-        """Enclose the forward construction on adaptively subdivided t intervals.
-
-        Outward-rounded boxes bound every reference vector and its cross
-        product. Strictly positive lower bounds prove that no normalization
-        or reference-plane construction becomes singular anywhere in [0, 1].
-        An unresolved interval is a rejection, even if its sampled images work.
-        """
-        def box(lo, hi):
-            return np.array([np.nextafter(lo, -np.inf), np.nextafter(hi, np.inf)])
-
-        def add(a, b):
-            return box(a[0] + b[0], a[1] + b[1])
-
-        def negate(a):
-            return np.array([-a[1], -a[0]])
-
-        def subtract(a, b):
-            return add(a, negate(b))
-
-        def multiply(a, b):
-            products = np.array([a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1]])
-            return box(np.min(products, axis=0), np.max(products, axis=0))
-
-        def norm(a):
-            near = np.where((a[0] <= 0) & (a[1] >= 0), 0., np.minimum(np.abs(a[0]), np.abs(a[1])))
-            far = np.maximum(np.abs(a[0]), np.abs(a[1]))
-            squares = multiply(box(near, far), box(near, far))
-            squared = np.array([0., 0.])
-            for component in squares.T:
-                squared = add(squared, component)
-            return box(np.sqrt(max(0., squared[0])), np.sqrt(max(0., squared[1])))
-
-        def normalize(a, length):
-            if length[0] <= self.singularity_tolerance:
-                raise ValueError('Unresolved interval vector normalization')
-            reciprocal = box(1 / length[1], 1 / length[0])
-            return multiply(a, reciprocal[:, None])
-
-        def cross(a, b):
-            indices, other = [1, 2, 0], [2, 0, 1]
-            return subtract(multiply(a[:, indices], b[:, other]), multiply(a[:, other], b[:, indices]))
-
-        def trig(interval, cosine=False):
-            # Include every extremum, not just the interval's endpoints.
-            lo, hi = interval
-            if cosine:
-                lo, hi = lo + np.pi / 2, hi + np.pi / 2
-                lo, hi = np.nextafter(lo, -np.inf), np.nextafter(hi, np.inf)
-            values = [np.sin(lo), np.sin(hi)]
-            first = int(np.ceil((lo - np.pi / 2) / np.pi))
-            last = int(np.floor((hi - np.pi / 2) / np.pi))
-            values.extend(1. if k % 2 == 0 else -1. for k in range(first, last + 1))
-            return box(min(values), max(values))
-
-        def enclose(left, right):
-            delta = subtract(box(self.end, self.end), box(self.start, self.start))
-            q = add(box(self.start, self.start), multiply(box(left, right)[:, None, None], delta))
-            points = {i: box(p, p) for i, p in enumerate(self.references)}
-            for index, row in enumerate(self.ordering[3:]):
-                atom, j, k, l = row
-                v, u = subtract(points[k], points[j]), subtract(points[l], points[k])
-                nv, nu = norm(v), norm(u)
-                perpendicular = cross(v, u)
-                nc = norm(perpendicular)
-                if (nv[0] <= self.singularity_tolerance or nu[0] <= self.singularity_tolerance
-                        or nc[0] <= self.singularity_tolerance * nv[1] * nu[1]):
-                    raise ValueError('Unresolved interval reference plane')
-                e1, e3 = normalize(v, nv), normalize(perpendicular, nc)
-                e2 = cross(e3, e1)
-                radius, bend, torsion = (q[:, index + 2, component] for component in range(3))
-                if (radius[0] <= self.singularity_tolerance or bend[0] <= self.singularity_tolerance
-                        or bend[1] >= np.pi - self.singularity_tolerance):
-                    raise ValueError('Singular interval internal coordinate')
-                direction = add(multiply(trig(bend, cosine=True)[:, None], e1),
-                                multiply(trig(bend)[:, None],
-                                         subtract(multiply(trig(torsion, cosine=True)[:, None], e2),
-                                                  multiply(trig(torsion)[:, None], e3))))
-                points[atom] = add(points[j], multiply(radius[:, None], direction))
-                if not np.all(np.isfinite(points[atom])):
-                    raise ValueError('Nonfinite interval enclosure')
-
-        pending = [(0., 1., 0)]
-        intervals = 0
-        while pending:
-            left, right, depth = pending.pop()
-            try:
-                enclose(left, right)
-                intervals += 1
-            except ValueError as error:
-                if depth >= self.certificate_depth:
-                    raise ValueError('Could not certify a nonsingular Z-matrix on the continuous path') from error
-                middle = (left + right) / 2
-                pending.extend([(left, middle, depth + 1), (middle, right, depth + 1)])
-        self.certified = True
-        self.certificate_intervals = intervals
+    def _check_path(self):
+        """Evaluate the linear path densely and require a margin from every singularity."""
+        margin = self.path_margin
+        values = self._values(np.linspace(0., 1., self.path_samples))
+        carts = self._convert(values)
+        self._validate(values, carts)
+        bends = values[:, 1:, 1]
+        if np.any(values[..., 0] <= margin) or np.any(bends <= margin) or np.any(bends >= np.pi - margin):
+            raise ValueError(f'Path comes within {margin} of a singular internal coordinate')
+        for row in self.ordering[3:]:
+            j, k, l = row[1:]
+            a, b = carts[:, j] - carts[:, k], carts[:, l] - carts[:, k]
+            sine = np.linalg.norm(np.cross(a, b), axis=-1) / np.maximum(
+                np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1), 1.e-30)
+            if np.any(sine <= margin):
+                raise ValueError(f'Path comes within {margin} of a collinear reference plane')
 
 
 class ReactionCoordinateSearch:
@@ -379,7 +302,7 @@ class ReactionCoordinateSearch:
                  steric_exclusion_depth=1, covalent_radii=None,
                  embedding_origin=None, embedding_axes=None,
                  singularity_tolerance=1.e-7, roundtrip_tolerance=1.e-7,
-                 certificate_depth=12):
+                 path_samples=2049, path_margin=1.e-3):
         if any(not all(hasattr(m, name) for name in ('coords', 'atoms', 'get_bond_zmatrix', 'get_bond_graph_internals'))
                for m in (react, prod)):
             raise TypeError('Coordinate search requires two Molecule conformers')
@@ -464,7 +387,8 @@ class ReactionCoordinateSearch:
                                          interpolation=interpolation,
                                          singularity_tolerance=self._positive(singularity_tolerance, 'singularity_tolerance'),
                                          roundtrip_tolerance=self._positive(roundtrip_tolerance, 'roundtrip_tolerance'),
-                                         certificate_depth=self._integer(certificate_depth, 'certificate_depth'))
+                                         path_samples=self._integer(path_samples, 'path_samples', minimum=2),
+                                         path_margin=self._positive(path_margin, 'path_margin'))
 
     @classmethod
     def from_alignment(cls, result, **options):
