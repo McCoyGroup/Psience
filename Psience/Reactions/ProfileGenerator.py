@@ -2,6 +2,7 @@ import abc
 import copy
 import functools
 import inspect
+import os
 from collections.abc import Mapping
 
 import numpy as np
@@ -11,6 +12,7 @@ from McUtils.Zachary import CoordinateInterpolator
 import McUtils.Numputils as nput
 import McUtils.Devutils as dev
 from McUtils.Data import UnitsData
+from McUtils.Scaffolding import Checkpointer
 
 from ..Molecools import Molecule
 from ..Molecools.CoordinateSystems import MolecularEmbedding
@@ -451,6 +453,9 @@ class RelaxedScanProfileGenerator(ProfileGenerator):
     Scan values and coordinates retain that method's units and semantics.
     A scan is run from the first input image, without re-embedding by default.
     ``optimizer_settings`` is passed to the existing constrained relaxations.
+    ``retry_options`` is an ordered sequence of optimizer overrides for
+    unconverged scan points. Exhausted retries remain unconverged in the
+    returned point diagnostics.
     """
     def __init__(self, reactant_complex, product_complex=None, *, scan_values=None,
                  scan_coordinates=None, energy_evaluator=None, internals=None,
@@ -523,6 +528,12 @@ class CompositeProfileGenerator(ProfileGenerator):
     their status remains unknown. Required failures stop the pipeline. By
     default a RuntimeError carries ``result=(partial_images, pipeline_info)``;
     ``strict=False`` returns that partial result instead.
+
+    With ``checkpoint='profile.nptar'``, each returned stage is saved before
+    checking whether convergence is required. Use ``resume_from='irc'`` to
+    reuse the verified preceding stages and rerun IRC and subsequent stages.
+    The caller supplies any new settings and decides whether to accept a saved
+    partial result; resuming does not change the stages' convergence flags.
     """
     pipeline_registry = {}
     _stage_fields = {'name', 'profile_generator', 'options', 'generate_options',
@@ -737,8 +748,31 @@ class CompositeProfileGenerator(ProfileGenerator):
             raise ValueError("stage convergence must be boolean")
         return bool(np.all(value))
 
+    @staticmethod
+    def _checkpoint_fingerprint(value):
+        def molecule_state(molecule, freeze):
+            state = molecule.to_state()
+            if state['bonds'] is not None:
+                state['bonds'] = tuple(tuple(bond) for bond in state['bonds'])
+            return freeze((type(molecule).__module__, type(molecule).__qualname__, state))
+        return dev.fingerprint(value, pre_handlers=(
+            (lambda item: isinstance(item, Molecule), molecule_state),
+            (inspect.isclass, lambda cls, freeze: freeze((cls.__module__, cls.__qualname__)))
+        ))
+
     def generate(self, base_images=None, *, defaults=None, option_sets=None,
-                 stage_options=None, return_info=False, strict=True, _pipeline_stack=()):
+                 stage_options=None, return_info=False, strict=True, checkpoint=None,
+                 resume_from=None, checkpoint_context=None, _pipeline_stack=()):
+        """Generate a profile and optionally save or resume at stage boundaries.
+
+        Supply a McUtils checkpointer or a path such as ``profile.nptar`` for
+        one mapped reaction and stage plan. A fresh run starts at the first
+        stage. ``resume_from`` names the first stage to rerun; each preceding
+        checkpoint must contain compatible inputs and effective options.
+        Use ``checkpoint_context`` to include external dependencies such as a
+        model weights digest in the compatibility check. The checkpoint stores
+        serializable images and diagnostics, with no live optimizer state.
+        """
         if self.pipeline is not None and self.pipeline in _pipeline_stack:
             raise ValueError("cyclic nested composite pipeline")
         stack = _pipeline_stack + (() if self.pipeline is None else (self.pipeline,))
@@ -746,12 +780,35 @@ class CompositeProfileGenerator(ProfileGenerator):
             defaults=defaults or {}, option_sets=option_sets or {}, stage_options=stage_options or {}
         ))
         stages = self._compile_stages(configuration)
+        stage_names = [stage['name'] for stage in stages]
+        if resume_from is not None and (checkpoint is None or resume_from not in stage_names):
+            raise ValueError("resume_from requires a checkpoint and a valid stage name")
+        resume_index = 0 if resume_from is None else stage_names.index(resume_from)
         resolved = []
         for stage in stages:
             factory, options = self.profile_generator_dispatch().resolve(stage['profile_generator'])
             if factory is None:
                 raise ValueError(f"unknown profile generator in stage {stage['name']!r}")
             resolved.append((stage, factory, self._merge_options(options, stage['options'])))
+        settings_fingerprints = {}
+        if checkpoint is not None:
+            if isinstance(checkpoint, os.PathLike):
+                checkpoint = os.fspath(checkpoint)
+            checkpoint = Checkpointer.build_canonical(checkpoint)
+            if not isinstance(checkpoint, Checkpointer):
+                raise TypeError("checkpoint must be a McUtils checkpointer or checkpoint path")
+            implementation = dev.implementation_signature('McUtils', 'Psience')
+            for stage, factory, options in resolved:
+                generator_type = factory.func if isinstance(factory, functools.partial) else factory
+                if isinstance(generator_type, type) and issubclass(generator_type, CompositeProfileGenerator):
+                    raise ValueError("checkpointing requires a flat stage plan")
+                # A change to convergence policy is checked at handoff time,
+                # so it does not invalidate the saved numerical result.
+                generator_code = getattr(generator_type, 'generate', generator_type)
+                settings_fingerprints[stage['name']] = self._checkpoint_fingerprint((
+                    1, implementation, checkpoint_context, stage['profile_generator'],
+                    generator_type, generator_code, options, stage['generate_options']
+                ))
         images = None if base_images is None else self._images(base_images)
         reactants, products = self.reactants, self.products
         history, failed = [], None
@@ -766,7 +823,7 @@ class CompositeProfileGenerator(ProfileGenerator):
             self.last_result = result
             return result
 
-        for stage, factory, options in resolved:
+        for index, (stage, factory, options) in enumerate(resolved):
             if images is not None and len(images) > 1:
                 reactants, products = images[0], images[-1]
             call_options = self._copy_options(stage['generate_options'])
@@ -777,6 +834,18 @@ class CompositeProfileGenerator(ProfileGenerator):
                           generate_options=self._copy_options(stage['generate_options']),
                           generator=None, images=(), result=None, converged=None)
             try:
+                replay = index < resume_index
+                if checkpoint is not None:
+                    key = 'profile-stage:' + stage['name']
+                    input_fingerprint = self._checkpoint_fingerprint((reactants, products, images))
+                    settings_fingerprint = settings_fingerprints[stage['name']]
+                    if replay:
+                        saved = checkpoint.get(key)
+                        if saved is None:
+                            raise ValueError("missing stage checkpoint")
+                        if (saved['input_fingerprint'] != input_fingerprint
+                                or saved['settings_fingerprint'] != settings_fingerprint):
+                            raise ValueError("checkpoint inputs or settings changed; resume from this stage or earlier")
                 if isinstance(factory, type) and issubclass(factory, ProfileGenerator):
                     generator = factory.from_profile(reactants, products, base_images=images, **options)
                 else:
@@ -787,17 +856,31 @@ class CompositeProfileGenerator(ProfileGenerator):
                     call_options['return_info'] = True
                 if isinstance(generator, CompositeProfileGenerator):
                     call_options['_pipeline_stack'] = stack
-                raw = generator.generate(**call_options)
-                if isinstance(raw, tuple) and len(raw) == 2 and (
-                        isinstance(raw[1], Mapping) or hasattr(raw[1], 'converged')):
-                    next_images, info = raw
-                elif hasattr(raw, 'images'):
-                    next_images, info = raw.images, raw
+                if replay:
+                    next_images, info = saved['images'], saved['result']
                 else:
-                    next_images, info = raw, None
+                    raw = generator.generate(**call_options)
+                    if isinstance(raw, tuple) and len(raw) == 2 and (
+                            isinstance(raw[1], Mapping) or hasattr(raw[1], 'converged')):
+                        next_images, info = raw
+                    elif hasattr(raw, 'images'):
+                        next_images, info = raw.images, raw
+                    else:
+                        next_images, info = raw, None
                 record['result'] = info
                 next_images = self._images(next_images)
                 converged = self._convergence(info)
+                if checkpoint is not None:
+                    if replay:
+                        if converged != saved['converged']:
+                            raise ValueError("checkpoint convergence status disagrees with its stage diagnostics")
+                    else:
+                        checkpoint[key] = dict(input_fingerprint=input_fingerprint,
+                            settings_fingerprint=settings_fingerprint, images=next_images,
+                            result=info, converged=converged)
+                        if checkpoint.is_open and hasattr(checkpoint, 'flush'):
+                            checkpoint.flush()
+                    record['checkpoint_reused'] = replay
                 images = next_images
                 record.update(images=tuple(images), converged=converged)
             except Exception as error:

@@ -3685,7 +3685,8 @@ class EnergyEvaluator(PropertyEvaluator):
             'include_displacement_constraints',
             'shift',
             'adjust_displacements',
-            'split_scan_mesh'
+            'split_scan_mesh',
+            'retry_options'
         )
     def relaxed_scan(self,
                      coords,
@@ -3700,6 +3701,7 @@ class EnergyEvaluator(PropertyEvaluator):
                      shift=True,
                      adjust_displacements=True,
                      split_scan_mesh=True,
+                     retry_options=(),
                      **optimization_settings
                      ):
         """
@@ -3731,12 +3733,26 @@ class EnergyEvaluator(PropertyEvaluator):
         :type adjust_displacements: bool
         :param split_scan_mesh: whether to split the mesh at the point nearest zero and scan outward in both directions from the reference geometry
         :type split_scan_mesh: bool
+        :param retry_options: ordered optimizer overrides for unconverged points, relative to the original settings.
         :param optimization_settings: extra options forwarded to `optimize` for each relaxation step
         :type optimization_settings: dict
         :return: `(did_optimize, geometries, metadata)` -- per-point convergence flags, the resulting geometries (ordered to match `displacement_specs`), and per-point optimizer metadata
         :rtype: tuple
         :raises NotImplementedError: if a Cartesian-only displacement generator is used without internal-coordinate handling, or if `coordinate_expansion` is combined with a custom displacement-generator pair
         """
+        retry_options = tuple(dict(overrides) for overrides in retry_options)
+        fixed_settings = {
+            'coordinate_constraints', 'orthogonal_projection_generator', 'region_constraints',
+            'orthogonal_directions', 'initialization_function', 'mode', 'unitary', 'generate_rotation',
+            'return_trajectory'
+        }
+        allowed = set(self.get_optimizer_options()) - fixed_settings
+        for overrides in retry_options:
+            invalid = set(overrides) - allowed
+            if invalid:
+                raise ValueError(f"scan retries must preserve constraints and use recognized optimizer options: "
+                                 f"{sorted(invalid)}")
+
         if isinstance(displacement_coords, dict):
             displacement_values = list(displacement_coords.values())
             displacement_coords = list(displacement_coords.keys())
@@ -3932,6 +3948,7 @@ class EnergyEvaluator(PropertyEvaluator):
                 displacement_function,
                 coordinate_constraints=coordinate_constraints,
                 orthogonal_projection_generator=orthogonal_projection_generator,
+                retry_options=retry_options,
                 **optimization_settings
             )
             did_opt = [is_opt for is_opt, geom, meta in opt_res]
@@ -3953,6 +3970,7 @@ class EnergyEvaluator(PropertyEvaluator):
                                       displacement_function,
                                       zigzag=True,
                                       mesh_iterator=None,
+                                      retry_options=(),
                                       **optimization_settings):
         """
         **LLM Docstring**
@@ -3983,10 +4001,17 @@ class EnergyEvaluator(PropertyEvaluator):
         results = []
         for disp in mesh_iterator:
             new_struct = displacement_function(coords, disp)
-            res = self.optimize(
-                new_struct,
-                **optimization_settings
-            )
+            res = self.optimize(new_struct, **optimization_settings)
+            if retry_options and not np.all(res[0]):
+                initial = res[2]
+                attempts = []
+                for overrides in retry_options:
+                    seed = res[1] if np.all(np.isfinite(res[1])) else new_struct
+                    res = self.optimize(seed, **dict(optimization_settings, **overrides))
+                    attempts.append(dict(options=overrides, converged=bool(np.all(res[0])), result=res[2]))
+                    if np.all(res[0]):
+                        break
+                res = res[0], res[1], dict(res[2], initial_attempt=initial, retries=attempts)
             results.append(res)
             coords = res[1]
 

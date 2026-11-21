@@ -1,5 +1,7 @@
 """Pipeline registration, stage handoffs, option inheritance, and native refinements."""
 import inspect
+from pathlib import Path
+import tempfile
 import warnings
 import unittest
 from types import SimpleNamespace
@@ -265,6 +267,47 @@ class CompositeProfileTests(unittest.TestCase):
         self.assertFalse(info['converged'])
         self.assertEqual(len(info['stages']), 2)
 
+    def test_checkpoint_can_reuse_a_partial_stage_only_with_explicit_acceptance(self):
+        reactant = self.reactant.modify(energy_evaluator=None)
+        product = self.product.modify(energy_evaluator=None)
+        stages = [dict(name='seed', profile_generator='test-record', options=dict(converged=False)),
+                  dict(name='refine', profile_generator='test-record')]
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / 'profile.nptar'
+            generator = CompositeProfileGenerator(reactant, product, stages=stages)
+            with self.assertRaisesRegex(RuntimeError, 'seed.*convergence'):
+                generator.generate(checkpoint=checkpoint)
+
+            resumed = CompositeProfileGenerator(reactant, product, stages=stages)
+            with self.assertRaisesRegex(RuntimeError, 'seed.*convergence'):
+                resumed.generate(checkpoint=checkpoint, resume_from='refine')
+            _, info = resumed.generate(checkpoint=checkpoint, resume_from='refine', return_info=True,
+                stage_options=dict(seed=dict(require_convergence=False)))
+            self.assertTrue(info['completed'])
+            self.assertFalse(info['converged'])
+            self.assertTrue(info['stages'][0]['checkpoint_reused'])
+            self.assertFalse(info['stages'][0]['converged'])
+            self.assertFalse(info['stages'][1]['checkpoint_reused'])
+
+    def test_resume_rejects_changed_upstream_inputs_and_options(self):
+        reactant = self.reactant.modify(energy_evaluator=None)
+        product = self.product.modify(energy_evaluator=None)
+        stages = [dict(name='seed', profile_generator='test-record', options=dict(tag=1)),
+                  dict(name='refine', profile_generator='test-record')]
+        generator = CompositeProfileGenerator(reactant, product, stages=stages)
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / 'profile.nptar'
+            with self.assertRaisesRegex(RuntimeError, 'missing stage checkpoint'):
+                generator.generate(checkpoint=checkpoint, resume_from='refine')
+            generator.generate(checkpoint=checkpoint)
+            for changes in (
+                dict(stage_options=dict(seed=dict(options=dict(tag=2)))),
+                dict(base_images=[reactant.modify(coords=[[-.9, .6, 0.]])]),
+                dict(checkpoint_context='new model weights')
+            ):
+                with self.assertRaisesRegex(RuntimeError, 'inputs or settings changed'):
+                    generator.generate(checkpoint=checkpoint, resume_from='refine', **changes)
+
     def test_legacy_unknown_status_requires_explicit_opt_out(self):
         generator = self.make_pipeline(['test-legacy'])
         with self.assertRaisesRegex(RuntimeError, 'convergence'):
@@ -470,6 +513,32 @@ class NativeCompositeProfileTests(unittest.TestCase):
         self.assertEqual(info['stages'][-1]['result']['profile_type'], 'qrc')
         assert_allclose(sorted(np.asarray([images[0].coords, images[-1].coords])[:, 0, 0]), [-1., 1.], atol=1e-4)
 
+    def test_native_checkpoint_replays_band_and_saddle_with_typed_results(self):
+        with tempfile.TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / 'profile.nptar'
+            generator, _, _ = self.pipeline()
+            # Keep the callable PES in the stage options. The checkpoint uses
+            # the native serializer for molecule and result state.
+            generator.reactants = generator.reactants.modify(energy_evaluator=None)
+            generator.products = generator.products.modify(energy_evaluator=None)
+            path, before = generator.generate(checkpoint=checkpoint, return_info=True)
+            resumed, coarse_calls, fine_calls = self.pipeline()
+            resumed.reactants = resumed.reactants.modify(energy_evaluator=None)
+            resumed.products = resumed.products.modify(energy_evaluator=None)
+            next_path, info = resumed.generate(checkpoint=checkpoint, resume_from='irc', return_info=True,
+                stage_options=dict(irc=dict(generate_options=dict(
+                    step_finder_options=dict(correction_options=dict(line_search=False))))))
+            self.assertEqual([stage['checkpoint_reused'] for stage in info['stages']], [True, True, True, False])
+            self.assertTrue(info['converged'])
+            self.assertEqual(coarse_calls, [])
+            self.assertTrue(fine_calls)
+            previous_ts, saved_ts = before['stages'][2]['result'], info['stages'][2]['result']
+            self.assertIs(type(saved_ts), type(previous_ts))
+            self.assertEqual(saved_ts.saddle_order, 1)
+            assert_allclose(saved_ts.coordinates, previous_ts.coordinates)
+            assert_allclose([next_path[0].coords, next_path[-1].coords],
+                            [path[0].coords, path[-1].coords], atol=1e-4)
+
     def test_second_ts_refinement_receives_the_first_ts_as_its_guess(self):
         generator = CompositeProfileGenerator(
             molecule(), molecule(1.), stages=[
@@ -496,6 +565,27 @@ class NativeCompositeProfileTests(unittest.TestCase):
         self.assertIs(info['metadata'], metadata)
         self.assertFalse(scan.call_args.kwargs['reembed'])
         self.assertEqual(len(images), 3)
+
+    def test_scan_retries_preserve_targets_and_record_exhausted_attempts(self):
+        generator = RelaxedScanProfileGenerator(molecule(), scan_values=[0., 2., 5],
+                                                scan_coordinates=(scan_displacement, scan_projection))
+        settings = dict(orthogonal_projection_generator=scan_projection, max_iterations=1,
+                        tol=1e-7, method='quasi-newton', prevent_oscillations=False, return_info=True)
+        _, short = generator.generate(**settings)
+        self.assertFalse(short['converged'])
+        images, result = generator.generate(**settings, retry_options=[dict(max_iterations=100)])
+        self.assertTrue(result['converged'])
+        assert_allclose([image.coords[0, 0] for image in images], np.linspace(-1., 1., 5))
+        for point, original in zip(result['metadata'], short['point_converged']):
+            if not original and 'retries' in point:
+                self.assertTrue(point['retries'][0]['converged'])
+        self.assertTrue(any('initial_attempt' in point for point in result['metadata']))
+
+        _, exhausted = generator.generate(**settings, retry_options=[dict(max_iterations=1)])
+        self.assertFalse(exhausted['converged'])
+        for converged, point in zip(exhausted['point_converged'], exhausted['metadata']):
+            if not converged:
+                self.assertFalse(point['retries'][-1]['converged'])
 
     def test_irc_rejects_an_unrefined_path_instead_of_selecting_a_ts_silently(self):
         generator = CompositeProfileGenerator(molecule(), molecule(1.), stages=[
