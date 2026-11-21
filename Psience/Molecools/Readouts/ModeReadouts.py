@@ -97,7 +97,7 @@ class NormalModesReadoutInterface(ReadoutAdapter):
         scenes = []
         for i in idx:
             def model(i=i):
-                return mol.animate_mode(i, backend="mesh3D", steps=steps, extent=extent,
+                return mol.animate_mode(i, modes=self.modes, backend="mesh3D", steps=steps, extent=extent,
                                         animation_options={"animation_duration": duration}, **animate_options)
             html = None
             if html_backend == "x3d":
@@ -105,7 +105,7 @@ class NormalModesReadoutInterface(ReadoutAdapter):
                     opts = dict(animate_options)
                     if view is not None:
                         opts.setdefault("view_settings", view.x3d_viewpoint())
-                    return mol.animate_mode(i, backend="x3d", steps=steps, extent=extent,
+                    return mol.animate_mode(i, modes=self.modes, backend="x3d", steps=steps, extent=extent,
                                             animation_options={"animation_duration": duration}, **opts)
             caption = ctx.field("frequency", float(freqs[i]), quantity="frequency", label=f"Mode {i + 1}")
             caption.unit = freq_unit

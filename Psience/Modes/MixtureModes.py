@@ -871,6 +871,9 @@ class MixtureModes(CoordinateSystem):
         f_matrix = np.asanyarray(f_matrix)
         base_shape = f_matrix.shape[:-2]
         f_matrix = f_matrix.reshape((-1,) + f_matrix.shape[-2:])
+        # `eigh` only reads one triangle, so an asymmetric force constant matrix (e.g. a
+        # finite-difference Hessian) gives spurious modes unless it is symmetrized first
+        f_matrix = (f_matrix + np.moveaxis(f_matrix, -1, -2)) / 2
         if isinstance(mass_spec[0], str):  # atoms were supplied
             mass_spec = np.array([AtomData[a, "Mass"] for a in mass_spec]) * UnitsData.convert(
                 "AtomicMassUnits",

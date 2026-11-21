@@ -2847,7 +2847,7 @@ class NormalModesManager(PropertyManager):
                 mol,
                 NormalModes.prep_modes(data)
             )
-            MolecularVibrations(mol, modes)
+            modes = MolecularVibrations(mol, modes)
         return cls(mol, normal_modes=modes)
 
     def set_molecule(self, mol):

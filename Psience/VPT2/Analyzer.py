@@ -2,7 +2,7 @@
 Provides analyzer class to handle common VPT analyses
 """
 
-import enum, weakref, functools, numpy as np, itertools as ip, io, re
+import ast, enum, weakref, functools, numpy as np, itertools as ip, io, re
 import itertools
 import os.path
 import tempfile
@@ -12,14 +12,21 @@ import McUtils.Numputils as nput
 import McUtils.Devutils as dev
 from McUtils.Scaffolding import Checkpointer, Logger, LogParser
 from McUtils.Parsers import StringLineByLineReader
+from McUtils.Graphs import TreeWrapper
+from McUtils.Readouts import (
+    ReadoutInterface, readout_section, ReadoutSectionUnavailable, ReadoutSection,
+    ReadoutFields, ReadoutTable, ReadoutArray, FieldSet, Column, TabularData, ArrayData
+)
 from ..Spectra import DiscreteSpectrum
 from .Wavefunctions import PerturbationTheoryWavefunctions
-from .Runner import VPTRunner
+from .Runner import VPTRunner, AnalyticVPTRunner
+from .Corrections import AnalyticPerturbationTheoryCorrections
 
 __all__ = [
     "VPTResultsLoader",
     "VPTResultsSource",
     "VPTAnalyzer",
+    "AnalyticVPTAnalyzer",
     "VPTAnalyzerLogParser",
     "AnalyticVPTLogParser"
 ]
@@ -31,6 +38,7 @@ class VPTResultsSource(enum.Enum):
     Enum of sources to load PT results from
     """
     Wavefunctions = "wavefunctions"
+    AnalyticCorrections = "analytic_corrections"
     Checkpoint = "checkpoint"
     LogFile = 'log_file'
     AnalyticLogFile = 'analytic_log_file'
@@ -107,84 +115,32 @@ def property_dispatcher(basefn):
     return dispatch
 
 class VPTAnalyzerLogParser(LogParser):
-    def __init__(self, log_file, **opts):
-        """
-        **LLM Docstring**
-
-        Set up a log-file parser for a VPT run's text log output, accepting either a file path or an in-memory `io.StringIO` (which is first written out to a temporary file, since the underlying `LogParser` needs a real file).
-
-        :param log_file: the path to the log file, or an in-memory string buffer containing its contents
-        :type log_file: str | io.StringIO
-        :param opts: extra options forwarded to the base `LogParser.__init__`
-        :type opts: dict
-        :return: None
-        :rtype: None
-        :raises ValueError: if `log_file` is neither a string path nor a `StringIO` buffer
-        """
-        if isinstance(log_file, str):
-            lf = log_file
-        elif isinstance(log_file, io.StringIO):
-            with tempfile.NamedTemporaryFile(delete=False) as tf:
-                lf = tf.name
-            with open(lf, 'w+') as tf:
-                log_file.seek(0)
-                tf.write(log_file.read())
-        else:
-            lf = None
-
-        if lf is None:
-            raise ValueError("log file {} can't be parsed".format(log_file))
-
-        super().__init__(lf, **opts)
+    def __init__(self, log_file, *, ndim=None, run_index=-1, **opts):
+        if isinstance(log_file, os.PathLike):
+            log_file = os.fspath(log_file)
+        if isinstance(log_file, io.StringIO):
+            with tempfile.NamedTemporaryFile(mode='w', delete=False) as stream:
+                stream.write(log_file.getvalue())
+                log_file = stream.name
+            self._cleanup = weakref.finalize(self, os.unlink, log_file)
+        if not isinstance(log_file, str):
+            raise ValueError('log source must be a path or StringIO')
+        super().__init__(log_file, **opts)
+        self.log_file = log_file
+        self.ndim = ndim
+        self.run_index = run_index
+        self._log_blocks = None
         self._tree = None
-        self._energies = None
-        self._deperturbed_energies = None
-        self._spectra = None
-        self._deperturbed_spectra = None
-        self._tms = None
-        self._deperturbed_tms = None
 
     @property
     def tree(self):
-        """
-        **LLM Docstring**
-
-        The (cached) parsed block-tree structure of the log file, collapsed down to just the "Computing PT corrections:" subtree (or otherwise condensed) if the raw parse produced multiple top-level blocks.
-
-        Every log produced by `VPTRunner.run_simple(..., logger=...)` is wrapped in exactly one outer
-        named block (`">>--- Starting Perturbation Theory Runner ---<<"`), so `to_tree()` almost always
-        returns a tree with a *single* top-level key. The `len(self._tree) > 1` branch below never used
-        to handle that case at all -- it only unwrapped a tree with *more than one* top-level entry --
-        which meant the named tables underneath that single banner block (`"IR Data"`, `"X/Y/Z Dipole
-        Contributions"`, etc) were never reachable and any log-based lookup of them (`.spectrum`,
-        `.transition_moment_corrections`, ...) failed with a bare `IndexError`, even for the one
-        pre-existing reference log fixture (`methanol_vpt_3.out`) shipped in `ci/tests/TestData`. This
-        now unwraps that single banner block first, before falling through to the pre-existing
-        multi-block handling (which still applies to logs that genuinely have more than one top-level
-        block once unwrapped, or that start directly with a "Computing PT corrections:" block and never
-        had an outer banner to begin with).
-
-        :return: the parsed (and condensed) log-file tree
-        :rtype: object
-        """
         if self._tree is None:
-            with self:
-                self._tree = self.to_tree(depth=-1)
-                keys = self._tree.keys()
-                if len(self._tree) == 1 and keys is not None and list(keys)[0] != "Computing PT corrections:":
-                    # unwrap the single outer banner block (e.g. "Starting Perturbation Theory Runner")
-                    # so the named tables nested underneath it become top-level keys
-                    inner = self._tree[list(keys)[0]]
-                    self._tree = inner if isinstance(inner, type(self._tree)) else type(self._tree)(inner)
-                elif len(self._tree) > 1:
-                    if (
-                                    self._tree.keys() is not None
-                                    and list(self._tree.keys())[0] != "Computing PT corrections:"
-                        ):
-                        #TODO: decide how a TreeWrapper will handle this kind of slice operation
-                        self._tree = type(self._tree)(self._tree[-1])
-                    else:
-                        self._tree = self._tree.condense_subtrees()
+            self._tree = type(self).post_process_treelist([
+                b.to_tree(depth=-1) if not isinstance(b, str) else b for b in self.log_blocks
+            ])
+            if len(self.log_blocks) == 1 and not isinstance(self.log_blocks[0], str):
+                self._tree = self.log_blocks[0].to_tree(depth=-1)[self.log_blocks[0].tag]
+            self._tree = TreeWrapper(self._tree)
         return self._tree
 
     @staticmethod
@@ -304,103 +260,41 @@ class VPTAnalyzerLogParser(LogParser):
         return self.reformat_eng_block(base_specs)
     @property
     def harmonic_energies(self):
-        """
-        **LLM Docstring**
-
-        The `(states, harmonic_energies)` pair parsed from the log's "States Energies" (or, for a degenerate run, "Degenerate Energies") table block, cached after the first access.
-
-        :return: `(states, harmonic_energies)`
-        :rtype: tuple[list[str], np.ndarray]
-        """
-        if self._energies is None:
-            try:
-                eng_str = self.tree["States Energies"]
-            except IndexError:
-                eng_str = self.tree[0, "Degenerate Energies"]
-            self._energies = self.parse_energies_blocks(eng_str)
-        return self._energies[0], self._energies[1]
+        labels, values, absolute = self._energy_table(False)
+        if values.shape[1] == 4:
+            values = np.where(np.isfinite(values[:, :2]), values[:, :2], values[:, 2:])
+        return labels, values[:, 0]
 
     @property
     def energies(self):
-        """
-        **LLM Docstring**
-
-        The `(states, anharmonic_energies)` pair parsed from the log's "States Energies"/"Degenerate Energies" table block, cached after the first access.
-
-        :return: `(states, anharmonic_energies)`
-        :rtype: tuple[list[str], np.ndarray]
-        """
-        if self._energies is None:
-            try:
-                eng_str = self.tree["States Energies"]
-            except IndexError:
-                eng_str = self.tree["Degenerate Energies"]
-            self._energies = self.parse_energies_blocks(eng_str)
-        return self._energies[0], self._energies[2]
+        labels, values, absolute = self._energy_table(False)
+        if values.shape[1] == 4:
+            values = np.where(np.isfinite(values[:, :2]), values[:, :2], values[:, 2:])
+        return labels, values[:, 1]
 
     @property
     def zero_order_energies(self):
-        """
-        **LLM Docstring**
-
-        The `(states, harmonic_energies)` pair parsed from the log's "States Energies"/"Degenerate Energies" table block; equivalent to `harmonic_energies`.
-
-        :return: `(states, harmonic_energies)`
-        :rtype: tuple[list[str], np.ndarray]
-        """
-        if self._energies is None:
-            try:
-                eng_str = self.tree["States Energies"]
-            except IndexError:
-                eng_str = self.tree["Degenerate Energies"]
-            self._energies = self.parse_energies_blocks(eng_str)
-        return self._energies[0], self._energies[1]
+        labels, values, absolute = self._energy_table(False)
+        if values.shape[1] == 4:
+            values = np.where(np.isfinite(values[:, :2]), values[:, :2], values[:, 2:])
+        return labels, values[:, 0]
 
     @property
     def deperturbed_energies(self):
-        """
-        **LLM Docstring**
-
-        The `(states, deperturbed_energies)` pair parsed from the log's "Deperturbed Energies" table block (falling back to "States Energies" if no degenerate treatment was run), cached after the first access.
-
-        :return: `(states, deperturbed_energies)`
-        :rtype: tuple[list[str], np.ndarray]
-        """
-        if self._deperturbed_energies is None:
-            try:
-                eng_str = self.tree["Deperturbed Energies"]
-            except IndexError:
-                eng_str = self.tree["States Energies"]
-            self._deperturbed_energies = self.parse_energies_blocks(eng_str)
-        return self._deperturbed_energies[0], self._deperturbed_energies[2]
+        labels, values, absolute = self._energy_table(True)
+        if values.shape[1] == 4:
+            values = np.where(np.isfinite(values[:, :2]), values[:, :2], values[:, 2:])
+        return labels, values[:, 1]
 
     @property
     def spectra(self):
-        """
-        **LLM Docstring**
-
-        The (cached) IR spectrum data parsed from the log's "IR Data" block, via `parse_spectrum_blocks`.
-
-        :return: the parsed per-initial-state spectrum data
-        :rtype: list[dict]
-        """
-        if self._spectra is None:
-            self._spectra = self.parse_spectrum_blocks(self.tree["IR Data"])
-        return self._spectra
+        return self.parse_spectrum_blocks(self.table_text('IR Data'))
 
     @property
     def deperturbed_spectra(self):
-        """
-        **LLM Docstring**
-
-        The (cached) deperturbed IR spectrum data parsed from the log's "Deperturbed IR Data" block, via `parse_spectrum_blocks`.
-
-        :return: the parsed per-initial-state deperturbed spectrum data
-        :rtype: list[dict]
-        """
-        if self._deperturbed_spectra is None:
-            self._deperturbed_spectra = self.parse_spectrum_blocks(self.tree["Deperturbed IR Data"])
-        return self._deperturbed_spectra
+        if not self.find_blocks('Deperturbed IR Data') and not self.find_blocks('Degenerate Energies'):
+            return self.spectra
+        return self.parse_spectrum_blocks(self.table_text('Deperturbed IR Data'))
 
     # @property
     # def harmonic_spectra(self):
@@ -522,20 +416,14 @@ class VPTAnalyzerLogParser(LogParser):
             res = res[0]
         return res
     def parse_spectrum_blocks(self, spec_str):
-        """
-        **LLM Docstring**
-
-        Parse a raw multi-initial-state spectrum-table block of log text into a list of reformatted per-block spectrum dicts, via `SpectrumBlockParser` and `reformat_spec_block`.
-
-        :param spec_str: the raw text of the spectrum block
-        :type spec_str: str
-        :return: the list of reformatted spectrum blocks
-        :rtype: list
-        """
-        with self.SpectrumBlockParser(spec_str) as parser:
-            base_specs = list(parser)
-
-        return [self.reformat_spec_block(sb) for sb in base_specs]
+        if isinstance(spec_str, (list, tuple)):
+            spec_str = '\n'.join(spec_str)
+        result = []
+        for initial, rows in self._grouped_rows(spec_str, 4):
+            values = np.array([v for s, v in rows])
+            result.append(dict(initial_state=initial, states=[s for s, v in rows],
+                               harmonic=values[:, :2], anharmonic=values[:, 2:]))
+        return result
 
     class TransitionMomentBlockParser(StringLineByLineReader):
         def __init__(self, spec_str, **opts):
@@ -612,44 +500,17 @@ class VPTAnalyzerLogParser(LogParser):
     _indexer = None
     @classmethod
     def load_term_counts(cls, nterms):
-        """
-        **LLM Docstring**
-
-        Compute how many perturbative-order transition-moment correction terms are packed into each
-        column-chunk of a transition-moment data row, using a `SymmetricGroupGenerator`'s cumulative
-        term totals (the running total of `(i, j, k)` triples with `i + j + k <= order`, across
-        increasing `order`) to derive each order's own term count.
-
-        `_indexer._cumtotals` is a list of *cumulative* boundaries (e.g. `[0, 1, 4, 10, 20]` for 3
-        modes: 1 term through order 0, 4 through order 1, 10 through order 2, 20 through order 3).
-        This used to return those cumulative boundaries themselves, filtered to `< nterms`, and
-        `reformat_tm_block` then used each one directly as a *chunk width* -- but a cumulative total
-        is not a per-order width, and the final boundary that actually reaches `nterms` was always
-        excluded by the strict `<` (a row with exactly `nterms` columns needs the boundary *at*
-        `nterms` included, not just those strictly below it). For a `nterms=10` row (all 10 order-0
-        through order-2 correction terms, i.e. `1 + 3 + 6`), this returned `[0, 1, 4]` and got used as
-        chunk widths `0, 1, 4` -- consuming only the first 5 of the row's 10 printed columns and
-        silently dropping the rest, which is why `VPTAnalyzerLogParser`-reconstructed transition
-        moments for combination-band/overtone transitions came out ~5-30% off even once the multi-
-        initial-state parsing bugs elsewhere in this class were fixed (see
-        `claude_drafts/vpt_analyzer_log_parsing_fixes.patch`). This now includes the boundary
-        that reaches `nterms` itself, and converts the cumulative boundaries into genuine per-order
-        term-count *widths* via consecutive differences, so `reformat_tm_block` consumes every printed
-        column.
-
-        :param nterms: the total number of numeric columns present in a transition-moment data row
-        :type nterms: int
-        :return: the number of correction terms belonging to each perturbative order, in order (e.g. `[1, 3, 6]` for a 10-column row)
-        :rtype: list[int]
-        """
-        import McUtils.Combinatorics as comb
-
-        if cls._indexer is None:
-            cls._indexer = comb.SymmetricGroupGenerator(3)
-
-        cls._indexer.load_to_size(nterms)
-        cumulative_boundaries = [c for c in cls._indexer._cumtotals if c <= nterms]
-        return [b - a for a, b in zip(cumulative_boundaries[:-1], cumulative_boundaries[1:])]
+        if nterms < 1:
+            raise ValueError('transition-moment table has no terms')
+        counts, total, order = [], 0, 0
+        while total < nterms:
+            width = (order + 1) * (order + 2) // 2
+            counts.append(width)
+            total += width
+            order += 1
+        if total != nterms:
+            raise ValueError('transition-moment table contains an incomplete order')
+        return counts
 
     @classmethod
     def reformat_tm_block(cls, sb):
@@ -685,1490 +546,974 @@ class VPTAnalyzerLogParser(LogParser):
             res = res[0]
         return res
     def parse_tm_blocks(self, spec_str):
-        """
-        **LLM Docstring**
-
-        Parse a raw multi-initial-state transition-moment-table block of log text into a list of reformatted per-block correction dicts, via `TransitionMomentBlockParser` and `reformat_tm_block`.
-
-        :param spec_str: the raw text of the transition-moment block
-        :type spec_str: str
-        :return: the list of reformatted transition-moment blocks
-        :rtype: list
-        """
-        with self.TransitionMomentBlockParser(spec_str) as parser:
-            base_specs = list(parser)
-
-        return [self.reformat_tm_block(sb) for sb in base_specs]
+        if isinstance(spec_str, (list, tuple)):
+            spec_str = '\n'.join(spec_str)
+        terms = re.findall(r'<(\d+)\|M\((\d+)\)\|(\d+)>', spec_str.splitlines()[0 if spec_str.lstrip().startswith('State') else 1])
+        if not terms:
+            raise ValueError('transition moments have no term headings')
+        orders = [sum(map(int, t)) for t in terms]
+        result = []
+        for initial, rows in self._grouped_rows(spec_str, len(terms)):
+            values = np.array([v for s, v in rows])
+            result.append(dict(initial_state=initial, states=[s for s, v in rows],
+                terms=[tuple(map(int, t)) for t in terms],
+                corrections=[values[:, [i for i, o in enumerate(orders) if o == order]]
+                             for order in range(max(orders) + 1)]))
+        return result
 
     @property
     def transition_moment_corrections(self):
-        """
-        **LLM Docstring**
-
-        The (cached) transition-dipole-moment corrections parsed from the log's per-axis "X/Y/Z Dipole Contributions" blocks, combined into a single list of per-initial-state dicts each holding the `[x, y, z]` correction data.
-
-        :return: the combined per-initial-state transition-moment correction data
-        :rtype: list[dict]
-        """
-        if self._tms is None:
-            blocks = [
-                self.parse_tm_blocks(self.tree["X Dipole Contributions"]),
-                self.parse_tm_blocks(self.tree["Y Dipole Contributions"]),
-                self.parse_tm_blocks(self.tree["Z Dipole Contributions"]),
-            ]
-            self._tms = [
-                {
-                    'states':x['states'],
-                    'corrections':[
-                        x, y, z
-                    ]
-                }
-                for x,y,z in zip(*blocks)
-            ]
-        return self._tms
+        return self._dipole_blocks(False)
 
     @property
     def deperturbed_transition_moment_corrections(self):
+        return self._dipole_blocks(True)
+
+
+
+    @property
+    def log_blocks(self):
+        """Ordered McUtils blocks for one run, including every nested scientific table.
+
+        Appended logs select the last run by default; ``run_index`` selects another.
+        Unlike the condensed tree, this preserves repeated tags and their context.
         """
-        **LLM Docstring**
+        if self._log_blocks is None:
+            with self:
+                self.seek(0)
+                blocks = list(self.get_blocks())
+            runs = [b for b in blocks if not isinstance(b, str) and b.tag in
+                    {'Starting Perturbation Theory Runner', 'Running VPT', 'Analytic VPT run (total)', 'Analytic VPT simple run (total)'}]
+            self._log_blocks = [runs[self.run_index]] if runs else blocks
+        return self._log_blocks
 
-        The (cached) deperturbed transition-dipole-moment corrections parsed from the log's per-axis "X/Y/Z Deperturbed Dipole Contributions" blocks, combined into a single list of per-initial-state dicts each holding the `[x, y, z]` correction data.
+    def find_blocks(self, tag, blocks=None):
+        """Find all exact tags recursively without discarding sibling blocks."""
+        found = []
+        for block in self.log_blocks if blocks is None else blocks:
+            if not isinstance(block, str):
+                if block.tag == tag:
+                    found.append(block)
+                found.extend(self.find_blocks(tag, block.lines))
+        return found
 
-        :return: the combined per-initial-state deperturbed transition-moment correction data
-        :rtype: list[dict]
-        """
-        if self._deperturbed_tms is None:
-            blocks = [
-                self.parse_tm_blocks(self.tree["X Deperturbed Dipole Contributions"]),
-                self.parse_tm_blocks(self.tree["Y Deperturbed Dipole Contributions"]),
-                self.parse_tm_blocks(self.tree["Z Deperturbed Dipole Contributions"]),
-            ]
-            self._deperturbed_tms = [
-                {
-                    'states': x['states'],
-                    'corrections': [
-                        x, y, z
-                    ]
-                }
-                for x, y, z in zip(*blocks)
-            ]
-        return self._deperturbed_tms
+    @staticmethod
+    def block_text(block):
+        return '\n'.join(line for line in block.lines if isinstance(line, str))
 
-
-class AnalyticVPTLogParser(LogParser):
-    """
-    Log-file parser for text logs produced by `AnalyticVPTRunner.run_VPT(..., logger=<path>)`,
-    following the same overall convention as `VPTAnalyzerLogParser` (a `LogParser` subclass
-    exposing cached, lazily-parsed properties backed by small `StringLineByLineReader` block
-    parsers) -- but adapted to `AnalyticVPTRunner`'s own, structurally different log format:
-
-    - There's no single outer `">>--- Starting Perturbation Theory Runner ---<<"` banner
-      wrapping the whole run the way there is for the classic `VPTRunner`; results live
-      directly under a top-level `"Running VPT"` block instead (see `tree`).
-    - Its per-initial-state tables -- the `"Transition Moments:"` block, and the IR-spectrum-
-      style table that immediately follows it -- are genuinely `"|"`-delimited (unlike the
-      classic parser's fixed-width columns), and use a different state-label convention:
-      `"()"` for the ground state, `"k(q)"` for `q` quanta in 1-indexed mode `k`, concatenated
-      for combination states (e.g. `"1(1)2(1)"` for one quantum each in modes 1 and 2) --
-      rather than the classic parser's space-separated per-mode quanta (`"0 0 0"`, `"1 1 0"`,
-      ...). See `parse_state_label`.
-    - The `"Transition Moments:"` table already prints the fully-summed *total* transition
-      moment for each transition as its own leading `x, y, z` columns, ahead of the same
-      per-order breakdown the classic log only ever gives in pieces -- so there's no analytic-
-      log equivalent of the `load_term_counts` column-slicing bug that had to be fixed for
-      `VPTAnalyzerLogParser` (see `claude_drafts/vpt_analyzer_log_parsing_fixes.patch`):
-      `transition_moment_corrections` here just reads that leading total straight off the
-      table, no order-by-order recombination required.
-
-    Only the two tables needed to reconstruct a `transition_dict` for 2D-IR are implemented
-    here -- `spectra` and `transition_moment_corrections`, mirroring the two properties
-    `prep_vpt_response_data_from_log` actually calls on `VPTAnalyzerLogParser` for the classic
-    format. Everything else (`energies` and friends, `deperturbed_spectra`,
-    `deperturbed_transition_moment_corrections`, ...) raises `NotImplementedError("TBD")` for
-    now -- mirroring the many properties that are already effectively unsupported (bare
-    `KeyError`) for `VPTAnalyzerLogParser`+`VPTResultsLoader`'s classic `"log_file"` dispatch,
-    just made explicit here rather than left as a surprise.
-    """
-
-    def __init__(self, log_file, **opts):
-        """
-        **LLM Docstring**
-
-        Set up a log-file parser for an `AnalyticVPTRunner` run's text log output, accepting
-        either a file path or an in-memory `io.StringIO` -- mirrors
-        `VPTAnalyzerLogParser.__init__` exactly, since the underlying `LogParser` needs a real
-        file either way.
-
-        :param log_file: the path to the log file, or an in-memory string buffer containing its contents
-        :type log_file: str | io.StringIO
-        :param opts: extra options forwarded to the base `LogParser.__init__`
-        :type opts: dict
-        :return: None
-        :rtype: None
-        :raises ValueError: if `log_file` is neither a string path nor a `StringIO` buffer
-        """
-        if isinstance(log_file, str):
-            lf = log_file
-        elif isinstance(log_file, io.StringIO):
-            with tempfile.NamedTemporaryFile(delete=False) as tf:
-                lf = tf.name
-            with open(lf, 'w+') as tf:
-                log_file.seek(0)
-                tf.write(log_file.read())
-        else:
-            lf = None
-
-        if lf is None:
-            raise ValueError("log file {} can't be parsed".format(log_file))
-
-        super().__init__(lf, **opts)
-        self._tree = None
-        self._spectra = None
-        self._tms = None
+    def table_text(self, *tags):
+        for tag in tags:
+            blocks = self.find_blocks(tag)
+            if blocks:
+                return self.block_text(blocks[-1])
+        raise NotImplementedError('log does not contain {}'.format(' or '.join(tags)))
 
     _state_label_pattern = re.compile(r'^(?:\(\)|(?:\d+\(\d+\))+)$')
 
     @classmethod
     def parse_state_label(cls, label, ndim=None):
-        """
-        **LLM Docstring**
-
-        Parse an `AnalyticVPTRunner`-style state label (e.g. `"1(1)2(1)"`, or `"()"` for the
-        ground state) into an excitation-quanta tuple (e.g. `(0, 1, 1)`), matching the tuple
-        format the classic parser's labels are converted to elsewhere (e.g.
-        `NonlinearResponse._parse_vpt_state_label`). Nothing in this class does this conversion
-        internally -- `spectra`/`transition_moment_corrections` hand back the raw label strings,
-        same as `VPTAnalyzerLogParser` does for its own differently-formatted labels -- so a
-        caller reconstructing a `transition_dict` needs to convert them itself, same as it
-        already has to for the classic format.
-
-        The mode-index-to-tuple-position mapping is *not* the naive `label_index - 1`: these
-        labels are formatted by `Psience.BasisReps.Util.StateMaker.parse_state` in its default
-        `mode='low-high'` convention, which numbers a state's modes from the *end* of the
-        excitation tuple -- position 1 is the tuple's last entry, position `ndim` is its first
-        -- so mode index `k` (1-indexed, as printed) lands at tuple position `ndim - k`
-        (confirmed against `StateMaker.make_state`'s own inverse, `state[-i] = q`, and verified
-        against `water_freq_response_analytic.json`: label `"3(1)"` is the fundamental at
-        1572.7 cm^-1, matching classic-format tuple `(1, 0, 0)`, not `(0, 0, 1)`).
-
-        :param label: the raw state label, e.g. `"1(1)2(1)"` or `"()"`
-        :type label: str
-        :param ndim: the number of modes; if not given, inferred as the highest mode index that
-            appears in `label` (or 1, for the ground state alone) -- which only gives the right
-            answer if the *lowest-position* mode (position 1, the tuple's last entry) shows up
-            excited somewhere in `label`, so callers that need a reliable `ndim` should pass it
-            explicitly instead of relying on the fallback
-        :type ndim: int | None
-        :return: excitation-quanta tuple, e.g. `(0, 1, 1)`
-        :rtype: tuple[int]
-        """
-        pairs = [
-            (int(pos), int(n))
-            for pos, n in re.findall(r'(\d+)\((\d+)\)', label)
-        ]
-        if ndim is None:
-            ndim = max((pos for pos, n in pairs), default=1)
-        state = [0] * ndim
-        for pos, n in pairs:
-            state[ndim - pos] = n
+        """Decode compact (highest frequency first) or legacy vector labels."""
+        label = label.strip()
+        if cls._state_label_pattern.fullmatch(label):
+            pairs = [(int(p), int(n)) for p, n in re.findall(r'(\d+)\((\d+)\)', label)]
+            required = max((p for p, n in pairs), default=0)
+            if ndim is None:
+                ndim = max(required, 1)
+            if required > ndim or any(p < 1 for p, n in pairs) or len({p for p, n in pairs}) != len(pairs):
+                raise ValueError('invalid state label {!r} for {} modes'.format(label, ndim))
+            state = [0] * ndim
+            for p, n in pairs:
+                state[-p] = n
+        else:
+            vector = label.strip('[]() ')
+            if re.fullmatch(r'\d+(?:[\s,]+\d+)*', vector) is None:
+                raise ValueError('invalid state label {!r}'.format(label))
+            state = [int(n) for n in re.split(r'[\s,]+', vector)]
+            if ndim is not None and len(state) != ndim:
+                raise ValueError('state dimension does not match {} modes'.format(ndim))
         return tuple(state)
 
-    @property
-    def tree(self):
-        """
-        **LLM Docstring**
-
-        The (cached) content of the log's top-level `"Running VPT"` block: a flat list mixing
-        named sub-block dicts (e.g. `{"Transition Moments:": [...]}`, for content
-        `AnalyticVPTRunner` wraps in a `logger.block(tag=...)`) with bare, one-string-per-line
-        entries (for content it prints via a plain `logger.log_print(...)` instead, such as the
-        energies table and the IR-spectrum-style table -- see `_raw_lines_after`). Unlike
-        `VPTAnalyzerLogParser.tree`, there's no multi-top-level-block collapsing to do here:
-        `AnalyticVPTRunner`'s log always has exactly one `"Running VPT"` entry among its
-        top-level blocks (alongside the separate `"calculating G/potential/dipole derivatives"`
-        setup blocks, which aren't needed for anything implemented so far), so this just
-        reaches directly into it.
-
-        :return: the parsed `"Running VPT"` block content
-        :rtype: list
-        """
-        if self._tree is None:
-            with self:
-                top = self.to_tree(depth=-1)
-            self._tree = top["Running VPT"]
-        return self._tree
-
-    def _find_block(self, tag):
-        """
-        **LLM Docstring**
-
-        Locate the (first) named sub-block `{tag: content}` within `self.tree` and return its
-        index and content.
-
-        :param tag: the block tag to look for, e.g. `"Transition Moments:"`
-        :type tag: str
-        :return: `(index, content)`
-        :rtype: tuple[int, object]
-        :raises IndexError: if no such block is found
-        """
-        for i, item in enumerate(self.tree):
-            if isinstance(item, dict) and tag in item:
-                return i, item[tag]
-        raise IndexError("[{}] not found in tree".format(tag))
-
-    def _raw_lines_after(self, tag):
-        """
-        **LLM Docstring**
-
-        Join the raw text lines trailing the named block `tag` (up to the next dict entry, or
-        the end of `self.tree`) back into a single newline-joined string. This is how content
-        `AnalyticVPTRunner` prints without a `logger.block(tag=...)` wrapper has to be recovered
-        -- `to_tree()` can only hand such content back as a flat run of individual line-strings
-        (one list entry per line) rather than one grouped block string the way a tagged table's
-        content comes back, so this re-joins them the way `spectra` (below) needs.
-
-        :param tag: the block tag to search after, e.g. `"Transition Moments:"`
-        :type tag: str
-        :return: the joined raw text of every line immediately following that block
-        :rtype: str
-        """
-        i, _ = self._find_block(tag)
-        lines = []
-        for item in self.tree[i + 1:]:
-            if not isinstance(item, str):
-                break
-            lines.append(item)
-        return "\n".join(lines)
-
-    class AnalyticBlockParser(StringLineByLineReader):
-        """
-        **LLM Docstring**
-
-        Shared line-by-line reader for `AnalyticVPTRunner`'s pipe-delimited, per-initial-state
-        tables. Both tables needed for 2D-IR -- the `"Transition Moments:"` block and the
-        untagged IR-spectrum-style table trailing it -- use the same
-        `"=...= <label> =...="` per-initial-state header convention and `"|"`-delimited data
-        rows, so (unlike `VPTAnalyzerLogParser`, which keeps `SpectrumBlockParser` and
-        `TransitionMomentBlockParser` separate because the classic format's header/row
-        conventions differ slightly between the two) one shared parser class covers both here;
-        `reformat_spectrum_block`/`reformat_transition_moment_block` below handle what actually
-        differs -- how many numeric columns each table has and what they mean.
-        """
-
-        _header_pattern = re.compile(r'^=+\s*(.+?)\s*=+$')
-
-        def __init__(self, spec_str, **opts):
-            """
-            **LLM Docstring**
-
-            Set up a line-by-line reader for one of `AnalyticVPTRunner`'s pipe-delimited,
-            per-initial-state table blocks.
-
-            :param spec_str: the raw text of the block to parse
-            :type spec_str: str
-            :param opts: extra options forwarded to the base `StringLineByLineReader.__init__`
-            :type opts: dict
-            :return: None
-            :rtype: None
-            """
-            super().__init__(spec_str, max_nesting_depth=0, **opts)
-
-        def check_tag(self, line: str, depth: int = 0, active_tag=None, label: str = None, history: list[str] = None):
-            """
-            **LLM Docstring**
-
-            Skip blank lines, the dashed separator between the header and data rows, and any
-            other header/group-label row (recognized by its first `"|"`-delimited field not
-            looking like a state label); recognize a `"=...= <label> =...="` line as the start
-            of a new per-initial-state sub-block.
-
-            :param line: the current line being classified
-            :type line: str
-            :param depth: the current nesting depth, unused
-            :type depth: int
-            :param active_tag: the currently active block tag, unused
-            :type active_tag: object
-            :param label: the current block label, unused
-            :type label: str | None
-            :param history: the tag history, unused
-            :type history: list[str] | None
-            :return: `LineReaderTags.SKIP`, a `(BLOCK_START, label, None)` triple for a new initial-state block, or `None` for ordinary content
-            :rtype: object | tuple | None
-            """
-            stripped = line.strip()
-            if len(stripped) == 0:
-                return self.LineReaderTags.SKIP
-            m = self._header_pattern.match(stripped)
-            if m and AnalyticVPTLogParser._state_label_pattern.match(m.group(1)):
-                return self.LineReaderTags.BLOCK_START, m.group(1), None
-            if set(stripped) <= {'-'}:
-                return self.LineReaderTags.SKIP
-            first_field = stripped.split('|', 1)[0].strip()
-            if not AnalyticVPTLogParser._state_label_pattern.match(first_field):
-                # a header/group-label row ("States | ...", "| Transition Moment | Order 0 | ...", etc)
-                return self.LineReaderTags.SKIP
-
-        def handle_block_line(self, label, line, depth=0, history: list[str] = None):
-            """
-            **LLM Docstring**
-
-            Split a `"|"`-delimited data row of a per-initial-state sub-block into the
-            final-state label and its numeric columns.
-
-            :param label: the enclosing sub-block's initial-state label, unused (the row is
-                self-delimiting via `"|"`, unlike the classic parser's fixed-width columns)
-            :type label: str
-            :param line: the raw data-row line to parse
-            :type line: str
-            :param depth: the current nesting depth, unused
-            :type depth: int
-            :param history: the tag history, unused
-            :type history: list[str] | None
-            :return: `(state_label, value_tokens)`
-            :rtype: tuple[str, list[str]]
-            """
-            fields = [f.strip() for f in line.strip().split('|')]
+    @classmethod
+    def _state_row(cls, line, nvalues=None):
+        """Separate state labels from numeric data independently of printed width."""
+        if '|' in line:
+            fields = [s.strip() for s in line.split('|')]
+            try:
+                cls.parse_state_label(fields[0])
+            except ValueError:
+                return None
             return fields[0], fields[1:]
+        compact = cls._split_occupation_row(line)
+        if compact is not None:
+            return compact
+        if nvalues is not None:
+            fields = line.split()
+            if len(fields) > nvalues:
+                label = ' '.join(fields[:-nvalues])
+                try:
+                    cls.parse_state_label(label)
+                except ValueError:
+                    return None
+                return label, fields[-nvalues:]
 
-    @classmethod
-    def reformat_spectrum_block(cls, sb):
-        """
-        **LLM Docstring**
+    @staticmethod
+    def _number(value):
+        if value in {'-', '--'}:
+            return np.nan
+        return float(value.replace('D', 'E').replace('d', 'e'))
 
-        Convert one parsed spectrum sub-block (`{initial_label: [(final_label, value_tokens), ...]}`)
-        into a `{'states':..., 'harmonic':..., 'anharmonic':...}` dict -- the analytic-log
-        equivalent of `VPTAnalyzerLogParser.reformat_spec_block`, for the same 4-numeric-column
-        (harmonic freq/intensity, anharmonic freq/intensity) table shape.
+    def _grouped_rows(self, text, nvalues):
+        groups = []
+        initial = '()'
+        rows = []
+        for line in text.splitlines():
+            match = re.match(r'^\s*Initial State:\s*(.*?)\s*$', line)
+            if match is not None:
+                if rows:
+                    groups.append((initial, rows))
+                initial, rows = match.group(1), []
+                continue
+            row = self._state_row(line, nvalues)
+            if row is not None:
+                label, values = row
+                if len(values) != nvalues:
+                    raise ValueError('expected {} columns for {}, got {}'.format(nvalues, label, len(values)))
+                rows.append((label, [self._number(v) for v in values]))
+        if rows:
+            groups.append((initial, rows))
+        return groups
 
-        :param sb: the parsed block data, as returned by `AnalyticBlockParser`
-        :type sb: dict
-        :return: a single dict (if there was only one initial state) or list of dicts, each with `'states'`, `'harmonic'`, and `'anharmonic'` entries
-        :rtype: dict | list[dict]
-        """
-        res = []
-        for init, sublist in sb.items():
-            harm = np.empty((len(sublist), 2), dtype=float)
-            anh = np.empty((len(sublist), 2), dtype=float)
-            states = []
-            for i, (state, vals) in enumerate(sublist):
-                states.append(state)
-                harm[i][0] = float(vals[0])
-                harm[i][1] = float(vals[1])
-                anh[i][0] = float(vals[2])
-                anh[i][1] = float(vals[3])
-            # unlike the classic format's tables, `init` (this block's own initial-state label,
-            # captured from its "=...= <label> =...=" header by `AnalyticBlockParser.check_tag`)
-            # is included directly here -- the analytic log's tables never include a diagonal
-            # self-transition row the way the classic log's do, so there's no way to infer it
-            # after the fact the way `prep_vpt_response_data_from_log` has to for the classic
-            # format; it has to be carried through from the header instead
-            res.append({'initial_state': init, 'states': states, 'harmonic': harm, 'anharmonic': anh})
-        if len(res) == 1:
-            res = res[0]
-        return res
-
-    @classmethod
-    def reformat_transition_moment_block(cls, sb):
-        """
-        **LLM Docstring**
-
-        Convert one parsed transition-moment sub-block (`{initial_label: [(final_label, value_tokens), ...]}`)
-        into a `{'states':..., 'transition_moment':...}` dict, reading the already fully-summed
-        total `x, y, z` transition moment straight off the table's own leading 3 columns (see
-        this class's docstring for why no per-order recombination is needed here, unlike
-        `VPTAnalyzerLogParser.reformat_tm_block`).
-
-        :param sb: the parsed block data, as returned by `AnalyticBlockParser`
-        :type sb: dict
-        :return: a single dict (if there was only one initial state) or list of dicts, each with `'states'` and `'transition_moment'` entries
-        :rtype: dict | list[dict]
-        """
-        res = []
-        for init, sublist in sb.items():
-            tm = np.empty((len(sublist), 3), dtype=float)
-            states = []
-            for i, (state, vals) in enumerate(sublist):
-                states.append(state)
-                tm[i, :] = [float(v) for v in vals[:3]]
-            # see the matching note in `reformat_spectrum_block` above -- `init` is carried
-            # through directly since there's no diagonal row to infer it from afterward
-            res.append({'initial_state': init, 'states': states, 'transition_moment': tm})
-        if len(res) == 1:
-            res = res[0]
-        return res
-
-    def parse_analytic_blocks(self, spec_str, reformatter):
-        """
-        **LLM Docstring**
-
-        Parse a raw multi-initial-state table block of log text into a list of reformatted
-        per-block dicts, via `AnalyticBlockParser` and the given `reformatter`
-        (`reformat_spectrum_block` or `reformat_transition_moment_block`) -- the analytic-log
-        equivalent of `VPTAnalyzerLogParser.parse_spectrum_blocks`/`parse_tm_blocks`.
-
-        :param spec_str: the raw text of the table block
-        :type spec_str: str
-        :param reformatter: the classmethod to reformat each parsed sub-block with
-        :type reformatter: callable
-        :return: the list of reformatted blocks, one per initial state
-        :rtype: list
-        """
-        with self.AnalyticBlockParser(spec_str) as parser:
-            base_specs = list(parser)
-        return [reformatter(sb) for sb in base_specs]
+    def _energy_table(self, deperturbed=False):
+        tags = ('Deperturbed Energies', 'States Energies') if deperturbed else ('Degenerate Energies', 'States Energies')
+        text = self.table_text(*tags)
+        rows = []
+        for line in text.splitlines():
+            if rows and (line.strip().startswith('State') or set(line.strip()) == {'-'}):
+                break  # later initial-state tables repeat these same absolute energies
+            row = self._state_row(line, 4)
+            if row is not None:
+                label, vals = row
+                if len(vals) not in {2, 4}:
+                    raise ValueError('invalid energy row for {}'.format(label))
+                rows.append((label, [self._number(v) for v in vals]))
+        if not rows:
+            raise ValueError('empty energy table')
+        values = np.array([v for s, v in rows])
+        if values.shape[1] == 4:
+            # First row is the absolute reference energy; remaining rows are gaps.
+            reference = np.flatnonzero(np.isfinite(values[:, 0]))
+            if len(reference) != 1:
+                raise ValueError('energy table must contain one absolute reference row')
+            ref = reference[0]
+            absolute = values[:, 2:] + values[ref, :2]
+            absolute[ref] = values[ref, :2]
+        else:
+            # Legacy two-column tables also print ZPE followed by gaps.
+            absolute = values.copy()
+            absolute[1:] += values[0]
+        return [s for s, v in rows], values, absolute
 
     @property
-    def spectra(self):
-        """
-        **LLM Docstring**
-
-        The (cached) IR spectrum data parsed from the untagged table trailing the log's
-        `"Transition Moments:"` block, via `reformat_spectrum_block`. Needed for 2D-IR: gives
-        frequency + intensity per transition, per initial state -- the analytic-log equivalent
-        of `VPTAnalyzerLogParser.spectra`. Unlike that method, each returned dict also carries
-        an `'initial_state'` entry (the raw label, e.g. `"3(1)"` or `"()"`) rather than leaving
-        the caller to infer it, since there's no diagonal row here to infer it from.
-
-        :return: the parsed per-initial-state spectrum data, each entry also keyed by `'initial_state'`
-        :rtype: list[dict]
-        """
-        if self._spectra is None:
-            spec_str = self._raw_lines_after("Transition Moments:")
-            self._spectra = self.parse_analytic_blocks(spec_str, self.reformat_spectrum_block)
-        return self._spectra
+    def absolute_energies(self):
+        return self._energy_table()[2][:, 1] * UnitsData.convert('Wavenumbers', 'Hartrees')
 
     @property
-    def transition_moment_corrections(self):
+    def absolute_zero_order_energies(self):
+        return self._energy_table()[2][:, 0] * UnitsData.convert('Wavenumbers', 'Hartrees')
+
+    @property
+    def absolute_deperturbed_energies(self):
+        return self._energy_table(True)[2][:, 1] * UnitsData.convert('Wavenumbers', 'Hartrees')
+
+    @property
+    def target_states(self):
+        labels = self._energy_table()[0]
+        widths = [len(self.parse_state_label(s)) for s in labels]
+        # An occupation-only log may omit inactive modes; allow ndim explicitly.
+        ndim = self.ndim if self.ndim is not None else max(widths)
+        return np.array([self.parse_state_label(s, ndim) for s in labels], dtype=int)
+
+    @property
+    def energy_contributions(self):
+        text = self.table_text('Energy Corrections')
+        terms = re.findall(r'<0\|dH\((\d+)\)\|(\d+)>', text.splitlines()[0])
+        if not terms:
+            raise ValueError('energy corrections have no term headings')
+        rows = self._grouped_rows(text, len(terms))[0][1]
+        return dict(states=[s for s, v in rows], terms=[(int(h), int(w)) for h, w in terms],
+                    values=np.array([v for s, v in rows]) * UnitsData.convert('Wavenumbers', 'Hartrees'),
+                    units='Hartrees')
+
+    @property
+    def energy_corrections(self):
+        contributions = self.energy_contributions
+        terms, values = contributions['terms'], contributions['values']
+        labels = self._energy_table()[0]
+        index = {s: i for i, s in enumerate(contributions['states'])}
+        values = values[[index[s] for s in labels]]
+        result = np.zeros((len(labels), 1 + max(h + w for h, w in terms)))
+        result[:, 0] = self.absolute_zero_order_energies
+        for order in {h + w for h, w in terms}:
+            # Missing printed contributions remain unknown, rather than becoming zero.
+            result[:, order] = np.sum(values[:, [i for i, (h, w) in enumerate(terms) if h + w == order]], axis=1)
+        return result
+
+    @property
+    def run_options(self):
+        return {tag: dict(line.strip().split(':', 1) for line in self.table_text(tag).splitlines()
+                          if ':' in line)
+                for tag in ('Hamiltonian Options', 'Solver Options', 'Runtime Options') if self.find_blocks(tag)}
+
+    @staticmethod
+    def _matrix(text):
+        rows = []
+        if '...' in text:
+            raise ValueError('log matrix was truncated')
+        bracket_rows = re.findall(r'\[([^\[\]]+)\]', text, re.S)
+        for line in bracket_rows or text.splitlines():
+            tokens = line.strip().strip('[]').split()
+            if tokens:
+                if '...' in tokens:
+                    raise ValueError('log matrix was truncated')
+                rows.append([float(v.replace('D', 'E')) for v in tokens])
+        result = np.array(rows)
+        if result.ndim != 2 or result.shape[0] != result.shape[1]:
+            raise ValueError('log matrix is not a complete square matrix')
+        return result
+
+    @property
+    def resonance_blocks(self):
+        result = []
+        def state_labels(block):
+            if not (block.tag == 'states' or re.fullmatch(r'(?:degenerate (?:block|group)|block) \d+', block.tag, re.I)):
+                return None
+            labels = []
+            for line in self.block_text(block).splitlines():
+                label = line.strip().strip('[]').strip()
+                try:
+                    self.parse_state_label(label)
+                except ValueError:
+                    continue
+                labels.append(label)
+            return labels or None
+        def visit(blocks, preceding=None):
+            for i, block in enumerate(blocks):
+                if isinstance(block, str):
+                    continue
+                labels = state_labels(block)
+                if labels:
+                    preceding = labels
+                if block.tag in {'Effective Hamiltonian', 'non-degenerate Hamiltonian'}:
+                    if preceding is None:
+                        raise ValueError('resonance Hamiltonian has no state labels')
+                    ham = self._matrix(self.block_text(block))
+                    if len(preceding) != len(ham):
+                        raise ValueError('resonance state labels do not match Hamiltonian')
+                    contributions = None
+                    sorting = None
+                    for sibling in blocks[i + 1:]:
+                        if isinstance(sibling, str):
+                            match = re.search(r'sorting: \[(.*?)\]', sibling)
+                            if match:
+                                sorting = [int(v) for v in match.group(1).split(',')]
+                        elif sibling.tag == 'contributions':
+                            contributions = self._matrix(self.block_text(sibling))
+                        elif sibling.tag in {'Effective Hamiltonian', 'non-degenerate Hamiltonian'} or state_labels(sibling):
+                            break
+                    result.append(dict(states=list(preceding), hamiltonian=ham,
+                        units='Wavenumbers', energy_reference='deperturbed ZPE',
+                        contributions=contributions, contribution_units='percent',
+                        sorting=sorting, rotations=None))
+                visit(block.lines, preceding)
+        visit(self.log_blocks)
+        return result
+
+    @property
+    def state_transformations(self):
+        """Signed initial/final-space matrices, when the analytic runner logs them.
+
+        The printed state labels identify only the resonant subset. Preserve that
+        distinction rather than labeling the full matrix with an incomplete axis.
         """
-        **LLM Docstring**
+        result = []
+        def visit(blocks):
+            for block in blocks:
+                if isinstance(block, str):
+                    continue
+                match = re.fullmatch(r'(Initial|Final) states \((.*)\)', block.tag)
+                if match:
+                    lines = self.block_text(block).splitlines()
+                    start = next((i for i, line in enumerate(lines) if line.strip().startswith('[')), None)
+                    if start is None:
+                        raise ValueError('state transformation has no matrix')
+                    labels = [line.strip() for line in lines[:start] if line.strip()]
+                    for label in labels:
+                        self.parse_state_label(label)
+                    index_text = re.sub(r'np\.int(?:32|64)\((-?\d+)\)', r'\1', match.group(2))
+                    try:
+                        indices = ast.literal_eval(index_text)
+                    except (SyntaxError, ValueError) as exc:
+                        raise ValueError('invalid resonance indices in transformation report') from exc
+                    if (not isinstance(indices, list) or len(indices) != len(labels)
+                            or any(not isinstance(pair, tuple) or len(pair) != 2
+                                   or any(type(i) is not int or i < 0 for i in pair) for pair in indices)):
+                        raise ValueError('invalid resonance indices in transformation report')
+                    result.append(dict(side=match.group(1).lower(), states=None,
+                        resonant_states=labels, resonance_indices=indices,
+                        matrix=self._matrix('\n'.join(lines[start:]))))
+                visit(block.lines)
+        visit(self.log_blocks)
+        return result
 
-        The (cached) transition-dipole-moment data parsed from the log's `"Transition Moments:"`
-        block, via `reformat_transition_moment_block`. Needed for 2D-IR: gives the already
-        fully-summed `[x, y, z]` transition moment per transition, per initial state -- the
-        analytic-log equivalent of `VPTAnalyzerLogParser.transition_moment_corrections`, minus
-        the per-order recombination that one needs (see this class's docstring). Each returned
-        dict also carries an `'initial_state'` entry, same as `spectra` above.
+    @property
+    def operator_data(self):
+        text = self.table_text('Operator Data')
+        result, name, lines = [], 'Operator', []
+        def append():
+            for initial, rows in self._grouped_rows('\n'.join(lines), 2):
+                values = np.array([v for s, v in rows])
+                result.append(dict(keys=[name], initial_state=initial, states=[s for s, v in rows],
+                                   harmonic=values[:, :1], values=values[:, 1:]))
+        for line in text.splitlines():
+            heading = re.match(r'^\s*=+\s*(.*?)\s*=+\s*$', line)
+            if heading:
+                append()
+                name, lines = heading.group(1), []
+            else:
+                lines.append(line)
+        append()
+        return result
 
-        :return: the parsed per-initial-state transition-moment data, each entry also keyed by `'initial_state'`
-        :rtype: list[dict]
-        """
-        if self._tms is None:
-            _, tm_content = self._find_block("Transition Moments:")
-            tm_str = "\n".join(tm_content) if isinstance(tm_content, list) else tm_content
-            self._tms = self.parse_analytic_blocks(tm_str, self.reformat_transition_moment_block)
-        return self._tms
+    def _dipole_blocks(self, deperturbed=False):
+        suffix = ' Deperturbed Dipole Contributions' if deperturbed else ' Dipole Contributions'
+        if deperturbed and not self.find_blocks('X' + suffix):
+            if self.find_blocks('Degenerate Energies'):
+                raise NotImplementedError('deperturbed dipole contributions were not logged')
+            return self.transition_moment_corrections
+        axes = [self.parse_tm_blocks(self.table_text(a + suffix)) for a in 'XYZ']
+        if len({len(a) for a in axes}) != 1:
+            raise ValueError('dipole axes have different initial-state counts')
+        result = []
+        for group in zip(*axes):
+            x = group[0]
+            if any(g['states'] != x['states'] or g['initial_state'] != x['initial_state'] for g in group[1:]):
+                raise ValueError('dipole axes have different state labels')
+            result.append(dict(initial_state=x['initial_state'], states=x['states'], corrections=list(group)))
+        return result
 
-    # --- Not yet needed for 2D-IR. Stubbed rather than left to fail with a bare KeyError from
-    # VPTResultsLoader's dispatch -- mirroring the many properties that are already effectively
-    # unsupported (also a bare KeyError) for VPTAnalyzerLogParser + the classic log format's own
-    # "log_file" dispatch, just made explicit here. Fill these in in the same style as `spectra`/
-    # `transition_moment_corrections` above once something actually needs them -- the energies
-    # table, in particular, is already sitting right there in the log (see this class's
-    # docstring and `_raw_lines_after`), just not wired up to anything yet. ---
+class AnalyticVPTLogParser(VPTAnalyzerLogParser):
+    """Read analytic runner tables, retaining state labels and all printed orders.
+
+    Parser energy pairs retain the legacy ZPE/gap convention in wavenumbers;
+    ``absolute_*_energies`` and the analyzer return absolute Hartree energies.
+    """
+
+    def _analytic_rows(self, text):
+        initial, rows, result = '()', [], []
+        for line in text.splitlines():
+            match = re.match(r'^\s*=+\s*(.*?)\s*=+\s*$', line)
+            if match and self._state_label_pattern.fullmatch(match.group(1)):
+                if rows:
+                    result.append((initial, rows))
+                initial, rows = match.group(1), []
+                continue
+            row = self._state_row(line)
+            if row is not None:
+                label, values = row
+                rows.append((label, [self._number(v) for v in values]))
+        if rows:
+            result.append((initial, rows))
+        return result
+
+    def _energy_table(self, deperturbed=False):
+        text = self.table_text('Calculating frequency corrections')
+        rows = self._analytic_rows(text)
+        if not rows:
+            raise ValueError('empty analytic energy table')
+        rows = rows[0][1]
+        labels = [s for s, v in rows]
+        vals = np.array([v for s, v in rows])
+        if vals.shape[1] < 2:
+            raise ValueError('analytic energies have no harmonic corrections')
+        harm = vals[:, 1].copy()
+        anh = vals[:, 0].copy()
+        ground = [i for i, s in enumerate(labels) if not any(self.parse_state_label(s))]
+        if len(ground) != 1:
+            raise NotImplementedError('absolute energies require a logged ground state')
+        ref = ground[0]
+        if not deperturbed and self.find_blocks('Handling degeneracies'):
+            mixed = self._analytic_rows(self.table_text('Handling degeneracies'))
+            if not mixed:
+                raise NotImplementedError('mixed energies were not logged')
+            lookup = {s: v[0] for s, v in mixed[0][1]}
+            anh = np.array([lookup[s] for s in labels])
+        absolute = np.column_stack([harm + harm[ref], anh + anh[ref]])
+        absolute[ref] = [harm[ref], anh[ref]]
+        return labels, np.column_stack([harm, anh]), absolute
 
     @property
     def harmonic_energies(self):
-        """
-        **LLM Docstring**
+        labels, values, _ = self._energy_table()
+        return labels, values[:, 0]
 
-        Not yet implemented -- see this class's docstring.
-
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
+    zero_order_energies = harmonic_energies
 
     @property
     def energies(self):
-        """
-        **LLM Docstring**
-
-        Not yet implemented -- see this class's docstring.
-
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
-
-    @property
-    def zero_order_energies(self):
-        """
-        **LLM Docstring**
-
-        Not yet implemented -- see this class's docstring.
-
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
+        labels, values, _ = self._energy_table()
+        return labels, values[:, 1]
 
     @property
     def deperturbed_energies(self):
-        """
-        **LLM Docstring**
+        labels, values, _ = self._energy_table(True)
+        return labels, values[:, 1]
 
-        Not yet implemented -- see this class's docstring.
+    @property
+    def energy_corrections(self):
+        text = self.table_text('Calculating frequency corrections')
+        rows = self._analytic_rows(text)[0][1]
+        headings = next((line for line in text.splitlines() if 'ZPE/Freq.' in line), None)
+        if headings is None:
+            raise ValueError('analytic corrections have no order headings')
+        orders = [int(s.strip()) for s in headings.split('|')[2:]]
+        values = np.array([v[1:] for s, v in rows])
+        if len(orders) != values.shape[1]:
+            raise ValueError('analytic correction columns do not match order headings')
+        result = np.zeros((len(rows), max(orders) + 1))
+        ground = next(i for i, (s, v) in enumerate(rows) if not any(self.parse_state_label(s)))
+        absolute = values + values[ground]
+        absolute[ground] = values[ground]
+        result[:, orders] = absolute * UnitsData.convert('Wavenumbers', 'Hartrees')
+        return result
 
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
+    @property
+    def energy_contributions(self):
+        raise NotImplementedError('analytic text logs contain order sums, not individual energy terms')
+
+    def _spectrum_text(self):
+        # Spectra are printed as sibling lines immediately after Transition Moments.
+        for parent in self._walk_blocks(self.log_blocks):
+            children = parent.lines
+            for i, child in enumerate(children):
+                if not isinstance(child, str) and child.tag == 'Transition Moments:':
+                    lines = []
+                    for item in children[i + 1:]:
+                        if not isinstance(item, str):
+                            break
+                        lines.append(item)
+                    return '\n'.join(lines)
+        raise NotImplementedError('analytic spectra were not logged')
+
+    @classmethod
+    def _walk_blocks(cls, blocks):
+        for block in blocks:
+            if not isinstance(block, str):
+                yield block
+                yield from cls._walk_blocks(block.lines)
+
+    @property
+    def spectra(self):
+        result = []
+        for initial, rows in self._analytic_rows(self._spectrum_text()):
+            values = np.array([v for s, v in rows])
+            if values.shape[1] not in {4, 6}:
+                raise ValueError('analytic spectrum requires four or six numeric columns')
+            block = dict(initial_state=initial, states=[s for s, v in rows],
+                         harmonic=values[:, :2], anharmonic=values[:, 2:4])
+            if values.shape[1] == 6:
+                block['deperturbed'] = values[:, 4:]
+            result.append(block)
+        if not result:
+            raise NotImplementedError('analytic spectra were not logged')
+        return result
 
     @property
     def deperturbed_spectra(self):
-        """
-        **LLM Docstring**
+        if not self.find_blocks('Handling degeneracies'):
+            return self.spectra
+        if any('deperturbed' not in b for b in self.spectra):
+            raise NotImplementedError('deperturbed spectra were not logged')
+        return [dict(b, anharmonic=b['deperturbed']) for b in self.spectra]
 
-        Not yet implemented -- see this class's docstring.
-
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
+    @property
+    def transition_moment_corrections(self):
+        result = []
+        for initial, rows in self._analytic_rows(self.table_text('Transition Moments:')):
+            values = np.array([v for s, v in rows])
+            if values.shape[1] < 6 or values.shape[1] % 3:
+                raise ValueError('analytic transition moments require XYZ totals and complete orders')
+            result.append(dict(initial_state=initial, states=[s for s, v in rows],
+                               transition_moment=values[:, :3],
+                               corrections=values[:, 3:].reshape(len(rows), -1, 3).transpose(1, 0, 2)))
+        return result
 
     @property
     def deperturbed_transition_moment_corrections(self):
-        """
-        **LLM Docstring**
+        # Printed order columns precede the final resonance transformation.
+        return self.transition_moment_corrections
 
-        Not yet implemented -- see this class's docstring.
-
-        :raises NotImplementedError: always, for now
-        """
-        raise NotImplementedError("TBD")
+    @property
+    def operator_data(self):
+        text = self.table_text('Operator Corrections:')
+        header = next((line for line in text.splitlines() if line.strip().startswith('States')), None)
+        if header is None:
+            raise ValueError('operator table has no component headings')
+        top = next((line for line in text.splitlines() if 'Operator' in line and '|' in line), '')
+        orders = re.findall(r'Order (\d+)', top)
+        fields = [s.strip() for s in header.split('|')[1:]]
+        ncomponents, remainder = divmod(len(fields), len(orders) + 1)
+        if remainder or ncomponents == 0:
+            raise ValueError('operator table has inconsistent columns')
+        result = []
+        for initial, rows in self._analytic_rows(text):
+            values = np.array([v for s, v in rows])
+            if values.shape[1] != len(fields):
+                raise ValueError('operator data does not match headings')
+            result.append(dict(initial_state=initial, states=[s for s, v in rows],
+                keys=fields[:ncomponents], values=values[:, :ncomponents], orders=list(map(int, orders)),
+                corrections=values[:, ncomponents:].reshape(len(rows), -1, ncomponents).transpose(1, 0, 2)))
+        return result
 
 class VPTResultsLoader:
-    """
-    Provides tools for loading results into canonical
-    sources from a simulation, both from checkpoint files and from
-    `PerturbationTheoryWavefunctions` objects and potentially more
-    """
+    """Adapt matrix/analytic results and logs to a shared scientific interface.
 
-    def __init__(self, res, res_type=None):
-        """
-        :param res:
-        :type res:
-        :param res_type:
-        :type res_type:
-        """
+    State energies and corrections are in Hartrees; spectra use wavenumbers and
+    km/mol. Transition moments retain the runner's atomic-unit convention.
+    Unlogged quantities raise NotImplementedError; malformed data raises ValueError.
+    """
+    checkpoint_file_types = {'.npz', '.json', '.hdf5', '.h5'}
+    log_file_extension = '.txt'
+
+    def __init__(self, res, res_type=None, *, runner=None, ndim=None, run_index=-1):
+        self.runner = runner
+        if isinstance(res, tuple) and len(res) == 2 and isinstance(res[0], (VPTRunner, AnalyticVPTRunner)):
+            self.runner, res = res
         if isinstance(res_type, str):
             res_type = VPTResultsSource(res_type)
-        if isinstance(res, str):
+        if isinstance(res, (str, os.PathLike, io.StringIO)):
             if res_type is None:
                 res_type = self.resolve_file_res_type(res)
             if res_type == VPTResultsSource.Checkpoint:
-                res = Checkpointer.from_file(res)
-            elif res_type == VPTResultsSource.AnalyticLogFile:
-                res = AnalyticVPTLogParser(res)
+                res = Checkpointer.from_file(os.fspath(res))
             else:
-                res = VPTAnalyzerLogParser(res)
+                parser = AnalyticVPTLogParser if res_type == VPTResultsSource.AnalyticLogFile else VPTAnalyzerLogParser
+                res = parser(res, ndim=ndim, run_index=run_index)
         self.data = res
         self.res_type = self.get_res_type(res) if res_type is None else res_type
 
-    checkpoint_file_types = {'.npz', '.json', '.hdf5'}
     @classmethod
     def resolve_file_res_type(cls, res):
-        """
-        **LLM Docstring**
-
-        Infer whether a given file path refers to a checkpoint file or a text log file, based on its file extension.
-
-        :param res: the file path to classify
-        :type res: str
-        :return: the inferred result source
-        :rtype: VPTResultsSource
-        """
-        _, ext = os.path.splitext(res)
-        if ext in cls.checkpoint_file_types:
-            return VPTResultsSource.Checkpoint
+        if isinstance(res, io.StringIO):
+            content = res.getvalue()
         else:
-            # Both the classic `VPTRunner` and the `AnalyticVPTRunner` write plain-text
-            # logs with no distinguishing file extension, so the two are told apart by
-            # sniffing for the classic runner's wrapping banner line. Only the classic
-            # log wraps its whole run in a single
-            # ">>--- Starting Perturbation Theory Runner ---<<" block (see
-            # `VPTAnalyzerLogParser.tree`); the analytic log has no such banner at all.
-            with open(res) as woof:
-                content = woof.read()
-            if "Starting Perturbation Theory Runner" in content:
-                return VPTResultsSource.LogFile
-            else:
-                return VPTResultsSource.AnalyticLogFile
+            if os.path.splitext(os.fspath(res))[1].lower() in cls.checkpoint_file_types:
+                return VPTResultsSource.Checkpoint
+            with open(res) as stream:
+                content = stream.read()
+        # Recognize exact banner tags, rather than arbitrary quoted option text.
+        classic = list(re.finditer(r'^>>-+ Starting Perturbation Theory Runner -+.*$', content, re.M))
+        analytic = list(re.finditer(r'^\s*(?:>>-+ Running VPT -+|::> Running VPT|>>-+ Analytic VPT (?:simple )?run \(total\)).*$', content, re.M))
+        if analytic and (not classic or analytic[-1].start() > classic[-1].start()):
+            return VPTResultsSource.AnalyticLogFile
+        if classic or re.search(r'(?:States Energies|Degenerate Energies|IR Data)', content):
+            return VPTResultsSource.LogFile
+        raise ValueError('file is not a recognized VPT results log')
 
     def get_res_type(self, res):
-        """
-        :param res:
-        :type res:
-        :return:
-        :rtype:
-        """
-        if isinstance(res, PerturbationTheoryWavefunctions):
-            return VPTResultsSource.Wavefunctions
-        elif isinstance(res, Checkpointer):
-            return VPTResultsSource.Checkpoint
-        elif isinstance(res, AnalyticVPTLogParser):
-            return VPTResultsSource.AnalyticLogFile
-        elif isinstance(res, VPTAnalyzerLogParser):
-            return VPTResultsSource.LogFile
-        else:
-            raise ValueError("do not know how to load PT results from {}".format(
-                res
-            ))
+        for cls, source in ((PerturbationTheoryWavefunctions, VPTResultsSource.Wavefunctions),
+                            (AnalyticPerturbationTheoryCorrections, VPTResultsSource.AnalyticCorrections),
+                            (Checkpointer, VPTResultsSource.Checkpoint),
+                            (AnalyticVPTLogParser, VPTResultsSource.AnalyticLogFile),
+                            (VPTAnalyzerLogParser, VPTResultsSource.LogFile)):
+            if isinstance(res, cls):
+                return source
+        raise ValueError('do not know how to load PT results from {}'.format(type(res).__name__))
 
-    @property_dispatcher
+    @property
+    def is_log(self):
+        return self.res_type in {VPTResultsSource.LogFile, VPTResultsSource.AnalyticLogFile}
+
+    @property
+    def is_analytic(self):
+        return self.res_type in {VPTResultsSource.AnalyticCorrections, VPTResultsSource.AnalyticLogFile}
+
+    def _unavailable(self, name):
+        raise NotImplementedError('{} is not available from {}'.format(name, self.res_type.value))
+
+    def _checkpoint_item(self, *keys):
+        value = self.data
+        try:
+            for key in keys:
+                value = value[key]
+        except KeyError:
+            return self._unavailable('checkpoint ' + '/'.join(keys))
+        return value
+
+    def _hamiltonian(self):
+        if isinstance(self.runner, VPTRunner):
+            return self.runner.hamiltonian
+        if self.runner is not None:
+            return self.runner.ham
+        return getattr(getattr(self.data, 'corrs', None), 'hamiltonian', None)
+
     def potential_terms(self):
-        """
-        Returns the expansion of the potential
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self._checkpoint_item('potential_terms')
+        ham = self._hamiltonian()
+        if ham is not None:
+            return ham.V_terms
+        return self._unavailable('potential terms')
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @potential_terms.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `potential_terms`: reads the stored potential expansion directly out of the checkpoint dict.
-
-        :return: the potential-energy expansion terms
-        :rtype: list
-        """
-        return self.data["potential_terms"]
-    @potential_terms.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `potential_terms`: pulls the potential expansion off the live `PerturbationTheoryWavefunctions`' Hamiltonian.
-
-        :return: the potential-energy expansion terms
-        :rtype: list
-        """
-        return self.data.corrs.hamiltonian.V_terms
-    @potential_terms.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `potential_terms`: unsupported, since the raw potential expansion isn't written to the text log.
-
-        :return: never returns
-        :rtype: None
-        :raises ValueError: always, noting potential terms aren't available from a log file
-        """
-        raise ValueError("potential terms not in log file")
-    @potential_terms.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `potential_terms`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
-
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
-
-    @property_dispatcher
     def kinetic_terms(self):
-        """
-        Returns the expansion of the kinetic energy
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return dict(G_matrix=self._checkpoint_item('gmatrix_terms'),
+                        coriolis=self.data.get('coriolis_terms'), pseudopotential=self.data.get('pseudopotential_terms'))
+        ham = self._hamiltonian()
+        if ham is None:
+            return self._unavailable('kinetic terms')
+        return dict(G_matrix=ham.G_terms, coriolis=ham.coriolis_terms, pseudopotential=ham.pseudopotential_term)
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @kinetic_terms.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `kinetic_terms`: assembles the G-matrix, Coriolis, and pseudopotential expansions from the checkpoint dict, tolerating missing Coriolis/pseudopotential entries.
-
-        :return: a dict with `'G_matrix'`, `'coriolis'`, and `'pseudopotential'` keys
-        :rtype: dict
-        """
-        try:
-            corr = self.data["coriolis_terms"]
-        except KeyError:
-            corr = None
-        try:
-            u = self.data["pseudopotential_terms"]
-        except KeyError:
-            u = None
-        return {
-            "G_matrix": self.data["gmatrix_terms"],
-            "coriolis": corr,
-            "pseudopotential": u
-        }
-    @kinetic_terms.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `kinetic_terms`: pulls the G-matrix and Coriolis expansions off the live `PerturbationTheoryWavefunctions`' Hamiltonian. Note the `'pseudopotential'` entry is populated from `coriolis_terms` again rather than a distinct pseudopotential-terms attribute, which looks like a copy-paste bug.
-
-        :return: a dict with `'G_matrix'`, `'coriolis'`, and `'pseudopotential'` keys
-        :rtype: dict
-        """
-        return {
-            "G_matrix": self.data.corrs.hamiltonian.G_terms,
-            "coriolis": self.data.corrs.hamiltonian.coriolis_terms,
-            "pseudopotential": self.data.corrs.hamiltonian.coriolis_terms
-        }
-    @kinetic_terms.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `kinetic_terms`: unsupported, since the raw kinetic expansion isn't written to the text log.
-
-        :return: never returns
-        :rtype: None
-        :raises ValueError: always, noting kinetic terms aren't available from a log file
-        """
-        raise ValueError("kinetic terms not in log file")
-    @kinetic_terms.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `kinetic_terms`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
-
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
-
-    @property_dispatcher
     def dipole_terms(self):
-        """
-        Returns the expansion of the dipole moment
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self._checkpoint_item('dipole_terms')
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            return self.data.dipole_terms
+        if isinstance(self.runner, AnalyticVPTRunner):
+            return self.runner.dipole_expansion
+        return self._unavailable('dipole terms')
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @dipole_terms.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `dipole_terms`: reads the stored dipole expansion directly out of the checkpoint dict.
-
-        :return: the dipole-moment expansion terms
-        :rtype: list
-        """
-        return self.data["dipole_terms"]
-    @dipole_terms.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `dipole_terms`: pulls the dipole expansion off the live `PerturbationTheoryWavefunctions`.
-
-        :return: the dipole-moment expansion terms
-        :rtype: list
-        """
-        return self.data.dipole_terms
-    @dipole_terms.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `dipole_terms`: unsupported, since the raw dipole expansion isn't written to the text log.
-
-        :return: never returns
-        :rtype: None
-        :raises ValueError: always, noting dipole terms aren't available from a log file
-        """
-        raise ValueError("dipole terms not in log file")
-    @dipole_terms.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `dipole_terms`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
-
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
-
-    @property_dispatcher
     def basis(self):
-        """
-        Returns the basis for the calculation
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data['corrections']['total_states']
+        if self.is_log:
+            return self._unavailable('total coupled basis')
+        return self.data.states if self.is_analytic else self.data.corrs.total_basis
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @basis.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `basis`: reads the total (coupled) basis state space out of the checkpoint's stored corrections dict.
-
-        :return: the total basis state space
-        :rtype: object
-        """
-        return self.data["corrections"]["total_states"]
-    @basis.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `basis`: pulls the total basis off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the total basis state space
-        :rtype: object
-        """
-        data = self.data #type:PerturbationTheoryWavefunctions
-        return data.corrs.total_basis
-    @basis.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `basis`: unsupported, since the total basis isn't written to the text log.
-
-        :return: never returns
-        :rtype: None
-        :raises ValueError: always, noting the total basis isn't available from a log file
-        """
-        raise ValueError("total basis not in log file")
-    @basis.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `basis`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
-
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
-
-    @property_dispatcher
     def target_states(self):
-        """
-        Returns the target states for the calculation
+        if self.is_log:
+            return self.data.target_states
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data['corrections']['states']
+        return self.data.states.excitations if self.is_analytic else self.data.corrs.states.excitations
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @target_states.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `target_states`: reads the target state list out of the checkpoint's stored corrections dict.
-
-        :return: the target states
-        :rtype: object
-        """
-        return self.data["corrections"]["states"]
-    @target_states.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `target_states`: pulls the target states' excitation vectors off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the target states' excitation vectors
-        :rtype: np.ndarray
-        """
-        data = self.data  # type:PerturbationTheoryWavefunctions
-        return data.corrs.states.excitations
-
-    @property_dispatcher
-    def spectrum(self):
-        """
-        Returns the IR spectrum calculated from perturbation theory
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @spectrum.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `spectrum`: builds a `DiscreteSpectrum` from the frequency/intensity pair stored in the checkpoint, converting frequencies from Hartrees to wavenumbers.
-
-        :return: the IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data["spectrum"]
-        return DiscreteSpectrum(freq * UnitsData.convert("Hartrees", "Wavenumbers"), ints)
-    @spectrum.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `spectrum`: builds a `DiscreteSpectrum` directly from the live `PerturbationTheoryWavefunctions`' frequencies/intensities.
-
-        :return: the IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        return DiscreteSpectrum(self.data.frequencies() * UnitsData.convert("Hartrees", "Wavenumbers"), self.data.intensities[1:])
-    @spectrum.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `spectrum`: builds a `DiscreteSpectrum` from the anharmonic frequency/intensity columns of the parsed log's first spectrum block.
-
-        :return: the IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data.spectra[0]["anharmonic"].T
-        return DiscreteSpectrum(freq, ints)
-    @spectrum.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `spectrum`: builds a `DiscreteSpectrum` from the anharmonic frequency/intensity columns of the parsed analytic log's first spectrum block. Mirrors the `"log_file"` implementation exactly, since `AnalyticVPTLogParser.spectra` is shaped the same way as `VPTAnalyzerLogParser.spectra` (a list of per-initial-state dicts with `"harmonic"`/`"anharmonic"` arrays).
-
-        :return: the IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data.spectra[0]["anharmonic"].T
-        return DiscreteSpectrum(freq, ints)
-
-    @property_dispatcher
-    def zero_order_spectrum(self):
-        """
-        Returns the zero-order IR spectrum calculated from perturbation theory
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @zero_order_spectrum.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `zero_order_spectrum`: builds a `DiscreteSpectrum` from the zero-order frequency/intensity pair stored in the checkpoint, converting frequencies from Hartrees to wavenumbers.
-
-        :return: the zero-order (harmonic) IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data["zero_order_spectrum"]
-        return DiscreteSpectrum(freq * UnitsData.convert("Hartrees", "Wavenumbers"), ints)
-    @zero_order_spectrum.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `zero_order_spectrum`: builds a `DiscreteSpectrum` from the live `PerturbationTheoryWavefunctions`' zeroth-order deperturbed frequencies/intensities.
-
-        :return: the zero-order (harmonic) IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        return DiscreteSpectrum(self.data.deperturbed_frequencies(order=0) * UnitsData.convert("Hartrees", "Wavenumbers"),
-                                self.data.deperturbed_intensities_to_order(order=0)[1:]
-                                )
-    @zero_order_spectrum.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `zero_order_spectrum`: builds a `DiscreteSpectrum` from the harmonic frequency/intensity columns of the parsed log's first spectrum block.
-
-        :return: the zero-order (harmonic) IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data.spectra[0]["harmonic"].T
-        return DiscreteSpectrum(freq, ints)
-    @zero_order_spectrum.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `zero_order_spectrum`: builds a `DiscreteSpectrum` from the harmonic frequency/intensity columns of the parsed analytic log's first spectrum block. Mirrors the `"log_file"` implementation exactly, since `AnalyticVPTLogParser.spectra` is shaped the same way as `VPTAnalyzerLogParser.spectra`.
-
-        :return: the zero-order (harmonic) IR spectrum
-        :rtype: DiscreteSpectrum
-        """
-        freq, ints = self.data.spectra[0]["harmonic"].T
-        return DiscreteSpectrum(freq, ints)
-
-    @property_dispatcher
     def energy_corrections(self):
-        """
-        Returns the corrections to the energies
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @energy_corrections.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `energy_corrections`: reads the per-order energy corrections out of the checkpoint's stored corrections dict.
-
-        :return: the per-order energy corrections
-        :rtype: np.ndarray
-        """
-        return self.data["corrections"]["energies"]
-    @energy_corrections.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `energy_corrections`: pulls the per-order energy corrections off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the per-order energy corrections
-        :rtype: np.ndarray
-        """
-        data = self.data #type: PerturbationTheoryWavefunctions
-        return data.corrs.energy_corrs
+        if self.is_log:
+            return self.data.energy_corrections
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data['corrections']['energies']
+        if self.is_analytic:
+            if self.data.energy_corrections is None:
+                return self._unavailable('energy corrections')
+            values = np.asarray(self.data.energy_corrections).T
+            result = np.zeros((len(values), 2 * values.shape[1] - 1))
+            result[:, ::2] = values
+            return result
+        return self.data.corrs.energy_corrs
 
     def energies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        if hasattr(self.data, 'energies'):
-            return self.data.energies
-        else:
-            return np.sum(self.energy_corrections(), axis=1)
-    def zero_order_energies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        if hasattr(self.data, 'zero_order_energies'):
-            return self.data.zero_order_energies
-        else:
-            return self.energy_corrections()[:, 0]
-    def deperturbed_energies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        if hasattr(self.data, 'deperturbed_energies'):
-            return self.data.deperturbed_energies
-        else:
-            return np.sum(self.energy_corrections(), axis=1)
-
-    @property_dispatcher
-    def wavefunction_corrections(self):
-        """
-        Returns the corrections to the wavefunctions
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @wavefunction_corrections.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `wavefunction_corrections`: reads the per-order wavefunction corrections out of the checkpoint's stored corrections dict.
-
-        :return: the per-order wavefunction corrections
-        :rtype: list
-        """
-        return self.data["corrections"]["wavefunctions"]
-    @wavefunction_corrections.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `wavefunction_corrections`: pulls the per-order wavefunction corrections off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the per-order wavefunction corrections
-        :rtype: list
-        """
-        return self.data.corrs.wfn_corrections
-
-    @property_dispatcher
-    def transition_moment_corrections(self):
-        """
-        Returns the corrections to the wavefunctions
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @transition_moment_corrections.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `transition_moment_corrections`: reads the transition-moment corrections out of the checkpoint dict.
-
-        :return: the transition-moment corrections
-        :rtype: object
-        """
-        return self.data["transition_moments"]
-    @transition_moment_corrections.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `transition_moment_corrections`: pulls the transition-moment corrections off the live `PerturbationTheoryWavefunctions`.
-
-        :return: the transition-moment corrections
-        :rtype: object
-        """
-        return self.data.transition_moment_corrections
-    @transition_moment_corrections.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Duplicate wavefunction-backed implementation of `transition_moment_corrections`, registered under the same `'wavefunctions'` key as the implementation just above (and with identical behavior) -- this second registration simply overwrites the first with an equivalent function, so it looks like an accidental copy-paste duplicate rather than intentional.
-
-        :return: the transition-moment corrections
-        :rtype: object
-        """
-        return self.data.transition_moment_corrections
-    def transition_moments(self):
-        """
-        **LLM Docstring**
-
-        Sum the transition-dipole-moment corrections (over all perturbative orders) into a single `(nstates, 3)` array of final transition moments.
-
-        :return: the summed transition-dipole moments
-        :rtype: np.ndarray
-        """
-        transition_moment_components = self.transition_moment_corrections()
-        order = len(transition_moment_components[0])
-        tmom = np.array([
-            sum(
-                sum(ip.chain(transition_moment_components[i][j]))
-                if not isinstance(transition_moment_components[i][j], (float, int, np.floating, np.integer))
-                else transition_moment_components[i][j]
-                for i in range(order)  # correction order
-            ) for j in range(3)  # xyz
-        ])
-
-        return tmom
-
-    @property_dispatcher
-    def deperturbed_transition_moment_corrections(self):
-        """
-        Returns the corrections to the wavefunctions
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @deperturbed_transition_moment_corrections.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `deperturbed_transition_moment_corrections`: reads the non-degenerate (deperturbed) transition-moment corrections out of the checkpoint dict.
-
-        :return: the deperturbed transition-moment corrections
-        :rtype: object
-        """
-        return self.data["nondegenerate_transition_moments"]
-    @deperturbed_transition_moment_corrections.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `deperturbed_transition_moment_corrections`: pulls the deperturbed transition-moment corrections off the live `PerturbationTheoryWavefunctions`.
-
-        :return: the deperturbed transition-moment corrections
-        :rtype: object
-        """
-        return self.data.deperturbed_transition_moment_corrections
-    def deperturbed_transition_moments(self):
-        """
-        :return:
-        :rtype:
-        """
-        transition_moment_components = self.deperturbed_transition_moment_corrections()
-        order = len(transition_moment_components[0])
-        tmom = np.array([
-            sum(
-                sum(ip.chain(transition_moment_components[i][j]))
-                if not isinstance(transition_moment_components[i][j], (float, int, np.floating, np.integer))
-                else transition_moment_components[i][j]
-                for i in range(order)  # correction order
-            ) for j in range(3)  # xyz
-        ])
-
-        return tmom
-
-    @property_dispatcher
-    def degenerate_states(self):
-        """
-        Returns the deperturbed states used to make the degenerate transform
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @degenerate_states.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `degenerate_states`: reads the degenerate state groupings out of the checkpoint's stored degenerate-data dict.
-
-        :return: the degenerate state groupings
-        :rtype: list
-        """
-        return self.data["degenerate_data"]["states"]
-    @degenerate_states.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `degenerate_states`: pulls the degenerate state groupings off the live `PerturbationTheoryWavefunctions`' corrections, filtering out any singleton (non-degenerate) groups.
-
-        :return: the (filtered) degenerate state groupings, or `None` if none are present
-        :rtype: list | None
-        """
-        data = self.data  # type:PerturbationTheoryWavefunctions
-        states = data.corrs.degenerate_states
-        if states is not None:
-            states = [x for x in data.corrs.degenerate_states if len(x) > 1]
-        return states
-
-    @property_dispatcher
-    def deperturbed_hamiltonians(self):
-        """
-        Returns the deperturbed Hamiltonians used to make the degenerate transform
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @deperturbed_hamiltonians.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `deperturbed_hamiltonians`: reads the degenerate-block Hamiltonians out of the checkpoint's stored degenerate-data dict.
-
-        :return: the degenerate-block Hamiltonians
-        :rtype: list
-        """
-        return self.data["degenerate_data"]["hamiltonians"]
-    @deperturbed_hamiltonians.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `deperturbed_hamiltonians`: pulls the degenerate-block Hamiltonians off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the degenerate-block Hamiltonians
-        :rtype: list
-        """
-        data = self.data  # type:PerturbationTheoryWavefunctions
-        return data.corrs.degenerate_hamiltonians
-
-    @property_dispatcher
-    def degenerate_energies(self):
-        """
-        Returns the deperturbed states used to make the degenerate transform
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @degenerate_energies.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `degenerate_energies`: reads the degenerate-corrected energies out of the checkpoint's stored degenerate-data dict.
-
-        :return: the degenerate-corrected energies
-        :rtype: np.ndarray
-        """
-        return self.data["degenerate_data"]["energies"]
-    @degenerate_energies.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `degenerate_energies`: pulls the degenerate-corrected energies off the live `PerturbationTheoryWavefunctions`' corrections.
-
-        :return: the degenerate-corrected energies
-        :rtype: np.ndarray
-        """
-        data = self.data  # type:PerturbationTheoryWavefunctions
-        return data.corrs.degenerate_energies
-    @degenerate_energies.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `degenerate_energies`: falls back to the parsed log's own `energies` (which already reflect any degenerate treatment applied during the run).
-
-        :return: the degenerate-corrected energies
-        :rtype: np.ndarray
-        """
-        self.data: VPTAnalyzerLogParser
+        if self.is_log:
+            return self.data.absolute_energies
+        if self.res_type == VPTResultsSource.Checkpoint:
+            mixed = self.degenerate_energies()
+            return mixed if mixed is not None else np.sum(self.energy_corrections(), axis=1)
+        if self.is_analytic and self.data.energy_corrections is None:
+            return self._unavailable('energies')
         return self.data.energies
-    @degenerate_energies.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
 
-        Analytic-log-backed implementation of `degenerate_energies`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
+    def zero_order_energies(self):
+        if self.is_log:
+            return self.data.absolute_zero_order_energies
+        return self.energy_corrections()[:, 0]
 
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
+    def deperturbed_energies(self):
+        if self.is_log:
+            return self.data.absolute_deperturbed_energies
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return np.sum(self.energy_corrections(), axis=1)
+        if self.is_analytic and self.data.energy_corrections is None:
+            return self._unavailable('deperturbed energies')
+        return self.data.deperturbed_energies
 
-    @property_dispatcher
+    def wavefunction_corrections(self):
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            return self.data.corrs.wfn_corrections
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self._checkpoint_item('corrections', 'wavefunctions')
+        return self._unavailable('wavefunction corrections')
+
+    def transition_moment_corrections(self):
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self._checkpoint_item('transition_moments')
+        value = self.data.transition_moment_corrections
+        if value is None:
+            return self._unavailable('transition-moment corrections')
+        return value
+
+    def deperturbed_transition_moment_corrections(self):
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self._checkpoint_item('nondegenerate_transition_moments')
+        if self.is_log:
+            return self.data.deperturbed_transition_moment_corrections
+        return self.transition_moment_corrections() if self.is_analytic else self.data.deperturbed_transition_moment_corrections
+
+    def transition_moment_blocks(self, deperturbed=False):
+        """Explicit initial/final state axes, with a (final state, XYZ) moment array."""
+        if self.is_log:
+            blocks = self.data.deperturbed_transition_moment_corrections if deperturbed else self.data.transition_moment_corrections
+            if self.is_analytic:
+                return [dict(b, transition_moment=np.sum(b['corrections'], axis=0)) if deperturbed else b for b in blocks]
+            return [dict(initial_state=b['initial_state'], states=b['states'],
+                         transition_moment=np.array([sum(np.sum(c, axis=1) for c in axis['corrections'])
+                                                    for axis in b['corrections']]).T) for b in blocks]
+        if self.is_analytic:
+            if self.data.transition_moment_corrections is None:
+                return self._unavailable('transition moments')
+            moments = self.data.deperturbed_transition_moments if deperturbed else self.data.transition_moments
+            return [dict(initial_state=tuple(initial), states=np.asarray(finals),
+                         transition_moment=np.array([a[k][j] for a in moments]).T)
+                    for k, (initials, finals) in enumerate(self.data.state_lists) for j, initial in enumerate(initials)]
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            moments = self._moments(deperturbed)
+            states = self.target_states()
+            return [dict(initial_state=tuple(states[i]), states=states, transition_moment=moments[:, j].T)
+                    for j, i in enumerate(self.data.initial_state_indices)]
+        return self._unavailable('explicit transition-moment blocks')
+
+    def _moments(self, deperturbed=False):
+        if self.is_log or self.is_analytic:
+            blocks = self.transition_moment_blocks(deperturbed)
+            states = self.target_states()
+            ndim = states.shape[1]
+            parse = lambda s: VPTAnalyzerLogParser.parse_state_label(s, ndim) if isinstance(s, str) else tuple(s)
+            initials = list(dict.fromkeys(parse(b['initial_state']) for b in blocks))
+            index = {tuple(s): i for i, s in enumerate(states)}
+            result = np.full((3, len(initials), len(states)), np.nan)
+            for b in blocks:
+                i = initials.index(parse(b['initial_state']))
+                inds = [index[parse(s)] for s in b['states']]
+                existing = result[:, i, inds]
+                values = b['transition_moment'].T
+                if np.any(np.isfinite(existing) & ~np.isclose(existing, values, atol=1e-12)):
+                    raise ValueError('overlapping transition blocks disagree')
+                result[:, i, inds] = values
+            return result
+        components = self.deperturbed_transition_moment_corrections() if deperturbed else self.transition_moment_corrections()
+        return np.array([sum(sum(np.asarray(term) for term in order[a]) for order in components) for a in range(3)])
+
+    def transition_moments(self):
+        return self._moments()
+
+    def deperturbed_transition_moments(self):
+        return self._moments(True)
+
+    def spectrum_blocks(self):
+        if self.is_log:
+            return self.data.spectra
+        if self.is_analytic:
+            if self.data.transition_moment_corrections is None:
+                return self._unavailable('spectra')
+            return [dict(initial_state=tuple(initial), states=np.asarray(finals),
+                         harmonic=np.column_stack([harm[k][j].frequencies, harm[k][j].intensities]),
+                         anharmonic=np.column_stack([mixed[k][j].frequencies, mixed[k][j].intensities]),
+                         deperturbed=np.column_stack([dep[k][j].frequencies, dep[k][j].intensities]))
+                    for harm, mixed, dep in [(self.data.harmonic_spectra, self.data.spectra, self.data.deperturbed_spectra)]
+                    for k, (initials, finals) in enumerate(self.data.state_lists) for j, initial in enumerate(initials)]
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            states = self.target_states()
+            h2w = UnitsData.convert('Hartrees', 'Wavenumbers')
+            harmonic = self.zero_order_energies() * h2w
+            energies = self.energies() * h2w
+            dep = self.deperturbed_energies() * h2w
+            moments = self._moments()
+            depmoments = self._moments(True)
+            zeromoments = np.array([sum(np.asarray(term) for term in self.data.deperturbed_transition_moment_corrections[0][a]) for a in range(3)])
+            unit = UnitsData.convert('OscillatorStrength', 'KilometersPerMole') / h2w
+            result = []
+            for j, i in enumerate(self.data.initial_state_indices):
+                selection = np.arange(len(states)) != i
+                arrays = []
+                for eng, tm in [(harmonic, zeromoments), (energies, moments), (dep, depmoments)]:
+                    freq = eng - eng[i]
+                    arrays.append(np.column_stack([freq[selection], (unit * freq * np.sum(tm[:, j] ** 2, axis=0))[selection]]))
+                result.append(dict(initial_state=tuple(states[i]), states=states[selection],
+                                   harmonic=arrays[0], anharmonic=arrays[1], deperturbed=arrays[2]))
+            return result
+        if self.res_type == VPTResultsSource.Checkpoint:
+            raw = self._checkpoint_item('spectrum')
+            harmonic = self._checkpoint_item('zero_order_spectrum')
+            if not isinstance(raw, dict):
+                raw, harmonic = {'state_0': raw}, {'state_0': harmonic}
+            states = self.target_states()
+            result = []
+            for key, (freq, ints) in raw.items():
+                initial = int(key.removeprefix('state_'))
+                freq, ints = np.asarray(freq), np.asarray(ints)
+                hf, hi = map(np.asarray, harmonic[key])
+                finals = np.arange(len(states))
+                if len(freq) == len(states):
+                    mask = finals != initial
+                    finals, freq, ints, hf, hi = finals[mask], freq[mask], ints[mask], hf[mask], hi[mask]
+                else:
+                    finals = finals[finals != initial]
+                if len(freq) != len(finals) or len(hf) != len(finals):
+                    raise ValueError('checkpoint spectra do not match the target states')
+                result.append(dict(initial_state=tuple(states[initial]), states=states[finals],
+                    harmonic=np.column_stack([hf * UnitsData.convert('Hartrees', 'Wavenumbers'), hi]),
+                    anharmonic=np.column_stack([freq * UnitsData.convert('Hartrees', 'Wavenumbers'), ints])))
+            return result
+        return self._unavailable('explicit spectrum blocks')
+
+    def spectrum(self):
+        if self.res_type == VPTResultsSource.Checkpoint and isinstance(self.data['spectrum'], dict):
+            return DiscreteSpectrum(*self.spectrum_blocks()[0]['anharmonic'].T)
+        if self.is_log or self.is_analytic or self.res_type == VPTResultsSource.Wavefunctions:
+            freq, ints = self.spectrum_blocks()[0]['anharmonic'].T
+        elif self.res_type == VPTResultsSource.Checkpoint:
+            freq, ints = self.data['spectrum']
+            freq = freq * UnitsData.convert('Hartrees', 'Wavenumbers')
+        else:
+            freq = self.data.frequencies() * UnitsData.convert('Hartrees', 'Wavenumbers')
+            ints = self.data.intensities[1:]
+        return DiscreteSpectrum(freq, ints)
+
+    def zero_order_spectrum(self):
+        if self.res_type == VPTResultsSource.Checkpoint and isinstance(self.data['zero_order_spectrum'], dict):
+            return DiscreteSpectrum(*self.spectrum_blocks()[0]['harmonic'].T)
+        if self.is_log or self.is_analytic or self.res_type == VPTResultsSource.Wavefunctions:
+            freq, ints = self.spectrum_blocks()[0]['harmonic'].T
+        elif self.res_type == VPTResultsSource.Checkpoint:
+            freq, ints = self.data['zero_order_spectrum']
+            freq = freq * UnitsData.convert('Hartrees', 'Wavenumbers')
+        else:
+            freq = self.data.deperturbed_frequencies(order=0) * UnitsData.convert('Hartrees', 'Wavenumbers')
+            ints = self.data.deperturbed_intensities_to_order(order=0)[1:]
+        return DiscreteSpectrum(freq, ints)
+
+    def deperturbed_spectrum(self):
+        if self.is_log:
+            freq, ints = self.data.deperturbed_spectra[0]['anharmonic'].T
+            return DiscreteSpectrum(freq, ints)
+        if self.is_analytic:
+            return self.data.deperturbed_spectra[0][0]
+        freqs = self.deperturbed_energies()[1:] - self.deperturbed_energies()[0]
+        moments = self.deperturbed_transition_moments()[:, 0, 1:]
+        return DiscreteSpectrum(freqs * UnitsData.convert('Hartrees', 'Wavenumbers'),
+            freqs * np.sum(moments ** 2, axis=0) * UnitsData.convert('OscillatorStrength', 'KilometersPerMole'))
+
+    def degenerate_states(self):
+        if self.is_log:
+            ndim = self.target_states().shape[1]
+            return [np.array([self.data.parse_state_label(s, ndim) for s in b['states']]) for b in self.data.resonance_blocks] or None
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data.get('degenerate_data', {}).get('states')
+        states = self.data.degenerate_states if self.is_analytic else self.data.corrs.degenerate_states
+        return [s for s in states if len(s) > 1] if states is not None else None
+
+    def deperturbed_hamiltonians(self):
+        if self.is_log:
+            blocks = self.data.resonance_blocks
+            if not blocks:
+                return None
+            ground = np.flatnonzero(np.sum(self.target_states(), axis=1) == 0)
+            if len(ground) != 1:
+                return self._unavailable('absolute resonance Hamiltonians without a ground state')
+            zpe = self.deperturbed_energies()[ground[0]]
+            return [[b['hamiltonian'] * UnitsData.convert('Wavenumbers', 'Hartrees') +
+                     np.eye(len(b['hamiltonian'])) * zpe] for b in blocks]
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data.get('degenerate_data', {}).get('hamiltonians')
+        if self.is_analytic:
+            return [[ham] for ham in self.data.degenerate_hamiltonians] if self.data.degenerate_states is not None else None
+        return self.data.corrs.degenerate_hamiltonians
+
+    def degenerate_energies(self):
+        if self.is_log:
+            return self.energies() if self.data.resonance_blocks else None
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data.get('degenerate_data', {}).get('energies')
+        return self.data.energies if self.is_analytic and self.data.degenerate_states is not None else (
+            None if self.is_analytic else self.data.corrs.degenerate_energies)
+
     def degenerate_rotations(self):
-        """
-        Returns the deperturbed states used to make the degenerate transform
+        if self.is_log:
+            return self._unavailable('signed group rotations; inspect state_transformations for logged initial/final-space matrices')
+        if self.res_type == VPTResultsSource.Checkpoint:
+            return self.data.get('degenerate_data', {}).get('rotations')
+        return self.data.degenerate_coefficients if self.is_analytic else self.data.corrs.degenerate_transf
 
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    @degenerate_rotations.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
+    def state_transformations(self):
+        if self.is_log:
+            return self.data.state_transformations
+        if self.is_analytic:
+            if self.data.degenerate_states is None or len(self.data.degenerate_states) == 0:
+                return []
+            return [dict(block_index=i, side=side, states=states, matrix=matrix)
+                    for i, (pair, transforms) in enumerate(zip(self.data.state_lists, self.data.degenerate_transformation_pairs))
+                    for side, states, matrix in zip(('initial', 'final'), pair, transforms)]
+        return self._unavailable('separate initial/final-space transformations')
 
-        Checkpoint-backed implementation of `degenerate_rotations`: reads the degenerate-perturbation-theory mixing/rotation matrices out of the checkpoint dict.
+    def energy_contributions(self):
+        if self.is_log:
+            return self.data.energy_contributions
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            return self.data.corrs.all_energy_corrs
+        return self._unavailable('individual energy contributions')
 
-        :return: the degenerate mixing/rotation matrices
-        :rtype: list
-        """
-        return self.data["degenerate_states"]["rotations"]
-    @degenerate_rotations.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
+    def operator_data(self):
+        if self.is_log:
+            return self.data.operator_data
+        if self.is_analytic and self.data.operator_corrections is not None:
+            return dict(keys=self.data.operator_keys, state_lists=self.data.state_lists,
+                        corrections=self.data.operator_corrections, values=self.data.operator_values,
+                        deperturbed_values=self.data.deperturbed_operator_values)
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            parser = self.log_parser
+            if parser is not None:
+                return parser.operator_data
+        return self._unavailable('additional operator results')
 
-        Wavefunction-backed implementation of `degenerate_rotations`: pulls the degenerate-perturbation-theory mixing/rotation matrices off the live `PerturbationTheoryWavefunctions`' corrections.
+    def molecule(self):
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            return self.data.mol
+        ham = self._hamiltonian()
+        if ham is not None:
+            return ham.molecule
+        return self._unavailable('molecular geometry and metadata')
 
-        :return: the degenerate mixing/rotation matrices
-        :rtype: list
-        """
-        data = self.data  # type:PerturbationTheoryWavefunctions
-        return data.corrs.degenerate_transf
+    def normal_modes(self):
+        if self.res_type == VPTResultsSource.Wavefunctions:
+            return self.data.modes
+        ham = self._hamiltonian()
+        if ham is not None:
+            return ham.modes
+        return self._unavailable('normal-mode vectors')
 
-    @property_dispatcher
+    def hamiltonian_expansion(self):
+        if isinstance(self.runner, AnalyticVPTRunner):
+            return self.runner.eval.expansions
+        return self._unavailable('analytic evaluator Hamiltonian expansion')
+
+    def run_options(self):
+        parser = self.log_parser
+        return parser.run_options if parser is not None else self._unavailable('logged run options')
+
     def log_file(self):
-        """
-        Returns the log_file for the run
-
-        :return:
-        :rtype:
-        """
-        raise ValueError("no dispatch")
-    log_file_extension = '.txt'
-    @log_file.register("checkpoint")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Checkpoint-backed implementation of `log_file`: derives the expected log-file path from the checkpoint's own file path (swapping its extension for `log_file_extension`), returning `None` if no such file actually exists on disk.
-
-        :return: the log-file path, or `None` if it doesn't exist
-        :rtype: str | None
-        """
-        tf = self.data.checkpoint_file
-        tf, _ = os.path.splitext(tf)
-        tf = tf + self.log_file_extension #could be more sophisticated in the future maybe...
-        if not os.path.exists(tf):
-            tf = None
-        return tf
-    @log_file.register("wavefunctions")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Wavefunction-backed implementation of `log_file`: reads the log-file path off the live `PerturbationTheoryWavefunctions`' logger.
-
-        :return: the log-file path
-        :rtype: str | None
-        """
-        return self.data.logger.log_file
-    @log_file.register("log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Log-file-backed implementation of `log_file`: the data itself already is the log file/parser, so it's returned unchanged.
-
-        :return: `self.data`
-        :rtype: VPTAnalyzerLogParser
-        """
-        return self.data
-    @log_file.register("analytic_log_file")
-    def _(self):
-        """
-        **LLM Docstring**
-
-        Analytic-log-backed implementation of `log_file`: not yet implemented for
-        `AnalyticVPTLogParser`-backed results (see `AnalyticVPTLogParser`, which
-        currently only reconstructs the 2D-IR-relevant spectrum/transition-moment
-        data). Raises `NotImplementedError` rather than falling through to a bare
-        `KeyError` from the dispatcher.
-
-        :return: never returns
-        :rtype: None
-        :raises NotImplementedError: always
-        """
-        raise NotImplementedError("TBD")
+        if self.is_log:
+            return self.data.log_file
+        if self.res_type == VPTResultsSource.Checkpoint:
+            path = os.path.splitext(self.data.checkpoint_file)[0] + self.log_file_extension
+            return path if os.path.isfile(path) else None
+        logger = getattr(self.data, 'logger', None)
+        return getattr(logger, 'log_file', None)
 
     @property
     def log_parser(self):
-        """
-        **LLM Docstring**
-
-        A `VPTAnalyzerLogParser` for this loader's data: the data itself, if it already is one, otherwise a freshly built parser wrapping the resolved log file (or `None` if no log file is available).
-
-        :return: the log parser, or `None` if unavailable
-        :rtype: VPTAnalyzerLogParser | None
-        """
-        if isinstance(self.data, (VPTAnalyzerLogParser, AnalyticVPTLogParser)):
+        if self.is_log:
             return self.data
-        else:
-            lf = self.log_file()
-            if lf is None: return None
-            return VPTAnalyzerLogParser(lf)
+        lf = self.log_file()
+        if lf is None:
+            return None
+        return (AnalyticVPTLogParser if self.is_analytic else VPTAnalyzerLogParser)(lf)
 
 def loaded_prop(fn):
     """
@@ -2184,20 +1529,17 @@ def loaded_prop(fn):
     name = fn.__name__
     fn.__doc__ = getattr(VPTResultsLoader, name).__doc__
     return property(fn)
-class VPTAnalyzer:
+class VPTAnalyzer(ReadoutInterface):
     """
-    Provides analysis tools on VPT results
+    Provides analysis tools and native Readout sections for VPT results.
+
+    ``to_readout()`` uses the standard McUtils section, unit and export interface.
+    ``include=['spectrum.lines']`` selects nested spectrum sections; spectrum
+    options such as ``spectrum={'initial_state': [0, 0, 0]}`` select transitions.
     """
 
-    def __init__(self, res):
-        """
-
-        :param res:
-        :type res:
-        """
-        if not isinstance(res, VPTResultsLoader):
-            res = VPTResultsLoader(res)
-        self.loader = res
+    def __init__(self, res, **opts):
+        self.loader = res if isinstance(res, VPTResultsLoader) else VPTResultsLoader(res, **opts)
 
     @classmethod
     def run_VPT(cls, *args, logger=None, **kwargs):
@@ -2283,23 +1625,14 @@ class VPTAnalyzer:
         return self.loader.energy_corrections()
     @loaded_prop
     def energies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        engs = self.degenerate_energies
-        if engs is None:
-            engs = self.loader.energies()
-        return engs
+        return self.loader.energies()
     @property
     def frequencies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        return self.energies[1:] - self.energies[0]
+        states = self.target_states
+        ground = np.flatnonzero(np.sum(states, axis=1) == 0)
+        if len(ground) != 1:
+            raise ValueError('ground-state frequencies require a unique ground state')
+        return np.delete(self.energies - self.energies[ground[0]], ground[0])
 
     @loaded_prop
     def zero_order_spectrum(self):
@@ -2311,35 +1644,17 @@ class VPTAnalyzer:
         return self.loader.zero_order_spectrum()
     @property
     def deperturbed_spectrum(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        freqs = self.deperturbed_frequencies
-        # if np.max(freqs) < 1:
-        #     freqs = freqs * UnitsData.convert("Hartrees", "Wavenumbers")
-        tmom = self.deperturbed_transition_moments[:, 0]
-        osc = np.linalg.norm(tmom, axis=0) ** 2
-        units = UnitsData.convert("OscillatorStrength", "KilometersPerMole")
-        ints = units * freqs * osc[1:]
-        return DiscreteSpectrum(freqs * UnitsData.convert("Hartrees", "Wavenumbers"), ints)
+        return self.loader.deperturbed_spectrum()
     @property
     def deperturbed_frequencies(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        return self.deperturbed_energies[1:] - self.deperturbed_energies[0]
+        states = self.target_states
+        ground = np.flatnonzero(np.sum(states, axis=1) == 0)
+        if len(ground) != 1:
+            raise ValueError('ground-state frequencies require a unique ground state')
+        return np.delete(self.deperturbed_energies - self.deperturbed_energies[ground[0]], ground[0])
     @loaded_prop
     def wavefunction_corrections(self):
-        """
-
-        :return:
-        :rtype:
-        """
-        return self.loader.transition_moment_corrections()
+        return self.loader.wavefunction_corrections()
     @loaded_prop
     def transition_moment_corrections(self):
         """
@@ -2555,50 +1870,71 @@ class VPTAnalyzer:
         else:
             return spec, tf
 
-    def transition_data(self, states, keys=['frequency', 'transition_moment', 'intensity'], data='deperturbed'):
+    def transition_data(self, states, keys=('frequency', 'transition_moment', 'intensity'),
+                        data='deperturbed', *, initial_state=None, block=None):
+        """Return labeled transition data for any logged or live initial-state block.
+
+        Frequencies are in wavenumbers and intensities in km/mol. Missing transitions
+        raise IndexError; no ground-state row or final-state order is inferred.
         """
-
-        :param states:
-        :type states:
-        :param keys:
-        :type keys:
-        :param data:
-        :type data:
-        :return:
-        :rtype:
-        """
-
-        states = np.asanyarray(states)
-
+        if data not in {'deperturbed', 'anharmonic', 'harmonic'}:
+            raise ValueError('unknown transition data {}'.format(data))
+        if set(keys) - {'frequency', 'transition_moment', 'intensity'}:
+            raise ValueError('unknown transition data keys')
+        states = np.asarray(states)
         single = states.ndim == 1
-        if single:
-            states = np.expand_dims(states, 0)
-        inds, _ = nput.find(self.target_states, states)
-
-        freq = self.deperturbed_frequencies if data == 'deperturbed' else self.frequencies
-
-        res = {'index':inds}
-        if 'frequency' in keys:
-            res['frequency'] = freq[inds-1] * UnitsData.convert("Hartrees", "Wavenumbers")
-        if 'max_contribs' in keys:
-            raise NotImplementedError("whoops")
-            res['max_contribs'] = ...
-        if 'transition_moment' in keys or 'intensity' in keys:
-            if data == 'deperturbed':
-                tm_base = self.deperturbed_transition_moments
+        states = np.atleast_2d(states)
+        spectra = self.spectrum_blocks
+        if block is None:
+            if initial_state is None:
+                block = 0
             else:
-                tm_base = self.transition_moments
-            res['transition_moment'] = np.array([tm[0][inds] for tm in tm_base]).T
-            res['intensity'] = freq[inds-1] * np.linalg.norm(res['transition_moment'], axis=1)**2 * UnitsData.convert("OscillatorStrength", "KilometersPerMole")
-
-        new_res = []
-        for i in range(len(states)):
-            new_res.append({k:res[k][i] for k in res.keys()})
-
-        if single:
-            new_res = new_res[0]
-
-        return new_res
+                matches = np.flatnonzero(np.all(self.initial_states == initial_state, axis=1))
+                if len(matches) != 1:
+                    raise ValueError('initial state matches {} blocks; specify block'.format(len(matches)))
+                block = matches[0]
+        elif initial_state is not None and not np.array_equal(self.initial_states[block], initial_state):
+            raise ValueError('block does not match initial_state')
+        spec = spectra[block]
+        values = spec.get(data)
+        if values is None and data == 'deperturbed' and self.loader.is_log:
+            values = self.log_parser.deperturbed_spectra[block]['anharmonic']
+        if values is None:
+            raise NotImplementedError('{} transition data is unavailable'.format(data))
+        ndim = self.target_states.shape[1]
+        decode = lambda s: VPTAnalyzerLogParser.parse_state_label(s, ndim) if isinstance(s, str) else tuple(s)
+        lookup = {decode(s): i for i, s in enumerate(spec['states'])}
+        for s in states:
+            if tuple(s) not in lookup:
+                raise IndexError('state {} is absent from the selected spectrum'.format(tuple(s)))
+        target = {tuple(s): i for i, s in enumerate(self.target_states)}
+        moments = None
+        if 'transition_moment' in keys:
+            if data == 'harmonic':
+                raise NotImplementedError('use harmonic correction columns for harmonic transition moments')
+            blocks = self.loader.transition_moment_blocks(data == 'deperturbed')
+            init = tuple(self.initial_states[block])
+            candidates = [b for b in blocks if decode(b['initial_state']) == init
+                          and all(tuple(s) in {decode(t) for t in b['states']} for s in states)]
+            if len(candidates) != 1:
+                raise ValueError('transition moments do not identify one block for the selected transitions')
+            moment = candidates[0]
+            moments = {decode(s): v for s, v in zip(moment['states'], moment['transition_moment'])}
+        result = []
+        for s in states:
+            state = tuple(s)
+            if state not in lookup:
+                raise IndexError('state {} is absent from the selected spectrum'.format(state))
+            row = values[lookup[state]]
+            item = dict(index=target[state])
+            if 'frequency' in keys:
+                item['frequency'] = row[0]
+            if 'intensity' in keys:
+                item['intensity'] = row[1]
+            if moments is not None:
+                item['transition_moment'] = moments[state]
+            result.append(item)
+        return result[0] if single else result
 
     @staticmethod
     def _aggregate_tmoms(tmom_corrs, inds, terms):
@@ -2634,52 +1970,46 @@ class VPTAnalyzer:
         res = np.array(corrs).T
         return res
 
-    def transition_moment_term_sums(self, states, terms=None, rotation=None, data='deperturbed'):
-        """
-
-        :param states:
-        :type states:
-        :param terms:
-        :type terms:
-        :param rotation:
-        :type rotation:
-        :param data:
-        :type data:
-        :return:
-        :rtype:
-        """
+    def transition_moment_term_sums(self, states, terms=None, rotation=None, data='deperturbed', *, initial_state=None):
+        if self.loader.is_analytic:
+            raise NotImplementedError('analytic order sums do not resolve bra/ket/operator terms; use the runner term diagnostics')
         if terms is None:
-            terms = {
-                'harmonic': [(0, 0, 0)],
-                'electrical': [(0, 1, 0), (0, 2, 0)],
-                'mechanical': [(1, 0, 0), (0, 0, 1), (1, 0, 1), (2, 0, 0), (0, 0, 2)],
-                'mixed': [(1, 1, 0), (0, 1, 1)],
-            }
-
-        states = np.asanyarray(states)
-
+            terms = dict(harmonic=[(0, 0, 0)], electrical=[(0, 1, 0), (0, 2, 0)],
+                mechanical=[(1, 0, 0), (0, 0, 1), (1, 0, 1), (2, 0, 0), (0, 0, 2)],
+                mixed=[(1, 1, 0), (0, 1, 1)])
+        states = np.asarray(states)
         single = states.ndim == 1
-        if single:
-            states = np.expand_dims(states, 0)
-        inds, _ = nput.find(self.target_states, states)
-
-        tmom_corrs = self.deperturbed_transition_moment_corrections if data == 'deperturbed' else self.transition_moment_corrections
-
-        res = {}
-        for k,t in terms.items():
-            res[k] = self._aggregate_tmoms(tmom_corrs, inds, t)
-
-        new_res = []
-        for i in range(len(states)):
-            if rotation is None:
-                new_res.append({k:res[k][i] for k in res.keys()})
-            else:
-                new_res.append({k:rotation@res[k][i] for k in res.keys()})
-
-        if single:
-            new_res = new_res[0]
-
-        return new_res
+        states = np.atleast_2d(states)
+        corrections = self.deperturbed_transition_moment_corrections if data == 'deperturbed' else self.transition_moment_corrections
+        if self.loader.is_log:
+            ndim = self.target_states.shape[1]
+            decode = lambda s: self.log_parser.parse_state_label(s, ndim)
+            selected = [b for b in corrections if initial_state is None or decode(b['initial_state']) == tuple(initial_state)]
+            if not selected or (initial_state is not None and len(selected) != 1):
+                raise ValueError('initial state does not identify one correction block')
+            axes = selected[0]['corrections']
+            labels = {decode(s): i for i, s in enumerate(axes[0]['states'])}
+            try:
+                indices = [labels[tuple(s)] for s in states]
+            except KeyError as exc:
+                raise IndexError('state is absent from the correction table') from exc
+            results = {}
+            for key, term_keys in terms.items():
+                components = []
+                for axis in axes:
+                    values = np.concatenate(axis['corrections'], axis=1)
+                    columns = [i for i, term in enumerate(axis['terms']) if term in term_keys]
+                    components.append(np.sum(values[indices][:, columns], axis=1))
+                results[key] = np.array(components).T
+        else:
+            if initial_state is not None:
+                raise NotImplementedError('term selection by initial state currently requires a text log')
+            indices, _ = nput.find(self.target_states, states)
+            results = {key: self._aggregate_tmoms(corrections, indices, term_keys) for key, term_keys in terms.items()}
+        if rotation is not None:
+            results = {key: value @ np.asarray(rotation).T for key, value in results.items()}
+        result = [{key: value[i] for key, value in results.items()} for i in range(len(states))]
+        return result[0] if single else result
 
     def transition_moment_term_sums_first_order(self, states, rotation=None, data='deperturbed'):
         """
@@ -2775,49 +2105,486 @@ class VPTAnalyzer:
         """
         return self.loader.log_parser
 
-    def print_output_tables(self,
-                            print_energy_corrections=False,
-                            print_energies=False,
-                            print_transition_moments=False,
-                            print_intensities=True,
-                            **kwargs):
-        """
-        **LLM Docstring**
+    def print_output_tables(self, print_energy_corrections=False, print_energies=False,
+                            print_transition_moments=False, print_intensities=True, **kwargs):
+        """Print selected scientific tables, including nested logs and analytic outputs."""
+        if self.loader.res_type == VPTResultsSource.Wavefunctions:
+            original = self.loader.data.logger
+            try:
+                self.loader.data.logger = Logger.lookup(False)
+                return VPTRunner.print_output_tables(self.loader.data,
+                    print_energy_corrections=print_energy_corrections, print_energies=print_energies,
+                    print_transition_moments=print_transition_moments, print_intensities=print_intensities,
+                    **kwargs)
+            finally:
+                self.loader.data.logger = original
+        file = kwargs.pop('file', None)
+        if kwargs:
+            raise TypeError('unsupported table options: {}'.format(', '.join(kwargs)))
+        if self.loader.is_log:
+            if print_energy_corrections:
+                print(self.log_parser.table_text('Calculating frequency corrections') if self.loader.is_analytic
+                      else self.log_parser.table_text('Energy Corrections'), file=file)
+            if print_energies:
+                print(self.log_parser.table_text('Calculating frequency corrections') if self.loader.is_analytic
+                      else self.log_parser.table_text('Degenerate Energies', 'States Energies'), file=file)
+            if print_transition_moments:
+                if self.loader.is_analytic:
+                    print(self.log_parser.table_text('Transition Moments:'), file=file)
+                else:
+                    for axis in 'XYZ':
+                        print(self.log_parser.table_text(axis + ' Dipole Contributions'), file=file)
+            if print_intensities:
+                print(self.log_parser._spectrum_text() if self.loader.is_analytic
+                      else self.log_parser.table_text('IR Data'), file=file)
+            return
+        from McUtils.Formatters import TableFormatter
+        from ..BasisReps import StateMaker
+        if print_energy_corrections or print_energies:
+            values = self.energy_corrections if print_energy_corrections else self.energies[:, None]
+            table = TableFormatter([StateMaker.parse_state] + ['.8f'] * values.shape[1],
+                                   headers=['State'] + ['E({}) / Hartrees'.format(i) for i in range(values.shape[1])])
+            print(table.format([[s, *v] for s, v in zip(self.target_states, values)]), file=file)
+        if print_transition_moments:
+            for block in self.transition_moment_blocks:
+                print('Initial State: {}'.format(block['initial_state']), file=file)
+                print(TableFormatter([StateMaker.parse_state] + ['.8f'] * 3, headers=['State', 'x', 'y', 'z']).format(
+                    [[s, *v] for s, v in zip(block['states'], block['transition_moment'])]), file=file)
+        if print_intensities:
+            for block in self.spectrum_blocks:
+                print('Initial State: {}'.format(block['initial_state']), file=file)
+                print(TableFormatter([StateMaker.parse_state, '.5f', '.5f'],
+                    headers=['State', 'Frequency / Wavenumbers', 'Intensity / km mol-1']).format(
+                    [[s, *v] for s, v in zip(block['states'], block['anharmonic'])]), file=file)
 
-        Print the standard VPT output tables (energy corrections, energies, transition moments, intensities) for the loaded results: if the underlying data is a live `PerturbationTheoryWavefunctions` with a logger, delegates to `VPTRunner.print_output_tables` (temporarily disabling the logger so this call's own prints aren't duplicated into the log); otherwise, if the data came from a log file, simply reprints the "IR Data" block(s) from the parsed log.
+    @property
+    def spectrum_blocks(self):
+        """Every spectrum with its initial state, final states, and harmonic data."""
+        return self.loader.spectrum_blocks()
 
-        :param print_energy_corrections: whether to print the energy-correction breakdown table
-        :type print_energy_corrections: bool
-        :param print_energies: whether to print the energies table
-        :type print_energies: bool
-        :param print_transition_moments: whether to print the transition-moment breakdown table
-        :type print_transition_moments: bool
-        :param print_intensities: whether to print the IR intensity table
-        :type print_intensities: bool
-        :param kwargs: extra options forwarded to `VPTRunner.print_output_tables`
-        :type kwargs: dict
-        :return: None
-        :rtype: None
+    @property
+    def spectra(self):
+        return [DiscreteSpectrum(*b['anharmonic'].T) for b in self.spectrum_blocks]
+
+    @property
+    def transition_moment_blocks(self):
+        return self.loader.transition_moment_blocks()
+
+    @property
+    def initial_states(self):
+        ndim = self.target_states.shape[1]
+        return np.array([VPTAnalyzerLogParser.parse_state_label(b['initial_state'], ndim)
+                         if isinstance(b['initial_state'], str) else b['initial_state']
+                         for b in self.spectrum_blocks], dtype=int)
+
+    def get_spectrum(self, initial_state=None, *, block=None, data='anharmonic'):
+        """Select a spectrum explicitly; repeated initial states require a block index."""
+        if data not in {'harmonic', 'anharmonic', 'deperturbed'}:
+            raise ValueError('unknown spectrum data {}'.format(data))
+        blocks = self.spectrum_blocks
+        if block is None:
+            if initial_state is None:
+                block = 0
+            else:
+                indices = np.flatnonzero(np.all(self.initial_states == initial_state, axis=1))
+                if len(indices) != 1:
+                    raise ValueError('initial state matches {} spectrum blocks; specify block'.format(len(indices)))
+                block = indices[0]
+        elif initial_state is not None and not np.array_equal(self.initial_states[block], initial_state):
+            raise ValueError('block does not match initial_state')
+        selected = blocks[block]
+        if data == 'deperturbed' and data not in selected and self.loader.is_log:
+            selected = self.log_parser.deperturbed_spectra[block]
+            data = 'anharmonic'
+        return DiscreteSpectrum(*selected[data].T)
+
+    @property
+    def degenerate_rotations(self):
+        return self.loader.degenerate_rotations()
+
+    @property
+    def state_transformations(self):
+        return self.loader.state_transformations()
+
+    @property
+    def energy_contributions(self):
+        return self.loader.energy_contributions()
+
+    @property
+    def operator_data(self):
+        return self.loader.operator_data()
+
+    @property
+    def run_options(self):
+        return self.loader.run_options()
+
+    @property
+    def molecule(self):
+        return self.loader.molecule()
+
+    @property
+    def normal_modes(self):
+        return self.loader.normal_modes()
+
+    @property
+    def hamiltonian_expansion(self):
+        return self.loader.hamiltonian_expansion()
+
+    @property
+    def resonance_blocks(self):
+        parser = self.log_parser
+        if parser is None:
+            raise NotImplementedError('resonance reports require a log')
+        return parser.resonance_blocks
+
+    @property
+    def log_blocks(self):
+        """Retain all source blocks, including scientific diagnostics without adapters."""
+        parser = self.log_parser
+        if parser is None:
+            raise NotImplementedError('no source log is available')
+        return parser.log_blocks
+
+    def collect_data(self, fields=None):
+        """Collect available scientific data, explicitly reporting omitted quantities.
+
+        Errors in present data propagate: this does not hide corrupt or truncated
+        scientific tables. The source log's full block structure is retained by
+        ``log_parser.log_blocks`` for tables without a numerical adapter.
         """
-        no_print = False
+        if fields is None:
+            fields = ('target_states', 'energies', 'zero_order_energies', 'deperturbed_energies',
+                      'energy_corrections', 'energy_contributions', 'spectrum_blocks',
+                      'transition_moment_blocks', 'transition_moment_corrections',
+                      'deperturbed_transition_moment_corrections', 'wavefunction_corrections',
+                      'degenerate_states', 'deperturbed_hamiltonians', 'degenerate_rotations',
+                      'operator_data', 'potential_terms', 'kinetic_terms', 'dipole_terms', 'run_options',
+                      'molecule', 'normal_modes', 'hamiltonian_expansion', 'resonance_blocks',
+                      'state_transformations', 'log_blocks')
+        result = dict(source=self.loader.res_type.value,
+                      units=dict(energies='Hartrees', energy_corrections='Hartrees',
+                                 frequencies='Hartrees', spectrum_frequencies='Wavenumbers',
+                                 transition_data_frequencies='Wavenumbers', intensities='KilometersPerMole',
+                                 transition_moments='atomic units'), unavailable={})
+        for field in fields:
+            try:
+                result[field] = getattr(self, field)
+            except NotImplementedError as exc:
+                result['unavailable'][field] = str(exc)
+        return result
+
+
+    readout_id = 'vpt_analyzer'
+
+    def get_readout_title(self):
+        return 'Analytic VPT' if self.loader.is_analytic else 'VPT'
+
+    def get_readout_subtitle(self):
+        source = self.loader.log_file()
+        return os.path.basename(os.fspath(source)) if isinstance(source, (str, os.PathLike)) else self.loader.res_type.value
+
+    def get_readout_meta(self):
+        return dict(result_source=self.loader.res_type.value)
+
+    def _readout_value(self, name):
         try:
-            logger = self.loader.data.logger
-        except AttributeError:
-            no_print = True
-            with self.log_parser:
-                for block in self.log_parser.get_blocks():
-                    if not isinstance(block, str) and block.tag == 'IR Data':
-                        print(block)
+            return getattr(self, name)
+        except NotImplementedError as exc:
+            raise ReadoutSectionUnavailable(str(exc)) from exc
+
+    def _readout_states(self, states):
+        from ..BasisReps import StateMaker
+        ndim = self.target_states.shape[1]
+        if hasattr(states, 'excitations'):
+            states = states.excitations
+        return [StateMaker.parse_state(self.log_parser.parse_state_label(s, ndim))
+                if isinstance(s, str) else StateMaker.parse_state(s) for s in states]
+
+    def _readout_blocks(self, blocks, initial_state=None, block=None):
+        selected = list(enumerate(blocks)) if block is None else [(block, blocks[block])]
+        if initial_state is not None:
+            ndim = self.target_states.shape[1]
+            def decode(state):
+                return VPTAnalyzerLogParser.parse_state_label(state, ndim) if isinstance(state, str) else tuple(state)
+            wanted = decode(initial_state)
+            selected = [(i, b) for i, b in selected if decode(b['initial_state']) == wanted]
+            if not selected:
+                raise ValueError('initial state is absent from the selected blocks')
+        return selected
+
+    @readout_section('overview', title='Overview')
+    def readout_overview(self, ctx):
+        """Result source, active modes and number of corrected states."""
+        states = self._readout_value('target_states')
+        fields = [ctx.field('source', self.loader.res_type.value, label='Source'),
+                  ctx.field('modes', states.shape[1], quantity='int', label='Active modes'),
+                  ctx.field('states', len(states), quantity='int', label='Corrected states')]
+        try:
+            blocks = self._readout_value('spectrum_blocks')
+        except ReadoutSectionUnavailable:
+            pass
         else:
-            self.loader.data.logger = None
-            VPTRunner.print_output_tables(
-                self.loader.data,
-                print_energy_corrections=print_energy_corrections,
-                print_energies=print_energies,
-                print_transition_moments=print_transition_moments,
-                print_intensities=print_intensities,
-                **kwargs
-            )
-        finally:
-            if not no_print:
-                self.loader.data.logger = logger
+            fields.append(ctx.field('spectra', len(blocks), quantity='int', label='Initial-state spectra'))
+        return ReadoutFields(FieldSet(fields, name='overview'))
+
+    @readout_section('energies', title='Energies')
+    def readout_energies(self, ctx):
+        """Absolute state energies and ground-state transition frequencies."""
+        states = self._readout_value('target_states')
+        energies = self._readout_value('energies')
+        columns = [Column('state', self._readout_states(states), label='State'),
+                   ctx.column('harmonic', self.zero_order_energies, quantity='energy', unit='Hartrees', label='Harmonic'),
+                   ctx.column('deperturbed', self.deperturbed_energies, quantity='energy', unit='Hartrees', label='Deperturbed'),
+                   ctx.column('energy', energies, quantity='energy', unit='Hartrees', label='Energy')]
+        ground = np.flatnonzero(np.sum(states, axis=1) == 0)
+        if len(ground) == 1:
+            columns.append(ctx.column('frequency', energies - energies[ground[0]], quantity='frequency',
+                                      unit='Hartrees', label='Frequency'))
+        return ReadoutTable(TabularData(columns, name='table'))
+
+    @readout_section('energy_corrections', title='Energy corrections')
+    def readout_energy_corrections(self, ctx):
+        """State-major corrections, with one column per retained perturbative order."""
+        corrections = self._readout_value('energy_corrections')
+        columns = [Column('state', self._readout_states(self.target_states), label='State')]
+        columns.extend(ctx.column('order_{}'.format(order), corrections[:, order], quantity='energy',
+                                  unit='Hartrees', label='Order {}'.format(order))
+                       for order in range(corrections.shape[1]))
+        return ReadoutTable(TabularData(columns, name='table'))
+
+    @readout_section('spectrum', title='Spectrum')
+    def readout_spectrum(self, ctx, initial_state=None, block=None, data='anharmonic', include=None, exclude=None, **opts):
+        """Native DiscreteSpectrum readouts for every initial state, or a selected block.
+
+        Nested options and dotted includes are delegated to the spectrum interface.
+        Final-state labels are attached to its native line table by line index.
+        """
+        from ..Spectra import DiscreteSpectrumReadoutInterface
+        blocks = self._readout_value('spectrum_blocks')
+        sections = []
+        for i, info in self._readout_blocks(blocks, initial_state, block):
+            try:
+                spectrum = self.get_spectrum(block=i, data=data)
+            except NotImplementedError as exc:
+                raise ReadoutSectionUnavailable(str(exc)) from exc
+            sub = DiscreteSpectrumReadoutInterface(spectrum)
+            children = sub.get_readout_sections(include=include, exclude=exclude,
+                ctx=ctx.child('block_{}'.format(i), parent=self), **opts)
+            labels = self._readout_states(info['states'])
+            for child in children:
+                if child.id == 'lines':
+                    for node in child.children:
+                        if isinstance(node, ReadoutTable):
+                            index = np.asarray(node.data['line'].values, dtype=int) - 1
+                            columns = list(node.data.columns)
+                            columns.insert(1, Column('state', [labels[j] for j in index], label='State'))
+                            node.data = TabularData(columns, name=node.data.name, title=node.data.title)
+            sections.append(ReadoutSection(*children, id='block_{}'.format(i),
+                title='Initial state: {}'.format(self._readout_states([info['initial_state']])[0]),
+                meta=dict(block=i, initial_state=info['initial_state'], data=data)))
+        return sections
+
+    @readout_section('transition_moments', title='Transition moments')
+    def readout_transition_moments(self, ctx, initial_state=None, block=None, deperturbed=False):
+        """XYZ matrix elements with explicit initial and final state labels."""
+        try:
+            blocks = self.loader.transition_moment_blocks(deperturbed)
+        except NotImplementedError as exc:
+            raise ReadoutSectionUnavailable(str(exc)) from exc
+        sections = []
+        for i, info in self._readout_blocks(blocks, initial_state, block):
+            columns = [Column('state', self._readout_states(info['states']), label='State')]
+            columns.extend(ctx.column(axis, info['transition_moment'][:, a], quantity='dipole_moment',
+                                      unit='AtomicUnitOfElectricDipoleMoment', label=axis)
+                           for a, axis in enumerate('xyz'))
+            sections.append(ReadoutSection(ReadoutTable(TabularData(columns, name='table')),
+                id='block_{}'.format(i), title='Initial state: {}'.format(self._readout_states([info['initial_state']])[0]),
+                meta=dict(block=i, initial_state=info['initial_state'], deperturbed=deperturbed)))
+        return sections
+
+    @readout_section('energy_contributions', title='Energy contributions', default=False)
+    def readout_energy_contributions(self, ctx):
+        """Individual Hamiltonian/wavefunction contributions, preserving missing values."""
+        contributions = self._readout_value('energy_contributions')
+        if isinstance(contributions, dict):
+            states = self._readout_states(contributions['states'])
+            terms = contributions['terms']
+            values = contributions['values']
+        else:
+            states = self._readout_states(self.target_states)
+            orders = [order for order in range(1, max(map(len, contributions)))
+                      if any(order < len(row) and row[order] is not None for row in contributions)]
+            terms = [(order - w, w) for order in orders for w in range(order)]
+            values = np.full((len(states), len(terms)), np.nan)
+            for i, row in enumerate(contributions):
+                start = 0
+                for order in orders:
+                    if order < len(row) and row[order] is not None:
+                        values[i, start:start + order] = np.asarray(row[order]).reshape(-1)
+                    start += order
+        columns = [Column('state', states, label='State')]
+        columns.extend(ctx.column('term_{}'.format(j), values[:, j], quantity='energy', unit='Hartrees',
+                                  label='<0|dH({})|{}>'.format(h, w)) for j, (h, w) in enumerate(terms))
+        return ReadoutTable(TabularData(columns, name='table'))
+
+    @readout_section('resonances', title='Resonances')
+    def readout_resonances(self, ctx, groups=None, plots=False):
+        """State-labeled Hamiltonians and logged percentages or native signed rotations.
+
+        ``groups`` selects zero-based group indices. Matrix values and their energy
+        reference are retained in data exports; plotting is optional.
+        """
+        reports = []
+        if self.loader.is_log:
+            for group in self.resonance_blocks:
+                weights = group['contributions']
+                sorting = group['sorting']
+                if weights is not None and sorting is not None:
+                    weights = weights[:, sorting]
+                reports.append(dict(states=group['states'], hamiltonian=group['hamiltonian'],
+                    unit=group['units'], reference=group['energy_reference'],
+                    contributions=weights, rotations=None))
+        else:
+            states = self._readout_value('degenerate_states')
+            if states is not None and len(states):
+                hams = self.deperturbed_hamiltonians
+                rotations = self.degenerate_rotations
+                if hasattr(rotations, 'asarray'):
+                    rotations = rotations.asarray()
+                for i, group in enumerate(states):
+                    rotation = None
+                    if rotations is not None:
+                        if isinstance(rotations, np.ndarray) and rotations.ndim == 2:
+                            group_states = group.excitations if hasattr(group, 'excitations') else group
+                            indices, _ = nput.find(self.target_states, np.asarray(group_states))
+                            rotation = rotations[np.ix_(indices, indices)]
+                        else:
+                            rotation = rotations[i]
+                    reports.append(dict(states=group, hamiltonian=np.sum(hams[i], axis=0), unit='Hartrees',
+                        reference='absolute', contributions=None,
+                        rotations=rotation))
+        if not reports:
+            raise ReadoutSectionUnavailable('no resonance groups in these results')
+        indices = list(range(len(reports))) if groups is None else [int(groups)] if nput.is_int(groups) else list(groups)
+        sections = []
+        for i in indices:
+            group = reports[i]
+            labels = self._readout_states(group['states'])
+            ham, unit = ctx.convert(group['hamiltonian'], 'energy', group['unit'])
+            nodes = [ReadoutFields(FieldSet([ctx.field('energy_reference', group['reference'], label='Energy reference')])),
+                     ReadoutTable(TabularData([Column('index', np.arange(len(labels)), label='Index', quantity='index'),
+                                               Column('state', labels, label='State')], name='states')),
+                     ReadoutArray(ArrayData('hamiltonian', ham, axes=('basis_row', 'basis_column'),
+                                            label='Hamiltonian', unit=unit, source_unit=group['unit'],
+                                            quantity='energy'), display=True)]
+            if group['contributions'] is not None:
+                nodes.append(ReadoutArray(ArrayData('contributions', group['contributions'],
+                    axes=('basis_state', 'mixed_state'), label='Contributions', unit='%'), display=True))
+            if group['rotations'] is not None:
+                nodes.append(ReadoutArray(ArrayData('rotations', group['rotations'],
+                    axes=('basis_state', 'mixed_state'), label='Signed rotations'), display=True))
+            if plots:
+                from McUtils.Readouts import matrix_chart
+                nodes.append(matrix_chart(ham, unit=unit, title='Hamiltonian', id='hamiltonian_plot'))
+                if group['contributions'] is not None:
+                    nodes.append(matrix_chart(group['contributions'], unit='%', symmetric=False,
+                                              title='Contributions', id='contributions_plot'))
+            sections.append(ReadoutSection(*nodes, id='group_{}'.format(i), title='Group {}'.format(i + 1)))
+        return sections
+
+    @readout_section('operators', title='Operators', default=False)
+    def readout_operators(self, ctx):
+        """Additional operator values in the units retained by the runner."""
+        data = self._readout_value('operator_data')
+        if isinstance(data, dict):
+            blocks = [dict(initial_state=initial, states=finals, keys=data['keys'],
+                           values=np.array([values[k][j] for values in data['values']]).T)
+                      for k, (initials, finals) in enumerate(data['state_lists']) for j, initial in enumerate(initials)]
+        else:
+            blocks = data
+        nodes = []
+        for i, info in enumerate(blocks):
+            columns = [Column('state', self._readout_states(info['states']), label='State')]
+            columns.extend(Column('operator_{}'.format(j), info['values'][:, j], label=str(key))
+                           for j, key in enumerate(info['keys']))
+            if 'harmonic' in info:
+                columns.extend(Column('harmonic_{}'.format(j), info['harmonic'][:, j], label='Harmonic ' + str(key))
+                               for j, key in enumerate(info['keys']))
+            nodes.append(ReadoutSection(ReadoutTable(TabularData(columns, name='table')),
+                title='Initial state: {}'.format(self._readout_states([info['initial_state']])[0]), id='block_{}'.format(i)))
+        return nodes
+
+    @readout_section('state_transformations', title='State transformations', default=False)
+    def readout_state_transformations(self, ctx):
+        """Signed initial/final-space transformations, without inventing absent axes."""
+        transformations = self._readout_value('state_transformations')
+        if not transformations:
+            raise ReadoutSectionUnavailable('no signed state-space transformations in these results')
+        sections = []
+        for i, info in enumerate(transformations):
+            states = info.get('states')
+            labels = self._readout_states(states if states is not None else info['resonant_states'])
+            columns = [Column('state', labels, label='State' if states is not None else 'Resonant state')]
+            if states is None:
+                columns.extend([Column('group', [p[0] for p in info['resonance_indices']], label='Group index'),
+                                Column('index', [p[1] for p in info['resonance_indices']], label='Group state index')])
+            nodes = [ReadoutTable(TabularData(columns, name='states')),
+                     ReadoutArray(ArrayData('matrix', info['matrix'], axes=('state', 'mixed_state'),
+                                            label='Transformation'), display=True)]
+            sections.append(ReadoutSection(*nodes, title=info['side'].capitalize(), id='transformation_{}'.format(i),
+                meta=dict(full_state_axis_available=states is not None)))
+        return sections
+
+    @readout_section('source', title='Source')
+    def readout_source(self, ctx):
+        """Result kind and source file when retained by the calculation."""
+        source = self.loader.log_file()
+        if source is None and self.loader.res_type == VPTResultsSource.Checkpoint:
+            source = self.loader.data.checkpoint_file
+        fields = [ctx.field('type', self.loader.res_type.value, label='Results')]
+        if isinstance(source, (str, os.PathLike)):
+            fields.append(ctx.field('file', os.path.abspath(source), quantity='path', label='File'))
+        return ReadoutFields(FieldSet(fields, name='source'))
+
+    @readout_section('log', title='Log', default=False)
+    def readout_log(self, ctx, include=None, exclude=None, **opts):
+        """Delegate the original log to its existing McUtils readout."""
+        parser = self.log_parser
+        if parser is None:
+            raise ReadoutSectionUnavailable('no source log is available')
+        return parser.to_readout(include=include, exclude=exclude, units=ctx.units, strict=ctx.strict, **opts).children
+
+
+class AnalyticVPTAnalyzer(VPTAnalyzer):
+    """Analyze AnalyticVPTRunner corrections, ``(runner, results)``, or text logs.
+
+    Native corrections remain accessible through ``corrections``. Shared analyzer
+    energies/corrections have state-major Hartree axes. Spectrum and moment blocks
+    preserve ragged final-state spaces and every initial state. Supplying the runner
+    also makes its Hamiltonian/dipole expansion available without reconstructing it.
+    """
+
+    def __init__(self, res, **opts):
+        super().__init__(res, **opts)
+        if not self.loader.is_analytic:
+            raise ValueError('AnalyticVPTAnalyzer requires analytic runner results or logs')
+
+    @classmethod
+    def run_VPT(cls, *args, logger=None, **kwargs):
+        if logger is None:
+            logger = Logger(io.StringIO())
+        kwargs['return_runner'] = True
+        return cls(AnalyticVPTRunner.run_simple(*args, logger=logger, **kwargs))
+
+    @property
+    def corrections(self):
+        if self.loader.is_log:
+            raise NotImplementedError('text logs do not retain the native correction object')
+        return self.loader.data
+
+    @property
+    def runner(self):
+        return self.loader.runner
+
+    def transition_moment_term_sums(self, *args, **kwargs):
+        raise NotImplementedError('analytic aggregate corrections do not resolve bra/ket/operator terms; use the runner term diagnostics')

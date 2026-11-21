@@ -39,6 +39,10 @@ class ReactionOptimizationResult:
     climbing_image: object = None
     trajectory: tuple = ()
     coordinate_search: object = None
+    candidate_index: object = None
+    candidate_attempts: tuple = ()
+    candidate_identification: object = None
+    endpoint_optimization: object = None
 
     @property
     def highest_energy_image(self):
@@ -135,7 +139,7 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
             raise ValueError('saddle_eigenvalue_tolerance must be nonnegative and finite')
         self.gauge_curvature = float(gauge_curvature)
         self.saddle_eigenvalue_tolerance = float(saddle_eigenvalue_tolerance)
-        self._energy_evaluator = reactant_complex.get_energy_evaluator(energy_evaluator)
+        self._energy_evaluator = self._cartesian_energy_evaluator(reactant_complex, energy_evaluator)
         self.coordinate_search = None
         self.last_result = None
         self.internals = internals
@@ -248,10 +252,16 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
         if (coords.ndim != 3 or coords.shape[1:] != (self.natoms, 3) or len(coords) < 3
                 or not np.all(np.isfinite(coords))):
             raise ValueError('A path needs at least three finite images with shape (natoms, 3)')
-        if not np.allclose(coords[[0, -1]], self.endpoints, rtol=0, atol=1.e-7):
+        matches_endpoints = np.allclose(coords[[0, -1]], self.endpoints, rtol=0, atol=1.e-7)
+        if (not matches_endpoints and self.last_result is not None
+                and self.last_result.method in ('neb', 'string')
+                and self.last_result.endpoint_optimization is not None):
+            matches_endpoints = np.allclose(coords[[0, -1]], self.last_result.coordinates[[0, -1]], rtol=0, atol=1.e-7)
+        if not matches_endpoints:
             raise ValueError('Initial path endpoints must match the supplied conformers')
         coords = coords.copy()
-        coords[[0, -1]] = self.endpoints
+        if np.allclose(coords[[0, -1]], self.endpoints, rtol=0, atol=1.e-7):
+            coords[[0, -1]] = self.endpoints
         return coords
 
     @staticmethod
@@ -300,7 +310,8 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
     def optimize_path(self, method=None, *, initial_images=None, num_images=None,
                       initial_image_positions=None, step_finder_options=None,
                       optimizer_settings=None, climb=False, climbing_image=None,
-                      reparametrizer=None, strict=False, **options):
+                      reparametrizer=None, strict=False, relax_endpoints=False,
+                      endpoint_optimizer_settings=None, **options):
         """Relax a fixed-endpoint Cartesian path using NEB or the string method.
 
 Step-finder options (step_size, spring_constants, ...) and runner options
@@ -308,11 +319,44 @@ Step-finder options (step_size, spring_constants, ...) and runner options
 NEB climbing selects the highest initial interior image unless an index is
 given. The string method uses native arc-length redistribution. For a saddle,
 refine its highest-energy image with find_transition_state.
+relax_endpoints first relaxes the two boundary images with the single-point
+runner, then fixes them during chain optimization. endpoint_optimizer_settings
+accepts runner options plus method and step_finder_options. Returned diagnostics
+retain the relaxed boundary coordinates and residuals. This is useful when a
+constrained scan's boundary images are not stationary points of the full PES.
 """
         method = self._method(self.method if method is None else method)
         if method not in ('neb', 'string'):
             raise ValueError('optimize_path requires neb or string')
         coords = self._initial_images(initial_images, num_images, initial_image_positions)
+        endpoint_optimization = None
+        if relax_endpoints:
+            endpoint_settings = dict(tol=1.e-5, max_iterations=400, max_displacement_norm=.1,
+                                     prevent_oscillations=False, track_best=False, logger=False)
+            endpoint_settings.update(endpoint_optimizer_settings or {})
+            if endpoint_settings.get('return_trajectory', False):
+                raise ValueError('Endpoint relaxation returns its diagnostics, not a separate trajectory')
+            endpoint_method = endpoint_settings.pop('method', 'quasi-newton')
+            endpoint_finder = dict(line_search=False)
+            endpoint_finder.update(endpoint_settings.pop('step_finder_options', {}))
+            if self.remove_rigid_motion:
+                if endpoint_settings.get('orthogonal_projection_generator') is not None:
+                    raise ValueError('Rigid-motion projection is supplied by the reaction callbacks')
+                endpoint_settings['orthogonal_projection_generator'] = self._projector
+            boundary = coords[[0, -1]].reshape(2, -1)
+            optimized_endpoints, native_converged, (errors, iterations) = nput.iterative_step_minimize(
+                boundary, dict(method=endpoint_method, func=self._potential, jacobian=self._gradient,
+                               hessian=self._hessian, **endpoint_finder), **endpoint_settings)
+            force_errors = np.max(np.abs(self._gradient(optimized_endpoints)), axis=-1)
+            endpoint_optimization = dict(coordinates=optimized_endpoints.reshape(2, self.natoms, 3),
+                converged=bool(np.all(force_errors < endpoint_settings['tol'])),
+                optimizer_converged=bool(native_converged), force_errors=force_errors,
+                errors=errors, iterations=iterations)
+            if not endpoint_optimization['converged']:
+                error = RuntimeError('Path endpoint relaxation did not converge')
+                error.result = endpoint_optimization
+                raise error
+            coords[[0, -1]] = endpoint_optimization['coordinates']
         settings = dict(optimizer_settings or {}, **options)
         if (settings.get('periodic', False) or settings.get('reembed', False)
                 or settings.get('unitary', False) or settings.get('generate_rotation', False)):
@@ -369,7 +413,8 @@ refine its highest-energy image with find_transition_state.
             self._potential(optimized.reshape(len(optimized), -1)),
             bool(native_converged and force_error < tol), bool(native_converged), force_error,
             np.asarray(errors), np.asarray(iterations), image_numbers=image_numbers,
-            climbing_image=climbing_image, trajectory=trajectory, coordinate_search=self.coordinate_search)
+            climbing_image=climbing_image, trajectory=trajectory, coordinate_search=self.coordinate_search,
+            endpoint_optimization=endpoint_optimization)
         return self._finish(result, strict)
 
     def _physical_modes(self, guess):
@@ -381,16 +426,242 @@ refine its highest-energy image with find_transition_state.
         values, vectors = np.linalg.eigh(basis.T @ hessian @ basis)
         return values, basis @ vectors
 
+    def _transition_state_criteria(self, *, method='hessian', energy_window=None,
+                                   energy_reference=None, imaginary_frequency_cutoff=1.,
+                                   max_imaginary_modes=1):
+        if method not in ('energy', 'hessian'):
+            raise ValueError('TS identification method must be energy or hessian')
+        if energy_reference is None:
+            reference = self.endpoints
+            if (self.last_result is not None and self.last_result.method in ('neb', 'string')
+                    and self.last_result.endpoint_optimization is not None):
+                reference = self.last_result.coordinates[[0, -1]]
+            energy_reference = np.max(self._potential(reference.reshape(2, -1)))
+        if not np.isscalar(energy_reference) or not np.isfinite(energy_reference):
+            raise ValueError('energy_reference must be finite')
+        if energy_window is not None:
+            if np.isscalar(energy_window) or len(energy_window) != 2 or any(
+                    bound is not None and (not np.isscalar(bound) or not np.isfinite(bound))
+                    for bound in energy_window):
+                raise ValueError('energy_window must contain two finite bounds or None')
+            low, high = energy_window
+            if low is not None and high is not None and low > high:
+                raise ValueError('energy_window bounds must be ordered')
+            energy_window = tuple(energy_window)
+        if (not np.isscalar(imaginary_frequency_cutoff) or not np.isfinite(imaginary_frequency_cutoff)
+                or imaginary_frequency_cutoff < 0):
+            raise ValueError('imaginary_frequency_cutoff must be finite and nonnegative')
+        if (isinstance(max_imaginary_modes, (bool, np.bool_))
+                or not isinstance(max_imaginary_modes, (int, np.integer)) or max_imaginary_modes < 1):
+            raise ValueError('max_imaginary_modes must be a positive integer')
+        return dict(method=method, energy_window=energy_window, energy_reference=float(energy_reference),
+                    imaginary_frequency_cutoff=float(imaginary_frequency_cutoff),
+                    max_imaginary_modes=int(max_imaginary_modes))
+
+    def _check_transition_state_candidate(self, image, energy, *, method, energy_window,
+                                          energy_reference, imaginary_frequency_cutoff,
+                                          max_imaginary_modes):
+        relative_energy = float(energy - energy_reference)
+        energy_valid = energy_window is None or (
+            (energy_window[0] is None or relative_energy >= energy_window[0])
+            and (energy_window[1] is None or relative_energy <= energy_window[1]))
+        check = dict(relative_energy=relative_energy, energy_validated=bool(energy_valid),
+                     hessian_validated=None, frequencies=None, saddle_order=None,
+                     accepted=bool(energy_valid), rejection_reasons=())
+        if not energy_valid:
+            check['rejection_reasons'] = ('energy-window',)
+        elif method == 'hessian':
+            hessian = self._evaluate(np.asarray(image.coords).reshape(-1), 2)
+            # Reuse molecular normal modes for mass weighting and the molecular
+            # rigid-motion convention. Supply this stage's Hessian explicitly.
+            modes = image.get_normal_modes(
+                potential_derivatives=[None, (hessian + hessian.T) / 2],
+                use_internals=False, project_transrot=self.remove_rigid_motion,
+                zero_freq_cutoff=0., mass_weighted=False
+            )
+            frequencies = np.asarray(modes.freqs) * UnitsData.convert('Hartrees', 'Wavenumbers')
+            if not np.all(np.isfinite(frequencies)):
+                raise ValueError('normal-mode frequencies must be finite')
+            order = int(np.count_nonzero(frequencies < -imaginary_frequency_cutoff))
+            valid = 1 <= order <= max_imaginary_modes
+            check.update(hessian_validated=valid, frequencies=frequencies, saddle_order=order,
+                         accepted=valid, rejection_reasons=() if valid else ('imaginary-mode-count',))
+        return check
+
+    def get_transition_state_candidates(self, initial_images=None, *, image_selector='peaks',
+                                        max_candidates=None, neighbor_images=1,
+                                        method='hessian', energy_tolerance=1.e-4,
+                                        relative_energy_tolerance=0., energy_window=None,
+                                        energy_reference=None, imaginary_frequency_cutoff=1.,
+                                        max_imaginary_modes=1, return_info=False):
+        """Identify TS seeds with energy-only or Hessian-supplemented criteria.
+
+        ``peaks`` starts at every interior local maximum, includes the connected
+        near-maximum regions within ``energy_tolerance`` (Hartree) plus
+        ``relative_energy_tolerance * ptp(energies)``, and adds ``neighbor_images``
+        images on each side. Plateaus are retained. ``highest`` selects one image;
+        a callable receives ``(Molecule images, energies)`` and orders indices.
+
+        ``method='energy'`` makes no derivative calls. The default ``hessian``
+        supplements energy selection with one to max_imaginary_modes imaginary
+        modes (default exactly one) whose magnitudes exceed ``imaginary_frequency_cutoff`` in cm^-1. Rigid
+        modes are projected according to ``remove_rigid_motion``. ``energy_window``
+        bounds E - energy_reference in Hartree; None bounds are open. The default
+        reference is the higher endpoint energy, with no energy window imposed.
+
+        All qualifying seeds are returned unless max_candidates is set. This is
+        identification, not stationarity or reaction-connectivity validation.
+        return_info includes every screened seed and its rejection reasons.
+        """
+        if max_candidates is not None and (isinstance(max_candidates, (bool, np.bool_))
+                or not isinstance(max_candidates, (int, np.integer)) or max_candidates < 1):
+            raise ValueError('max_candidates must be None or a positive integer')
+        if (isinstance(neighbor_images, (bool, np.bool_))
+                or not isinstance(neighbor_images, (int, np.integer)) or neighbor_images < 0):
+            raise ValueError('neighbor_images must be a nonnegative integer')
+        for name, value in (('energy_tolerance', energy_tolerance),
+                            ('relative_energy_tolerance', relative_energy_tolerance)):
+            if not np.isscalar(value) or not np.isfinite(value) or value < 0:
+                raise ValueError(f'{name} must be finite and nonnegative')
+        criteria = self._transition_state_criteria(
+            method=method, energy_window=energy_window, energy_reference=energy_reference,
+            imaginary_frequency_cutoff=imaginary_frequency_cutoff, max_imaginary_modes=max_imaginary_modes
+        )
+        if initial_images is None and self.last_result is not None and self.last_result.method in ('neb', 'string'):
+            initial_images = self.last_result.coordinates
+        coords = self._initial_images(initial_images)
+        energies = self._potential(coords.reshape(len(coords), -1))
+        images = tuple(self.reactants.modify(coords=point.copy()) for point in coords)
+        if callable(image_selector):
+            indices = image_selector(images, energies.copy())
+            indices = [indices] if isinstance(indices, (int, np.integer)) else list(indices)
+        elif image_selector == 'highest':
+            indices = [int(np.argmax(energies[1:-1])) + 1]
+        elif image_selector == 'peaks':
+            peaks = np.flatnonzero((energies[1:-1] >= energies[:-2])
+                                   & (energies[1:-1] >= energies[2:])) + 1
+            peaks = sorted(peaks, key=lambda index: (-energies[index], index))
+            highest = int(np.argmax(energies[1:-1])) + 1
+            peaks = list(dict.fromkeys([*peaks, highest]))
+            # Keep every peak before its near-maximum region and neighbours.
+            # The tolerance is relative to each local peak, not the global peak.
+            indices = list(peaks)
+            tolerance = energy_tolerance + relative_energy_tolerance * np.ptp(energies)
+            near = set()
+            for peak in peaks:
+                for direction in (-1, 1):
+                    index = peak + direction
+                    while (0 < index < len(coords) - 1
+                           and energies[index] >= energies[peak] - tolerance):
+                        near.add(index)
+                        index += direction
+            indices.extend(sorted(near - set(peaks), key=lambda index: (-energies[index], index)))
+            for distance in range(1, neighbor_images + 1):
+                indices.extend(index + delta for index in peaks for delta in (-distance, distance)
+                               if 0 < index + delta < len(coords) - 1)
+        else:
+            raise ValueError('image_selector must be peaks, highest, or a callable')
+        if any(isinstance(index, (bool, np.bool_)) or not isinstance(index, (int, np.integer))
+               or not 0 <= index < len(coords) for index in indices):
+            raise ValueError('image selectors must return valid image indices')
+        indices = list(dict.fromkeys(indices))
+        if not indices:
+            raise ValueError('image selector returned no TS candidates')
+        candidates, screened = [], []
+        for index in indices:
+            tangent = (coords[min(index + 1, len(coords) - 1)]
+                       - coords[max(index - 1, 0)]).reshape(-1)
+            tangent = self._projector(coords[index].reshape(-1)) @ tangent
+            norm = np.linalg.norm(tangent)
+            candidate = dict(image_index=int(index), image=images[index], energy=float(energies[index]),
+                             target_mode=None if norm < 1e-12 else tangent / norm)
+            try:
+                candidate.update(self._check_transition_state_candidate(images[index], energies[index], **criteria))
+            except (ValueError, RuntimeError, FloatingPointError, np.linalg.LinAlgError) as error:
+                candidate.update(relative_energy=float(energies[index] - criteria['energy_reference']),
+                                 energy_validated=True, hessian_validated=False, frequencies=None,
+                                 saddle_order=None, accepted=False, error=str(error),
+                                 rejection_reasons=('hessian-evaluation',))
+            screened.append(candidate)
+            if candidate['accepted']:
+                candidates.append(candidate)
+        selected = candidates if max_candidates is None else candidates[:max_candidates]
+        info = dict(method=method, criteria=criteria, energies=energies,
+                    candidates=tuple(screened), truncated=len(selected) < len(candidates))
+        return (tuple(selected), info) if return_info else tuple(selected)
+
     def find_transition_state(self, *, initial_guess=None, initial_images=None,
                               target_mode=None, step_finder_options=None,
-                              optimizer_settings=None, strict=False, **options):
+                              optimizer_settings=None, strict=False, image_selector='peaks',
+                              max_candidates=None, neighbor_images=1, candidate_validator=None,
+                              identification_options=None,
+                              **options):
         """Refine a candidate with native eigenvector following and check its index.
 
-Without a guess, start at the highest interior image of the last optimized
-path, or of the selected interpolation. Its neighbor tangent seeds the mode.
+Without a guess, identify local maxima and near maxima on the last optimized
+path or selected interpolation, then supplement them with Hessian checks.
+identification_options configures get_transition_state_candidates, including
+method='energy' to defer Hessian checks until native TS refinement. Setting
+image_selector=None retains the single-highest-image strategy.
 With an explicit guess and no target, follow the lowest physical Hessian mode.
 A zero-gradient minimum is reported as unconverged even if the runner stops.
+An image_selector enables bounded candidate retries. candidate_validator(result)
+can reject a stationary index-one saddle whose reaction identity is unsuitable.
+Explicit initial_guess takes precedence over automatic path-image selection.
 """
+        if initial_guess is None and image_selector is not None:
+            candidates, identification = self.get_transition_state_candidates(
+                initial_images, image_selector=image_selector,
+                max_candidates=max_candidates, neighbor_images=neighbor_images,
+                return_info=True, **dict(identification_options or {})
+            )
+            attempts, results = [], []
+            for candidate in candidates:
+                record = dict(image_index=candidate['image_index'], seed=candidate['image'],
+                              energy=candidate['energy'], target_mode=candidate['target_mode'])
+                try:
+                    candidate_mode = target_mode if target_mode is not None else candidate['target_mode']
+                    if target_mode is None and step_finder_options is not None and 'target_mode' in step_finder_options:
+                        candidate_mode = None  # Preserve the explicit finder option.
+                    with warnings.catch_warnings(record=True) as reported:
+                        warnings.simplefilter('always', RuntimeWarning)
+                        result = self.find_transition_state(
+                            initial_guess=candidate['image'],
+                            target_mode=candidate_mode,
+                            step_finder_options=step_finder_options,
+                            optimizer_settings=optimizer_settings, strict=False,
+                            identification_options=identification['criteria'], **options
+                        )
+                    accepted = bool(result.converged and (
+                        candidate_validator is None or candidate_validator(result)))
+                    record.update(converged=result.converged, accepted=accepted,
+                                  optimizer_converged=result.optimizer_converged, errors=result.errors,
+                                  coordinates=result.coordinates.copy(), force_error=result.force_error,
+                                  saddle_order=result.saddle_order, eigenvalues=result.eigenvalues,
+                                  iterations=result.iterations,
+                                  identification=result.candidate_identification,
+                                  warnings=tuple(str(w.message) for w in reported))
+                    attempts.append(record)
+                    results.append(result)
+                    if accepted:
+                        result.candidate_index = candidate['image_index']
+                        result.candidate_attempts = tuple(attempts)
+                        result.candidate_identification = identification
+                        self.last_result = result
+                        return result
+                except (ValueError, RuntimeError, FloatingPointError, np.linalg.LinAlgError) as error:
+                    record.update(converged=False, accepted=False, error=str(error))
+                    attempts.append(record)
+            if not results:
+                error = RuntimeError('No transition-state candidate passed identification and refinement')
+                error.result = dict(converged=False, candidate_attempts=tuple(attempts),
+                                    candidate_identification=identification)
+                raise error
+            result = min(results, key=lambda item: (item.saddle_order != 1, item.force_error))
+            result.converged = False
+            result.candidate_attempts = tuple(attempts)
+            result.candidate_identification = identification
+            return self._finish(result, strict)
         tangent = None
         if initial_guess is None:
             if initial_images is None and self.last_result is not None and self.last_result.method in ('neb', 'string'):
@@ -464,6 +735,16 @@ A zero-gradient minimum is reported as unconverged even if the runner stops.
             bool(native_converged), force_error, np.asarray(errors), np.asarray(iterations),
             eigenvalues=eigenvalues, saddle_order=saddle_order,
             trajectory=trajectory, coordinate_search=self.coordinate_search)
+        if result.converged:
+            validation_options = dict(identification_options or {})
+            for key in ('energy_tolerance', 'relative_energy_tolerance'):
+                validation_options.pop(key, None)  # Candidate selection, not final saddle validation.
+            criteria = self._transition_state_criteria(**validation_options)
+            result.candidate_identification = self._check_transition_state_candidate(
+                result.images[0], result.energies[0], **criteria)
+            result.converged = result.candidate_identification['accepted']
+        if candidate_validator is not None and result.converged:
+            result.converged = bool(candidate_validator(result))
         return self._finish(result, strict)
 
     def optimize(self, method=None, **options):
@@ -472,9 +753,22 @@ A zero-gradient minimum is reported as unconverged even if the runner stops.
             return self.find_transition_state(**options)
         return self.optimize_path(method, **options)
 
-    def generate(self, *, method=None, return_result=False, **options):
+    def generate(self, *, method=None, return_result=False, return_info=False,
+                 base_images=None, **options):
         """Return optimized Molecules, or the complete diagnostics on request."""
+        if return_result and return_info:
+            raise ValueError('return_result and return_info are mutually exclusive')
+        if base_images is not None:
+            selected_method = self._method(self.method if method is None else method)
+            if 'initial_guess' in options or 'initial_images' in options:
+                pass  # An explicit seed/path overrides the automatic stage handoff.
+            elif selected_method == 'eigenvector-following' and len(base_images) == 1:
+                options['initial_guess'] = base_images[0]
+            else:
+                options['initial_images'] = base_images
         result = self.optimize(method, **options)
+        if return_info:
+            return list(result.images), result
         return result if return_result else list(result.images)
 
     def evaluate_profile_energies(self, profile, **options):

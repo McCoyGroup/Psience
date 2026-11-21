@@ -1,4 +1,8 @@
 import abc
+import copy
+import functools
+import inspect
+from collections.abc import Mapping
 
 import numpy as np
 
@@ -13,7 +17,11 @@ from ..Molecools.CoordinateSystems import MolecularEmbedding
 from ..Molecools.Evaluator import EnergyEvaluator
 
 __all__ = [
-    "ProfileGenerator"
+    "ProfileGenerator",
+    "IRCProfileGenerator",
+    "QRCProfileGenerator",
+    "RelaxedScanProfileGenerator",
+    "CompositeProfileGenerator"
 ]
 
 class ProfileGenerator:
@@ -33,6 +41,33 @@ class ProfileGenerator:
     def evaluate_profile_distances(self, profile:'list[Molecule]', **opts):
         raise NotImplementedError(f"{type(self).__name__} doesn't support profile energy evaluation")
 
+    @staticmethod
+    def _cartesian_energy_evaluator(molecule, evaluator=None):
+        """Resolve a physical Cartesian evaluator without changing a shared one."""
+        evaluator = molecule.modify(internals=None).get_energy_evaluator(evaluator)
+        if isinstance(evaluator, EnergyEvaluator):
+            evaluator = copy.copy(evaluator)
+            evaluator.use_internals = False
+            evaluator.reembed_cartesians = False
+        return evaluator
+
+    @classmethod
+    def from_profile(cls, reactants, products=None, *, base_images=None, **options):
+        """Construct a stage in the frame and endpoint geometries of its input.
+
+        ``generate(base_images=..., return_info=True)`` is the stage handoff.
+        A single-image input retains the supplied product, allowing another
+        saddle refinement. Specialized generators may override this factory.
+        """
+        if base_images is not None:
+            if not base_images:
+                raise ValueError("a stage input must contain at least one image")
+            reactants = base_images[0]
+            if len(base_images) > 1:
+                products = base_images[-1]
+        args = (reactants,) if products is None else (reactants, products)
+        return cls(*args, **options)
+
     profile_registry = {}
     @classmethod
     def register(cls, name, profile=None):
@@ -50,9 +85,14 @@ class ProfileGenerator:
             'neb': NudgedElasticBand,
             'string': GrowingString,
             'growing-string': GrowingString,
+            'irc': IRCProfileGenerator,
+            'gs2': IRCProfileGenerator,
+            'qrc': QRCProfileGenerator,
+            'relaxed-scan': RelaxedScanProfileGenerator,
+            'composite': CompositeProfileGenerator,
             'ase-neb': ASENEBGenerator,
             'ase-dimer': ASEDimerGenerator,
-        }
+        } | CompositeProfileGenerator.get_pipelines()
     _profile_dispatch = dev.uninitialized
     @classmethod
     def profile_generator_dispatch(cls):
@@ -90,6 +130,719 @@ class ProfileGenerator:
 #     def generate(self, initial_search_dir, **opts):
 #         ...
 
+class IRCProfileGenerator(ProfileGenerator):
+    """Apply mass-weighted gradient following to a molecular transition state.
+
+    Use ``ProfileGenerator.resolve(ts, profile_generator='irc')`` directly, or
+    ``reaction.get_profile_generator('irc', transition_state=ts)`` from endpoint
+    complexes. A single ``ts_guesses`` entry is also accepted. The transition
+    state is supplied explicitly when both endpoint complexes are present.
+
+    Masses use AMU and coordinates use Bohr, so path steps are in
+    ``sqrt(AMU) * Bohr``. ``mass_weighted=False`` instead follows the Cartesian
+    steepest-descent path. Automatic mode orientation is arbitrary with respect
+    to reactant/product labels. Supply a Cartesian ``initial_direction`` to
+    orient the forward branch. Endpoint complexes are not pinned or optimized.
+    GS2 is the default; ``method='gradient-following'`` selects Euler--Heun.
+    Step-finder and runner settings can be supplied separately, matching the
+    existing reaction optimizer interface.
+    """
+    profile_type = 'irc'
+    default_method = 'gs2'
+    step_finder_methods = {
+        'gs2': 'gs2', 'gonzalez-schlegel': 'gs2',
+        'spherical-gradient-following': 'gs2',
+        'gradient-following': 'gradient-following'
+    }
+
+    @classmethod
+    def from_profile(cls, reactants, products=None, *, base_images=None, **options):
+        if base_images is not None:
+            if len(base_images) != 1:
+                raise ValueError("an IRC/QRC stage requires one refined TS image")
+            options.setdefault('transition_state', base_images[0])
+        args = (reactants,) if products is None else (reactants, products)
+        return cls(*args, **options)
+
+    def __init__(self, reactant_complex, product_complex=None, *,
+                 transition_state=None, ts_guesses=None, energy_evaluator=None,
+                 mass_weighted=True, remove_translation_rotations=True,
+                 direction='both', initial_direction=None, step_size=.05,
+                 initial_step=.01, method=None, step_finder_options=None,
+                 optimizer_settings=None, internals=None):
+        super().__init__(reactant_complex)
+        if internals is not None:
+            raise ValueError("IRC profiles currently use Cartesian coordinates; omit internals")
+        if ts_guesses is not None:
+            if transition_state is not None or len(ts_guesses) != 1:
+                raise ValueError("supply one transition_state or a single ts_guesses entry")
+            transition_state = ts_guesses[0]
+        if transition_state is None:
+            if product_complex is not None:
+                raise ValueError("an IRC profile from reaction endpoints requires transition_state")
+            transition_state = reactant_complex
+        self.transition_state = transition_state
+        self._energy_evaluator = energy_evaluator
+        self.mass_weighted = mass_weighted
+        self.remove_translation_rotations = remove_translation_rotations
+        self.direction = direction
+        self.initial_direction = initial_direction
+        self.step_size = step_size
+        self.initial_step = initial_step
+        self.method = self.default_method if method is None else method
+        self.step_finder_options = {} if step_finder_options is None else dict(step_finder_options)
+        self.optimizer_settings = {} if optimizer_settings is None else dict(optimizer_settings)
+
+    @property
+    def energy_evaluator(self):
+        return self._cartesian_energy_evaluator(self.transition_state, self._energy_evaluator)
+
+    def _derivative(self, energy_evaluator, order):
+        def evaluate(coords, mask):
+            points = coords.reshape(coords.shape[:-1] + (-1, 3))
+            points = points * UnitsData.convert('BohrRadius', energy_evaluator.distance_units)
+            # EnergyEvaluator.evaluate accepts its input distance units, and
+            # returns Hartree/Bohr derivatives regardless of those input units.
+            value = np.asarray(energy_evaluator.evaluate(points, order=[order])[0])
+            return value.reshape(coords.shape[:-1] + (coords.shape[-1],) * order)
+        return evaluate
+
+    def _masses(self, molecule):
+        if self.mass_weighted:
+            # atomic_masses normalizes the Molecule's supported mass conventions
+            # to electron masses; convert explicitly to the IRC's AMU convention.
+            return np.asarray(molecule.atomic_masses) * UnitsData.convert('AtomicUnitOfMass', 'AtomicMassUnits')
+        return np.ones(len(molecule.coords))
+
+    def generate(self, transition_state=None, direction=None,
+                 initial_direction=None, energy_evaluator=None,
+                 method=None, step_finder_options=None, optimizer_settings=None,
+                 return_info=False, base_images=None, **opt_opts):
+        if base_images is not None:
+            if len(base_images) != 1 or transition_state is not None:
+                raise ValueError("supply one TS base image or transition_state")
+            transition_state = base_images[0]
+        ts = self.transition_state if transition_state is None else transition_state
+        energy_evaluator = self._cartesian_energy_evaluator(ts,
+            self._energy_evaluator if energy_evaluator is None else energy_evaluator
+        )
+        if direction is None:
+            direction = self.direction
+        if direction not in ('both', 'forward', 'reverse', 'backward'):
+            raise ValueError("direction must be 'both', 'forward', or 'reverse'")
+        if initial_direction is None:
+            initial_direction = self.initial_direction
+        if initial_direction is not None:
+            initial_direction = np.asarray(initial_direction, dtype=float).reshape(-1)
+        options = dict(initial_step=self.initial_step)
+        options.update(self.optimizer_settings)
+        if optimizer_settings is not None:
+            options.update(optimizer_settings)
+        options.update(opt_opts)
+        method = options.pop('method', self.method if method is None else method)
+        try:
+            method = self.step_finder_methods[method]
+        except (KeyError, TypeError):
+            raise ValueError(f"unknown {self.profile_type.upper()} method {method!r}") from None
+        start_from_saddle = options.pop('start_from_saddle', True)
+        if not start_from_saddle and direction != 'forward':
+            raise ValueError("a nonstationary start requires direction='forward'")
+        if not start_from_saddle and initial_direction is not None:
+            raise ValueError("initial_direction requires a transition-state start")
+        if np.asarray(ts.coords).ndim != 2 or np.asarray(ts.coords).shape[-1] != 3:
+            raise ValueError("IRC profiles require a single Cartesian transition-state geometry")
+        coords = np.asarray(ts.coords, dtype=float).reshape(-1)
+        if not np.all(np.isfinite(coords)):
+            raise ValueError("the initial geometry must contain finite coordinates")
+        masses = self._masses(ts)
+        if not np.all(np.isfinite(masses)) or np.any(masses <= 0):
+            raise ValueError("masses must be finite and positive")
+        root_mass = np.sqrt(np.repeat(masses, 3))
+        projector = options.pop('orthogonal_projection_generator', None)
+        if projector is None and self.remove_translation_rotations:
+            def projector(coords):
+                return nput.translation_rotation_projector(
+                    coords.reshape(coords.shape[:-1] + (-1, 3)),
+                    masses=masses, mass_weighted=True
+                )
+        cartesian_potential = self._derivative(energy_evaluator, 0)
+        cartesian_gradient = self._derivative(energy_evaluator, 1)
+
+        def potential(q, mask):
+            values = cartesian_potential(q / root_mass, mask)
+            if not np.all(np.isfinite(values)):
+                raise ValueError("nonfinite energy during IRC generation")
+            return values
+
+        def gradient(q, mask):
+            points = q / root_mass
+            values = cartesian_gradient(points, mask) / root_mass
+            if projector is not None:
+                values = (values[:, np.newaxis, :] @ projector(points)).reshape(values.shape)
+            if not np.all(np.isfinite(values)):
+                raise ValueError("nonfinite gradient during IRC generation")
+            return values
+
+        initial_step = options.pop('initial_step')
+        saddle_tolerance = options.pop('saddle_tolerance', 1e-4)
+        eigenvalue_tolerance = options.pop('eigenvalue_tolerance', 1e-8)
+        options.setdefault('tol', 1e-6)
+        options.setdefault('max_iterations', 500)
+        options.setdefault('prevent_oscillations', False)
+        if not isinstance(options['max_iterations'], (int, np.integer)) or options['max_iterations'] < 1:
+            raise ValueError("max_iterations must be a positive integer")
+        for name, value in [('initial_step', initial_step),
+                            ('saddle_tolerance', saddle_tolerance),
+                            ('eigenvalue_tolerance', eigenvalue_tolerance)]:
+            if not np.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        finder_options = dict(self.step_finder_options)
+        if step_finder_options is not None:
+            finder_options.update(step_finder_options)
+        if self.profile_type == 'irc':
+            finder_options.setdefault('step_size', self.step_size)
+            keys = ['step_size', 'min_step', 'max_backtracks']
+            if method == 'gs2':
+                keys += ['correction_tolerance', 'max_correction_iterations',
+                         'correction_method', 'correction_options']
+                finder_options.setdefault('correction_tolerance', min(1e-8, options['tol'] / 10))
+            else:
+                keys += ['integration_tolerance']
+            finder_options.update({key: options.pop(key) for key in keys if key in options})
+            finder_options['gradient_tolerance'] = (
+                options['tol'] if options.get('use_max_for_error', True)
+                else options['tol'] / np.sqrt(len(coords))
+            )
+        elif 'step_size' in options:
+            raise ValueError("QRC uses ordinary minimizer settings; step_size applies to IRC methods")
+        else:
+            # Use an ordinary local-optimization displacement limit. An
+            # uncapped secant step can jump to another basin across the TS.
+            options.setdefault('max_displacement_norm', .2)
+        q0 = coords[np.newaxis] * root_mass
+        start_energy = potential(q0, None)
+        mode = None
+        if start_from_saddle:
+            if np.max(np.abs(gradient(q0, None))) > saddle_tolerance:
+                raise ValueError("IRC saddle start is not stationary within saddle_tolerance")
+            if initial_direction is None:
+                hessian = self._derivative(energy_evaluator, 2)(coords[np.newaxis], None)[0]
+                hessian = hessian / root_mass[:, np.newaxis] / root_mass[np.newaxis, :]
+                if projector is not None:
+                    p = np.asarray(projector(coords[np.newaxis])).reshape(-1, len(coords), len(coords))[0]
+                    hessian = p @ hessian @ p
+                if not np.all(np.isfinite(hessian)):
+                    raise ValueError("nonfinite initial Hessian")
+                eigenvalues, eigenvectors = np.linalg.eigh((hessian + hessian.T) / 2)
+                if np.count_nonzero(eigenvalues < -eigenvalue_tolerance) != 1:
+                    raise ValueError("IRC requires exactly one negative Hessian eigenvalue")
+                mode = eigenvectors[:, 0]
+                if mode[np.argmax(np.abs(mode))] < 0:
+                    mode = -mode
+            else:
+                if initial_direction.shape != coords.shape:
+                    raise ValueError("initial_direction must match the Cartesian geometry")
+                mode = initial_direction * root_mass
+                if projector is not None:
+                    mode = (mode[np.newaxis, np.newaxis] @ projector(coords[np.newaxis])).reshape(-1)
+            norm = np.linalg.norm(mode)
+            if not np.all(np.isfinite(mode)) or norm <= np.finfo(float).eps:
+                raise ValueError("initial_direction must have a nonzero allowed component")
+            mode = mode / norm
+        branches = {}
+        statuses = {}
+        signs = [('reverse', -1), ('forward', 1)] if direction == 'both' else [
+            ('forward', 1) if direction == 'forward' else ('reverse', -1)
+        ]
+        for label, sign in signs:
+            start = q0 if mode is None else q0 + sign * initial_step * mode
+            if mode is not None and np.any(potential(start, None) >= start_energy):
+                raise ValueError("initial IRC displacement must lower the energy; reduce initial_step or refine the saddle/direction")
+            if mode is not None:
+                seed_gradient = gradient(start, None)
+                seed_error = (np.max(np.abs(seed_gradient)) if options.get('use_max_for_error', True)
+                              else np.linalg.norm(seed_gradient))
+                if seed_error < options['tol']:
+                    raise ValueError("the displaced seed is still within the stopping tolerance; increase initial_step or tighten tol")
+            spec = dict(finder_options, method=method, func=potential, jacobian=gradient)
+            (endpoint, optimizer_converged, (_, iterations)), trajectory = nput.iterative_step_minimize(
+                start, spec, return_trajectory=True, **options
+            )
+            points = [q0[0]]
+            if mode is not None:
+                points.append(start[0])
+            points.extend(positions[0] for mask, positions in trajectory)
+            if not np.array_equal(points[-1], endpoint[0]):
+                points.append(endpoint[0])
+            branches[label] = np.asarray(points) / root_mass
+            # The general optimizer's cap can occur after its last update;
+            # describe the actual endpoint in the molecular profile metadata.
+            endpoint_gradient = gradient(endpoint, None)
+            error = (np.max(np.abs(endpoint_gradient)) if options.get('use_max_for_error', True)
+                     else np.linalg.norm(endpoint_gradient))
+            statuses[label] = dict(converged=bool(error < options['tol']),
+                                   optimizer_converged=optimizer_converged,
+                                   error=float(error), iterations=int(iterations[0]))
+        if direction == 'both':
+            path = np.concatenate([branches['reverse'][::-1], branches['forward'][1:]])
+            ts_index = len(branches['reverse']) - 1
+        else:
+            path = next(iter(branches.values()))
+            ts_index = 0
+        images = [ts.modify(coords=point.reshape(-1, 3)) for point in path]
+        converged = all(status['converged'] for status in statuses.values())
+        if return_info:
+            distances = self.evaluate_profile_distances(images, normalize=False)
+            if direction in ('reverse', 'backward'):
+                distances = -distances
+            return images, dict(
+                converged=converged, branches=statuses,
+                profile_type=self.profile_type, method=method,
+                transition_state_index=ts_index,
+                distances=distances - distances[ts_index]
+            )
+        if not converged:
+            import warnings
+            warnings.warn(f"{self.profile_type.upper()} profile reached its iteration limit before all endpoints converged; use return_info=True for branch status", RuntimeWarning, stacklevel=2)
+        return images
+
+    def evaluate_profile_energies(self, profile, energy_evaluator=None):
+        if len(profile) == 0:
+            return np.array([])
+        energy_evaluator = self._cartesian_energy_evaluator(self.transition_state,
+            self._energy_evaluator if energy_evaluator is None else energy_evaluator
+        )
+        coords = np.array([np.asarray(image.coords).reshape(-1) for image in profile])
+        return self._derivative(energy_evaluator, 0)(coords, None)
+
+    def evaluate_profile_distances(self, profile, normalize=True):
+        if len(profile) == 0:
+            return np.array([])
+        coords = np.array([np.asarray(image.coords).reshape(-1) for image in profile])
+        masses = np.repeat(self._masses(profile[0]), 3)
+        lengths = np.linalg.norm(np.diff(coords, axis=0) * np.sqrt(masses), axis=-1)
+        distances = np.concatenate([[0.], np.cumsum(lengths)])
+        if normalize and distances[-1] > 0:
+            distances /= distances[-1]
+        return distances
+
+
+class QRCProfileGenerator(IRCProfileGenerator):
+    """Displace a saddle in both directions and relax with an existing minimizer.
+
+    Reuses IRC initialization, evaluators, and molecule/branch assembly.
+    Quasi-Newton is the default. Returned intermediate images are optimization
+    iterates; their distances do not constitute an integrated IRC coordinate.
+    ``step_finder_options`` configures the ordinary minimizer and
+    ``optimizer_settings`` configures ``iterative_step_minimize``.
+    """
+    profile_type = 'qrc'
+    default_method = 'quasi-newton'
+    step_finder_methods = {
+        'quasi-newton': 'quasi-newton',
+        'conjugate-gradient': 'conjugate-gradient',
+        'gradient-descent': 'gradient-descent'
+    }
+
+
+class RelaxedScanProfileGenerator(ProfileGenerator):
+    """Adapt Molecule.relaxed_scan to the profile-generator protocol.
+
+    Scan values and coordinates retain that method's units and semantics.
+    A scan is run from the first input image, without re-embedding by default.
+    ``optimizer_settings`` is passed to the existing constrained relaxations.
+    """
+    def __init__(self, reactant_complex, product_complex=None, *, scan_values=None,
+                 scan_coordinates=None, energy_evaluator=None, internals=None,
+                 optimizer_settings=None, **scan_options):
+        super().__init__(reactant_complex)
+        self.products = product_complex
+        self.scan_values = scan_values
+        self.scan_coordinates = scan_coordinates
+        self._energy_evaluator = energy_evaluator
+        self.internals = internals
+        self.optimizer_settings = dict(optimizer_settings or {})
+        self.scan_options = dict(scan_options)
+
+    def generate(self, scan_values=None, scan_coordinates=None, energy_evaluator=None,
+                 base_images=None, optimizer_settings=None, return_info=False,
+                 **scan_options):
+        molecule = self.reactants if base_images is None else base_images[0]
+        if self.internals is not None:
+            molecule = molecule.modify(internals=self.internals)
+        values = self.scan_values if scan_values is None else scan_values
+        coordinates = self.scan_coordinates if scan_coordinates is None else scan_coordinates
+        if values is None or coordinates is None:
+            raise ValueError("a relaxed scan requires scan_values and scan_coordinates")
+        settings = dict(self.scan_options, **self.optimizer_settings)
+        settings.update(optimizer_settings or {})
+        settings.update(scan_options)
+        settings.setdefault('reembed', False)
+        evaluator = self._energy_evaluator if energy_evaluator is None else energy_evaluator
+        converged, coords, metadata = molecule.relaxed_scan(
+            values, coordinates, evaluator=evaluator, **settings
+        )
+        images = [molecule.modify(coords=point) for point in coords]
+        if (not images or len(converged) != len(images)
+                or any(np.asarray(image.coords).shape != np.asarray(molecule.coords).shape
+                       or not np.all(np.isfinite(np.asarray(image.coords))) for image in images)):
+            raise ValueError("relaxed scan returned an invalid geometry/convergence sequence")
+        info = dict(converged=bool(np.all(converged)), point_converged=tuple(converged),
+                    metadata=metadata, profile_type='relaxed-scan')
+        if not return_info and not info['converged']:
+            import warnings
+            warnings.warn("relaxed scan contains unconverged points", RuntimeWarning, stacklevel=2)
+        return (images, info) if return_info else images
+
+    def evaluate_profile_energies(self, profile, energy_evaluator=None):
+        evaluator = self._energy_evaluator if energy_evaluator is None else energy_evaluator
+        return np.asarray([image.calculate_energy(evaluator=evaluator) for image in profile])
+
+    def evaluate_profile_distances(self, profile, normalize=True):
+        if not profile:
+            return np.array([])
+        points = np.asarray([image.coords for image in profile]).reshape(len(profile), -1)
+        distances = np.concatenate([[0.], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=-1))])
+        if normalize and distances[-1] > 0:
+            distances /= distances[-1]
+        return distances
+
+
+class CompositeProfileGenerator(ProfileGenerator):
+    """Run a registered linear pipeline, retaining each stage's diagnostics.
+
+    Stage definitions contain ``name``, ``profile_generator``, constructor
+    ``options``, and ``generate_options``. ``inherit`` selects named option sets
+    or earlier stage configurations. Nested dictionaries merge recursively;
+    lists and scalar values are replaced. ``inherit_defaults=False`` opts out
+    of shared defaults. Per-stage runtime overrides take highest precedence.
+
+    Generators consume ``base_images`` and may return ``(images, info)`` when
+    ``return_info=True``. An info mapping or result object supplies ``converged``.
+    Legacy generators returning only images need ``require_convergence=False``;
+    their status remains unknown. Required failures stop the pipeline. By
+    default a RuntimeError carries ``result=(partial_images, pipeline_info)``;
+    ``strict=False`` returns that partial result instead.
+    """
+    pipeline_registry = {}
+    _stage_fields = {'name', 'profile_generator', 'options', 'generate_options',
+                     'inherit', 'inherit_defaults', 'require_convergence'}
+    _option_fields = {'options', 'generate_options', 'require_convergence', 'inherit'}
+
+    @classmethod
+    def _copy_options(cls, value):
+        # Copy configuration containers, preserving evaluators, Molecules,
+        # arrays, and callables as leaves rather than deep-copying backend state.
+        if isinstance(value, Mapping):
+            return {key: cls._copy_options(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [cls._copy_options(item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(cls._copy_options(item) for item in value)
+        return value
+
+    @classmethod
+    def _merge_options(cls, *layers):
+        def collision(left, right, key):
+            a, b = left[key], right[key]
+            if key in {'energy_evaluator', 'profile_generator'}:
+                # Backend specifications are complete selections, not ordinary
+                # optimizer dictionaries: never leak cheap-backend options
+                # into a different higher-quality evaluator.
+                return b
+            if isinstance(a, Mapping) and isinstance(b, Mapping):
+                return dev.merge_dicts(a, b, collision_handler=collision)
+            return b
+        merged = {}
+        for layer in layers:
+            if layer is not None:
+                if not isinstance(layer, Mapping):
+                    raise TypeError("option layers must be mappings")
+                merged = dev.merge_dicts(merged, layer, collision_handler=collision)
+        return cls._copy_options(merged)
+
+    @classmethod
+    def register_pipeline(cls, name, stages=None, *, extends=None, defaults=None,
+                          option_sets=None, stage_options=None):
+        if not isinstance(name, str) or not name:
+            raise ValueError("a pipeline requires a nonempty name")
+        name = name.lower()
+        if name not in cls.pipeline_registry and name in ProfileGenerator.get_profile_generators():
+            raise ValueError(f"profile generator {name!r} is already registered")
+        definition = {key: value for key, value in dict(
+            stages=stages, extends=extends, defaults=defaults,
+            option_sets=option_sets, stage_options=stage_options
+        ).items() if value is not None}
+        previous = cls.pipeline_registry.get(name)
+        cls.pipeline_registry[name] = cls._copy_options(definition)
+        try:
+            cls._check_pipeline(name, ())
+        except Exception:
+            if previous is None:
+                del cls.pipeline_registry[name]
+            else:
+                cls.pipeline_registry[name] = previous
+            raise
+        return cls._copy_options(definition)
+
+    @classmethod
+    def get_pipelines(cls):
+        return {name: functools.partial(cls, pipeline=name) for name in cls.pipeline_registry}
+
+    @classmethod
+    def _definition(cls, name, trail=()):
+        name = name.lower()
+        if name in trail:
+            raise ValueError(f"cyclic pipeline inheritance: {trail + (name,)}")
+        if name not in cls.pipeline_registry:
+            raise ValueError(f"unknown pipeline {name!r}")
+        definition = cls.pipeline_registry[name]
+        parent = definition.get('extends')
+        return cls._merge_options(
+            {} if parent is None else cls._definition(parent, trail + (name,)), definition
+        )
+
+    @classmethod
+    def _check_pipeline(cls, name, trail):
+        if name in trail:
+            raise ValueError(f"cyclic nested pipeline: {trail + (name,)}")
+        for stage in cls._compile_stages(cls._definition(name)):
+            method, _ = ProfileGenerator.profile_generator_dispatch().prep_method_spec(stage['profile_generator'])
+            if isinstance(method, str) and method.lower() in cls.pipeline_registry:
+                cls._check_pipeline(method.lower(), trail + (name,))
+
+    @classmethod
+    def _compile_stages(cls, configuration):
+        stages = configuration.get('stages')
+        if not stages or isinstance(stages, (str, Mapping)):
+            raise ValueError("a composite requires an ordered, nonempty stage sequence")
+        normalized = []
+        for stage in stages:
+            if isinstance(stage, str):
+                stage = dict(name=stage, profile_generator=stage)
+            if not isinstance(stage, Mapping) or not isinstance(stage.get('name'), str) or not stage['name']:
+                raise ValueError("each stage requires a nonempty name")
+            if set(stage) - cls._stage_fields:
+                raise ValueError(f"unknown stage fields: {set(stage) - cls._stage_fields}")
+            normalized.append(dict(stage))
+        names = [stage['name'] for stage in normalized]
+        if len(set(names)) != len(names):
+            raise ValueError("stage names must be unique")
+        sets = configuration.get('option_sets', {})
+        overrides = configuration.get('stage_options', {})
+        defaults = configuration.get('defaults', {})
+        if set(defaults) - (cls._option_fields - {'inherit'}):
+            raise ValueError("defaults contain unknown option-layer fields")
+        if set(sets) & set(names):
+            raise ValueError("option-set names must differ from stage names")
+        if set(overrides) - set(names):
+            raise ValueError(f"overrides name unknown stages: {set(overrides) - set(names)}")
+        resolved_sets, resolved_stages = {}, {}
+
+        def references(value):
+            if value is None:
+                return ()
+            return (value,) if isinstance(value, str) else tuple(value)
+
+        def resolve_set(name, trail=()):
+            if name in trail:
+                raise ValueError(f"cyclic option inheritance: {trail + (name,)}")
+            if name not in sets:
+                raise ValueError(f"unknown option set {name!r}")
+            if name not in resolved_sets:
+                layer = sets[name]
+                if set(layer) - cls._option_fields:
+                    raise ValueError(f"unknown option-set fields in {name!r}")
+                resolved_sets[name] = cls._merge_options(
+                    *(resolve_set(parent, trail + (name,)) for parent in references(layer.get('inherit'))),
+                    {key: value for key, value in layer.items() if key != 'inherit'}
+                )
+            return resolved_sets[name]
+
+        output = []
+        for stage in normalized:
+            override = overrides.get(stage['name'], {})
+            if 'name' in override and override['name'] != stage['name']:
+                raise ValueError("stage overrides cannot rename stages")
+            stage = cls._merge_options(stage, override)
+            if set(stage) - cls._stage_fields:
+                raise ValueError(f"unknown stage fields in {stage['name']!r}")
+            if not isinstance(stage.get('inherit_defaults', True), (bool, np.bool_)):
+                raise ValueError("inherit_defaults must be boolean")
+            inherited = []
+            for reference in references(stage.get('inherit')):
+                if reference in sets:
+                    inherited.append(resolve_set(reference))
+                elif reference in resolved_stages:
+                    inherited.append(resolved_stages[reference])
+                else:
+                    raise ValueError(f"unknown or forward stage option inheritance {reference!r}")
+            payload = cls._merge_options(
+                defaults if stage.get('inherit_defaults', True) else {}, *inherited,
+                {key: stage[key] for key in ('options', 'generate_options', 'require_convergence') if key in stage}
+            )
+            payload.setdefault('options', {})
+            payload.setdefault('generate_options', {})
+            payload.setdefault('require_convergence', True)
+            if not isinstance(payload['options'], Mapping) or not isinstance(payload['generate_options'], Mapping):
+                raise TypeError("stage options and generate_options must be mappings")
+            if not isinstance(payload['require_convergence'], (bool, np.bool_)):
+                raise ValueError("require_convergence must be boolean")
+            if {'return_info', 'return_result', 'return_preopt'} & set(payload['generate_options']):
+                raise ValueError("composites control their stages' diagnostic return options")
+            resolved_stages[stage['name']] = payload
+            output.append(dict(payload, name=stage['name'],
+                               profile_generator=stage.get('profile_generator', stage['name'])))
+        return output
+
+    def __init__(self, reactant_complex, product_complex=None, *, pipeline=None,
+                 stages=None, defaults=None, option_sets=None, stage_options=None,
+                 energy_evaluator=None, internals=None):
+        super().__init__(reactant_complex)
+        if internals is not None:
+            raise ValueError("configure internals on individual pipeline stages")
+        self.products = product_complex
+        self.pipeline = None if pipeline is None else pipeline.lower()
+        configuration = {} if pipeline is None else self._definition(self.pipeline)
+        if stages is not None:
+            configuration['stages'] = self._copy_options(stages)
+        self.configuration = self._merge_options(configuration, dict(
+            defaults=defaults or {}, option_sets=option_sets or {}, stage_options=stage_options or {}
+        ))
+        if energy_evaluator is not None:
+            self.configuration = self._merge_options(self.configuration,
+                dict(defaults=dict(options=dict(energy_evaluator=energy_evaluator))))
+        self._compile_stages(self.configuration)
+        self.last_result = None
+
+    def _images(self, images):
+        images = list(images)
+        if not images:
+            raise ValueError("a stage returned an empty profile")
+        expected_shape = np.asarray(self.reactants.coords).shape
+        expected_atoms = tuple(self.reactants.atoms)
+        for image in images:
+            if (not hasattr(image, 'coords') or tuple(image.atoms) != expected_atoms
+                    or np.asarray(image.coords).shape != expected_shape
+                    or not np.all(np.isfinite(np.asarray(image.coords)))):
+                raise ValueError("stage images must preserve finite coordinates and atom ordering")
+        return images
+
+    @staticmethod
+    def _convergence(info):
+        value = info.get('converged') if isinstance(info, Mapping) else getattr(info, 'converged', None)
+        if value is None:
+            return None
+        if np.asarray(value).dtype.kind != 'b':
+            raise ValueError("stage convergence must be boolean")
+        return bool(np.all(value))
+
+    def generate(self, base_images=None, *, defaults=None, option_sets=None,
+                 stage_options=None, return_info=False, strict=True, _pipeline_stack=()):
+        if self.pipeline is not None and self.pipeline in _pipeline_stack:
+            raise ValueError("cyclic nested composite pipeline")
+        stack = _pipeline_stack + (() if self.pipeline is None else (self.pipeline,))
+        configuration = self._merge_options(self.configuration, dict(
+            defaults=defaults or {}, option_sets=option_sets or {}, stage_options=stage_options or {}
+        ))
+        stages = self._compile_stages(configuration)
+        resolved = []
+        for stage in stages:
+            factory, options = self.profile_generator_dispatch().resolve(stage['profile_generator'])
+            if factory is None:
+                raise ValueError(f"unknown profile generator in stage {stage['name']!r}")
+            resolved.append((stage, factory, self._merge_options(options, stage['options'])))
+        images = None if base_images is None else self._images(base_images)
+        reactants, products = self.reactants, self.products
+        history, failed = [], None
+
+        def finish():
+            statuses = [stage['converged'] for stage in history]
+            converged = (False if failed is not None or False in statuses else
+                         None if None in statuses else True)
+            info = dict(pipeline=self.pipeline, stages=tuple(history), failed_stage=failed,
+                        completed=failed is None, converged=converged)
+            result = (images if images is not None else [], info)
+            self.last_result = result
+            return result
+
+        for stage, factory, options in resolved:
+            if images is not None and len(images) > 1:
+                reactants, products = images[0], images[-1]
+            call_options = self._copy_options(stage['generate_options'])
+            if images is not None:
+                call_options.setdefault('base_images', images)
+            record = dict(name=stage['name'], profile_generator=stage['profile_generator'],
+                          options=self._copy_options(options),
+                          generate_options=self._copy_options(stage['generate_options']),
+                          generator=None, images=(), result=None, converged=None)
+            try:
+                if isinstance(factory, type) and issubclass(factory, ProfileGenerator):
+                    generator = factory.from_profile(reactants, products, base_images=images, **options)
+                else:
+                    args = (reactants,) if products is None else (reactants, products)
+                    generator = factory(*args, **options)
+                record['generator'] = generator
+                if 'return_info' in inspect.signature(generator.generate).parameters:
+                    call_options['return_info'] = True
+                if isinstance(generator, CompositeProfileGenerator):
+                    call_options['_pipeline_stack'] = stack
+                raw = generator.generate(**call_options)
+                if isinstance(raw, tuple) and len(raw) == 2 and (
+                        isinstance(raw[1], Mapping) or hasattr(raw[1], 'converged')):
+                    next_images, info = raw
+                elif hasattr(raw, 'images'):
+                    next_images, info = raw.images, raw
+                else:
+                    next_images, info = raw, None
+                record['result'] = info
+                next_images = self._images(next_images)
+                converged = self._convergence(info)
+                images = next_images
+                record.update(images=tuple(images), converged=converged)
+            except Exception as error:
+                record.update(error=error, result=getattr(error, 'result', record['result']), converged=False)
+                history.append(record)
+                failed = stage['name']
+                result = finish()
+                if strict:
+                    failure = RuntimeError(f"pipeline stage {failed!r} failed: {error}")
+                    failure.result = result
+                    raise failure from error
+                break
+            history.append(record)
+            if stage['require_convergence'] and record['converged'] is not True:
+                failed = stage['name']
+                result = finish()
+                if strict:
+                    failure = RuntimeError(f"pipeline stage {failed!r} did not report convergence")
+                    failure.result = result
+                    raise failure
+                break
+        else:
+            result = finish()
+        if return_info:
+            return result
+        if failed is not None:
+            import warnings
+            warnings.warn(f"pipeline stopped at stage {failed!r}; use return_info=True for diagnostics", RuntimeWarning, stacklevel=2)
+        return result[0]
+
+    def evaluate_profile_energies(self, profile, **options):
+        return self._last_generator().evaluate_profile_energies(profile, **options)
+
+    def evaluate_profile_distances(self, profile, **options):
+        return self._last_generator().evaluate_profile_distances(profile, **options)
+
+    def _last_generator(self):
+        if self.last_result is None:
+            raise ValueError("generate a pipeline before evaluating its output")
+        for stage in reversed(self.last_result[1]['stages']):
+            if stage['images'] and stage['generator'] is not None:
+                return stage['generator']
+        raise ValueError("no pipeline stage produced a profile")
+
+
 class InterpolatingProfileGenerator(ProfileGenerator):
     def __init__(self,
                  reactant_complex: Molecule,
@@ -118,6 +871,8 @@ class InterpolatingProfileGenerator(ProfileGenerator):
                                                   )
         self.num_images = num_images
         self.initial_image_positions = initial_image_positions
+        self._interpolation_options = dict(coordinate_system=internals,
+                                           max_displacement_step=max_displacement_step)
 
     def prep_cart_coordinate_system(self, cart_sys, base_internals):
         for k in [
@@ -155,7 +910,8 @@ class InterpolatingProfileGenerator(ProfileGenerator):
                          coordinate_interpolator,
                          coordinate_system=None,
                          max_displacement_step=None,
-                         trajectory=None
+                         trajectory=None,
+                         reembed=True
                          ):
         if coordinate_interpolator is None:
             if max_displacement_step is None:
@@ -187,26 +943,34 @@ class InterpolatingProfileGenerator(ProfileGenerator):
                     self.products.coords.system
                 ),
                 coordinate_system=coordinate_system,
-                reembed=True,
+                reembed=reembed,
                 embedding_options={'masses':self.reactants.atomic_masses},
                 max_displacement_step=max_displacement_step
             )
         else:
             return coordinate_interpolator
 
-    def generate(self, num_images=None, initial_image_positions=None):
+    def generate(self, num_images=None, initial_image_positions=None,
+                 base_images=None, return_info=False):
         if initial_image_positions is None:
             initial_image_positions = self.initial_image_positions
         if initial_image_positions is None:
             if num_images is None:
                 num_images = self.num_images
             initial_image_positions = np.linspace(0, 1, num_images)
-        crds = self.interpolator(initial_image_positions)
+        interpolator = self.interpolator
+        if base_images is not None:
+            interpolator = self.get_interpolator(
+                None, trajectory=[image.coords for image in base_images],
+                reembed=False,
+                **self._interpolation_options
+            )
+        crds = interpolator(initial_image_positions)
         images = [
             (self.reactants if p < .8 else self.products).modify(coords=c)
             for p,c in zip(initial_image_positions, crds)
         ]
-        return images
+        return (images, dict(converged=True, profile_type='interpolate')) if return_info else images
 
 class NudgedElasticBand(InterpolatingProfileGenerator):
     def __init__(self,
@@ -310,7 +1074,9 @@ class NudgedElasticBand(InterpolatingProfileGenerator):
     def generate(self, num_images=None, spring_constant=None, energy_evaluator=None, return_preopt=False,
                  embedding_options=None, base_images=None, climb=None,
                  optimizer_settings=None, climbing_node_identifier=None,
-                 **opt_opts):
+                 return_info=False, **opt_opts):
+        if return_info and return_preopt:
+            raise ValueError("return_info and return_preopt are mutually exclusive")
         if base_images is None:
             base_images = super().generate(num_images=num_images)
         if climb is None:
@@ -326,7 +1092,7 @@ class NudgedElasticBand(InterpolatingProfileGenerator):
         if climb and climbing_node_identifier is None:
             climbing_node_identifier = 'first'
             opt_opts['function'] = step_finder.image_potential
-        (res, nimg), _, _ = nput.iterative_chain_minimize(
+        (res, nimg), converged, (errors, iterations) = nput.iterative_chain_minimize(
             image_coords,
             step_finder,
             embedding_options=embedding_options,
@@ -336,6 +1102,9 @@ class NudgedElasticBand(InterpolatingProfileGenerator):
         )
 
         new_img = [i.modify(coords=c.reshape(-1, 3)) for i,c in zip(base_images, res)]
+        if return_info:
+            return new_img, dict(converged=bool(converged), errors=errors,
+                                 iterations=iterations, image_numbers=nimg, profile_type='neb')
         if return_preopt:
             return base_images, new_img
         else:
@@ -355,7 +1124,10 @@ class GrowingString(NudgedElasticBand):
 
     def generate(self, num_images=None, energy_evaluator=None, return_preopt=False,
                  embedding_options=None, base_images=None, step_size=.001,
-                 reparametrizer=None, optimizer_settings=None, **opt_opts):
+                 reparametrizer=None, optimizer_settings=None, return_info=False,
+                 **opt_opts):
+        if return_info and return_preopt:
+            raise ValueError("return_info and return_preopt are mutually exclusive")
         if base_images is None:
             base_images = InterpolatingProfileGenerator.generate(self, num_images=num_images)
         if len(base_images) < 3:
@@ -368,7 +1140,7 @@ class GrowingString(NudgedElasticBand):
             embedding_options = {'masses': self.reactants.masses}
 
         image_coords = np.array([b.coords.flatten() for b in base_images])
-        (res, _), _, _ = nput.string_method_minimize(
+        (res, counts), converged, (errors, iterations) = nput.string_method_minimize(
             image_coords[0], image_coords[-1],
             self._potential(energy_evaluator), self._jacobian(energy_evaluator),
             initial_images=image_coords, step_size=step_size,
@@ -379,6 +1151,9 @@ class GrowingString(NudgedElasticBand):
             image.modify(coords=coords.reshape(-1, 3))
             for image, coords in zip(base_images, res)
         ]
+        if return_info:
+            return new_images, dict(converged=bool(converged), errors=errors,
+                                    iterations=iterations, image_numbers=counts, profile_type='string')
         if return_preopt:
             return base_images, new_images
         return new_images
@@ -896,3 +1671,24 @@ class PysisDimerGenerator(PysisyphusProfileGenerator):
 @ProfileGenerator.register('pys-ts')
 class PysisTSGenerator(PysisyphusProfileGenerator):
     default_method = 'ts'
+
+
+# Registered recipes are configuration only; each stage resolves lazily through
+# the same profile registry after all Reactions modules have been imported.
+for _path_method in ('neb', 'string'):
+    for _downhill_method in ('irc', 'qrc'):
+        _stages = [
+            dict(name=_path_method, profile_generator='reaction-path',
+                 options=dict(method=_path_method)),
+            dict(name='ts', profile_generator='eigenvector-following',
+                 generate_options=dict(image_selector='peaks')),
+            dict(name=_downhill_method, profile_generator=_downhill_method)
+        ]
+        CompositeProfileGenerator.register_pipeline(
+            f'{_path_method}-ts-{_downhill_method}', _stages
+        )
+        CompositeProfileGenerator.register_pipeline(
+            f'scan-{_path_method}-ts-{_downhill_method}',
+            [dict(name='scan', profile_generator='relaxed-scan')] + _stages
+        )
+del _path_method, _downhill_method, _stages

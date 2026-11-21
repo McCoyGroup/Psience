@@ -10,6 +10,7 @@ import numpy as np
 import McUtils.Numputils as nput
 import McUtils.Devutils as dev
 from ..Molecools import Molecule
+from ..Thermo import IdealGasThermochemistry
 
 from .ProfileGenerator import ProfileGenerator
 
@@ -68,19 +69,18 @@ class Reaction:
             if align:
                 self.reactant_complex = self.product_complex.align_molecule(
                     self.reactant_complex,
-                    reindex_bonds=False,
                     align_structures=True,
                     permute_atoms=False if use_product_structure else 'all'
                 )
         elif align:
             self.reactant_complex = self.product_complex.align_molecule(
                 self.reactant_complex,
-                reindex_bonds=False,
                 align_structures=True,
                 permute_atoms=False if use_product_structure else 'all'
             )
 
         self.profile_generator = profile_generator
+        self.energy_evaluator = energy_evaluator
 
     @classmethod
     def from_broken_bonds(cls,
@@ -335,3 +335,71 @@ class Reaction:
             internals=internals,
             **profile_opts
         )
+
+    def _get_species_thermochemistry(self, mol, label, evaluator=None, optimize=False, transition_state=False,
+                                     **thermo_opts):
+        if evaluator is None:
+            evaluator = self.energy_evaluator
+        if optimize:
+            mol = mol.optimize(evaluator=evaluator)
+        thermo_opts.setdefault('label', label)
+        return IdealGasThermochemistry.from_molecule(
+            mol,
+            evaluator=evaluator,
+            transition_state=transition_state,
+            **thermo_opts
+        )
+
+    def get_reactant_thermochemistry(self, evaluator=None, optimize=False, **thermo_opts) -> 'list[IdealGasThermochemistry]':
+        """
+        Ideal-gas thermochemistry of each separated reactant (not the reactant complex), via
+        `IdealGasThermochemistry.from_molecule`. The structures must be minima of `evaluator`; pass
+        `optimize=True` to optimize each one first (structures built from SMILES are not).
+
+        :param evaluator: the energy evaluator; defaults to the reaction's `energy_evaluator`, then each molecule's own
+        :param optimize: whether to optimize each reactant with `evaluator` first
+        :type optimize: bool
+        :param thermo_opts: options for `IdealGasThermochemistry.from_molecule` (e.g. `quasi_rrho`, `point_group_tolerances`)
+        :type thermo_opts: dict
+        :return: one thermochemistry object per reactant
+        :rtype: list[IdealGasThermochemistry]
+        """
+        return [
+            self._get_species_thermochemistry(mol, f"reactant {i}", evaluator=evaluator, optimize=optimize, **thermo_opts)
+            for i, mol in enumerate(self.reactants)
+        ]
+
+    def get_product_thermochemistry(self, evaluator=None, optimize=False, **thermo_opts) -> 'list[IdealGasThermochemistry]':
+        """
+        Ideal-gas thermochemistry of each separated product; see `get_reactant_thermochemistry`
+
+        :param evaluator: the energy evaluator; defaults to the reaction's `energy_evaluator`, then each molecule's own
+        :param optimize: whether to optimize each product with `evaluator` first
+        :type optimize: bool
+        :param thermo_opts: options for `IdealGasThermochemistry.from_molecule`
+        :type thermo_opts: dict
+        :return: one thermochemistry object per product
+        :rtype: list[IdealGasThermochemistry]
+        """
+        return [
+            self._get_species_thermochemistry(mol, f"product {i}", evaluator=evaluator, optimize=optimize, **thermo_opts)
+            for i, mol in enumerate(self.products)
+        ]
+
+    def get_transition_state_thermochemistry(self, transition_state:Molecule, evaluator=None,
+                                             **thermo_opts) -> IdealGasThermochemistry:
+        """
+        Ideal-gas thermochemistry of a transition state of this reaction (e.g. the TS image of a
+        profile), with its imaginary mode excluded. Pair it with `get_reactant_thermochemistry` in
+        `Psience.Thermo.tst_ln_rate` for the TST rate.
+
+        :param transition_state: the transition-state structure (a first-order saddle point of `evaluator`)
+        :type transition_state: Molecule
+        :param evaluator: the energy evaluator; defaults to the reaction's `energy_evaluator`, then the molecule's own
+        :param thermo_opts: options for `IdealGasThermochemistry.from_molecule` (e.g. `hessian`, `energy`)
+        :type thermo_opts: dict
+        :return: the transition state's thermochemistry
+        :rtype: IdealGasThermochemistry
+        """
+        return self._get_species_thermochemistry(transition_state, "transition state", evaluator=evaluator,
+                                                 transition_state=True, **thermo_opts)

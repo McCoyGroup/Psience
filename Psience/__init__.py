@@ -33,3 +33,7 @@ from . import Data
 __all__ += ["Data"]
 from . import AnalyticModels
 __all__ += ["AnalyticModels"]
+from . import Roto
+__all__ += ["Roto"]
+from . import Thermo
+__all__ += ["Thermo"]

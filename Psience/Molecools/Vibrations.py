@@ -18,6 +18,18 @@ __all__ = [
 __reload_hook__ = [".MoleculeInterface", ".Transformations", '..Modes']
 
 class MolecularVibrations:
+    """Deprecated compatibility wrapper for molecular mode data.
+
+    Use ``Psience.Modes.NormalModes`` for new mode data and
+    ``Molecule.animate_mode(..., modes=modes)`` for visualization.
+    The legacy molecular property manager still uses this wrapper
+    internally; it is retained for compatibility.
+    """
+
+    __deprecated__ = (
+        "MolecularVibrations is deprecated; use Psience.Modes.NormalModes "
+        "and Molecule.animate_mode(..., modes=modes) instead"
+    )
 
     def __init__(self,
                  molecule,
