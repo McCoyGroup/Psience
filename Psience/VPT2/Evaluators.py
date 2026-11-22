@@ -3323,27 +3323,37 @@ class AnalyticCorrectionCompiler:
         if bindings is None:raise ValueError('filtered action polynomials require resonance-change bindings')
         common,residual=expression.split_change_domains()
         term=wrapper.op
-        while getattr(term,'order',None) is None and hasattr(term,'term'):term=term.term
-        if (type(term).__name__ in {'EnergyCorrection','BlockHamiltonianCorrection'}
+        sources=[term]
+        while getattr(term,'order',None) is None and hasattr(term,'term'):
+            term=term.term
+            sources.append(term)
+        parent=getattr(term,'parent',None)
+        sources.extend((parent,*getattr(parent,'hamiltonian_expansion',())))
+        has_filters=any(getattr(source,name,None) is not None for source in sources
+                        for name in ('allowed_terms','allowed_coefficients',
+                                     'disallowed_coefficients','allowed_energy_changes'))
+        definition=wrapper.op if wrapper.op is not None else expression.poly_obj
+        common_term=dict(source=definition,action_part='unrestricted')
+        if (not has_filters and type(term).__name__ in {'EnergyCorrection','BlockHamiltonianCorrection'}
                 and not wrapper.change):
             # Scalar eigenvalues are independent of wavefunction normalization.
             # Use the same native scalar recurrence in intermediate normalization
             # for the unrestricted part, avoiding block-normalization expressions
             # that cancel there. The exact normalized residual above is retained.
-            common=term.parent._action_expansion_source('energy',term.order).energy_correction(
-                term.order).get_poly_terms(())
+            common_term=term.parent._action_expansion_source('energy',term.order).energy_correction(term.order)
+            common=common_term.get_poly_terms(())
         output=[np.zeros((len(coeffs),len(perms))) for _,perms in state_perms]
         if not isinstance(common,(int,float)):
-            base=Expression(None,common,wrapper.change,logger=wrapper.logger)
+            base=Expression(common_term,common,wrapper.change,logger=wrapper.logger)
             options=dict(numerical,projection_bindings=None,degenerate_changes=None)
             bound=(getattr(term,'order',0)//2+1
-                   if type(term).__name__ in {'EnergyCorrection','BlockHamiltonianCorrection'} else None)
+                   if not has_filters and type(term).__name__ in {'EnergyCorrection','BlockHamiltonianCorrection'} else None)
             output=AnalyticCorrectionCompiler._evaluate_action_coefficients(
                 base,state_perms,coeffs,freqs,max_degree=bound,**options)
         if isinstance(residual,(int,float)):return output
         groups=bindings['projectors'][0]
         if not groups:return output
-        delta=Expression(None,residual,wrapper.change,logger=wrapper.logger)
+        delta=Expression(dict(source=definition,action_part='residual'),residual,wrapper.change,logger=wrapper.logger)
         numerical=dict(numerical)
         # Select sparse integer supports before numerical subset dispatch.
         # Kernels are not reprojected and the full filtered expression is never

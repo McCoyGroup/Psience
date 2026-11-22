@@ -264,11 +264,7 @@ class ConformerAlignment:
                 return obj[0]
             # A lazy import avoids a Reactions initialization dependency cycle.
             from .Reaction import Reaction
-            combined = Reaction.concenate_molecules(obj)
-            charges = [m.charge for m in obj]
-            if all(c is not None for c in charges):
-                combined = combined.modify(charge=sum(charges))
-            return combined
+            return Reaction.concatenate_molecules(obj)
         return obj
 
     @staticmethod

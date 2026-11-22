@@ -92,6 +92,36 @@ class IRCProfileTests(unittest.TestCase):
         generator.generate(return_info=True, max_iterations=2, logger=False)
         self.assertEqual(orders.count(2), 1)
 
+    def test_gs2_is_preconditioned_with_the_saddle_hessian(self):
+        from unittest import mock
+        from McUtils.Numputils import SphericalGradientFollowingStepFinder
+        init = SphericalGradientFollowingStepFinder.__init__
+        paths = {}
+        for name, finder_options in [('default', None), ('off', dict(initial_hessian=None))]:
+            seen = []
+
+            def record(self, *args, **kwargs):
+                seen.append(kwargs.get('initial_hessian'))
+                init(self, *args, **kwargs)
+            with mock.patch.object(SphericalGradientFollowingStepFinder, '__init__', record):
+                generator = ProfileGenerator.resolve(molecule(), profile_generator='irc')
+                images, info = generator.generate(return_info=True, step_finder_options=finder_options,
+                                                  logger=False)
+            self.assertTrue(info['converged'])
+            self.assertEqual(len(seen), 2)  # one finder, and one carried Hessian, per branch
+            if name == 'off':
+                self.assertTrue(all(h is None for h in seen))
+            else:
+                for hess in seen:
+                    # mass-weighted and projected: only the stretch survives, with negative curvature
+                    assert_allclose(hess, hess.T)
+                    vals = np.linalg.eigvalsh(hess)
+                    self.assertEqual(np.count_nonzero(vals < -1e-8), 1)
+                    self.assertEqual(np.count_nonzero(np.abs(vals) > 1e-8), 1)
+            paths[name] = np.asarray([image.coords for image in images])
+        self.assertEqual(paths['default'].shape, paths['off'].shape)
+        assert_allclose(paths['default'], paths['off'], atol=1e-8)
+
     def test_generate_resolves_evaluator_specifications(self):
         ts = molecule()
         generator = ProfileGenerator.resolve(ts, profile_generator='irc')
@@ -119,10 +149,7 @@ class IRCProfileTests(unittest.TestCase):
 
     def test_reaction_profile_entry_point(self):
         ts = molecule()
-        reaction = Reaction(
-            [molecule(1.)], [molecule(3.)], align=False,
-            use_product_structure=False, fragment_expansion_method=None
-        )
+        reaction = Reaction([molecule(1.)], [molecule(3.)])
         generator = reaction.get_profile_generator('irc', transition_state=ts)
         self.assertIsInstance(generator, IRCProfileGenerator)
         self.assertIs(generator.transition_state, ts)
@@ -177,8 +204,10 @@ class IRCProfileTests(unittest.TestCase):
     def test_profile_status_checks_the_actual_last_geometry(self):
         generator = ProfileGenerator.resolve(molecule(2.2), profile_generator='irc',
                                              mass_weighted=False, direction='forward')
+        # the legacy gradient-only tol is checked at the final geometry; the
+        # evaluator's default check would also test the last step's energy change
         images, info = generator.generate(
-            start_from_saddle=False, max_iterations=1,
+            start_from_saddle=False, max_iterations=1, tol=1e-6,
             step_size=.8 / np.sqrt(2), return_info=True, logger=False
         )
         self.assertTrue(info['converged'])
@@ -294,8 +323,7 @@ class QRCProfileTests(unittest.TestCase):
         self.assertGreater(info['distances'][-1], 0)
 
     def test_reaction_entry_and_existing_minimizer_selection(self):
-        reaction = Reaction([molecule(1.)], [molecule(3.)], align=False,
-                            use_product_structure=False, fragment_expansion_method=None)
+        reaction = Reaction([molecule(1.)], [molecule(3.)])
         generator = reaction.get_profile_generator('qrc', transition_state=molecule())
         images, info = generator.generate(method='gradient-descent',
                                           return_info=True, logger=False)

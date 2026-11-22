@@ -7849,7 +7849,10 @@ class PerturbationTheoryTerm(metaclass=abc.ABCMeta):
         if key is not None and getattr(getattr(self, 'parent', None), 'filtered_block_recurrence', False):
             key += '::filtered-block-v1::intermediate={}'.format(bool(self.intermediate_normalization))
         if key is not None and getattr(getattr(self, 'parent', None), 'resonance_independent', False):
-            key += '::unrestricted-action-v1'
+            key += '::unrestricted-action-v1::intermediate={}'.format(bool(self.intermediate_normalization))
+        if (key is not None and getattr(parent, 'filtered_block_recurrence', None) is False
+                and not getattr(parent, 'resonance_independent', False)):
+            key += '::rs-source-feedback-v2::intermediate={}'.format(bool(self.intermediate_normalization))
         if key is not None and self.allowed_terms is not None:
             # Keep legacy unfiltered checkpoints intact and isolate each term.
             terms = tuple(sorted(set(tuple(t) for t in self.allowed_terms)))
@@ -8795,22 +8798,24 @@ class WavefunctionCorrection(PerturbationTheoryTerm):
                      for r in range(1, min(k, len(H)-1)+1)]
             parts += [-X(k-r)*F(r) for r in range(1, k)]
             return [-PerturbationOperator.lookup(operator_sum(*parts))] if parts else []
-        H = self.parent.shifted_hamiltonian_correction
+        H = self.parent.hamiltonian_expansion
         E = self.parent.energy_correction
         W = self.parent.wavefunction_correction
+        Y = self.parent.full_wavefunction_correction
         k = self.order
 
         base_terms = [
-            E(k-i) * W(i)
+            W(i) * E(k-i)
             for i in range(1, k)
         ] + [
-            -PerturbationOperator.lookup(H(k-i) * W(i))
+            -H[k-i] * Y(i)
                 if i > 0 else
-            -PerturbationOperator.lookup(H(k))
-            for i in range(0, k)
+            -H[k]
+            for i in range(max(0, k-len(H)+1), k)
         ]
 
-        return base_terms
+        # Feedback acts on the source; the full driving term is resolved.
+        return [PerturbationOperator.lookup(operator_sum(*base_terms))]
 
 class EnergyCorrection(PerturbationTheoryTerm):
     def __init__(self, parent, order, allowed_terms=None, **opts):
@@ -15325,6 +15330,11 @@ class PerturbationTheoryEvaluator:
                 and (self.degeneracy_handling == 'conditional'
                      or (self.degeneracy_handling == 'projected' and (blocks is not None or pairs is not None)))):
             raise ValueError('actions evaluation requires the native filtered recurrence')
+        if (_current_evaluation_mode.get() == 'actions' and not self.block_recurrence
+                and (blocks is not None or pairs is not None)):
+            resolved = ProjectedCorrectionEvaluator.resolve_blocks(blocks, pairs)
+            if any(len(group) > 1 for group in resolved.values()):
+                raise ValueError('actions with resonance filtering requires block_recurrence=True')
         self._prepare_filtered_recurrence(blocks, pairs)
         if self.degeneracy_handling == 'conditional':
             return ConditionalCorrectionEvaluator(self, expansions, freqs, zero_cutoff, parallelizer,
@@ -15526,7 +15536,11 @@ class PerturbationTheoryEvaluator:
         from .Evaluators import _current_evaluation_mode
         generator=self.solver.energy_correction
         if (_current_evaluation_mode.get()=='actions' and self.block_recurrence
-                and not self.solver.filtered_block_recurrence):
+                and not self.solver.filtered_block_recurrence
+                and not any(getattr(source,name,None) is not None
+                    for source in (self.solver,*self.solver.hamiltonian_expansion)
+                    for name in ('allowed_terms','allowed_coefficients',
+                                 'disallowed_coefficients','allowed_energy_changes'))):
             generator=self.solver._action_expansion_source('energy',order).energy_correction
         corrs = []
         for o in range(0, order + 1, 2):

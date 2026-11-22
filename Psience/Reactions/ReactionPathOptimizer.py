@@ -188,15 +188,22 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
             raise ValueError(f'Optimizer coordinates must be finite with final dimension {self.ndim}')
         return guess
 
-    def _evaluate(self, guess, order):
+    def _evaluate_orders(self, guess, orders):
         guess = self._points(guess)
         coords = guess.reshape(-1, self.natoms, 3)
         coords = coords * UnitsData.convert('BohrRadius', self.energy_evaluator.distance_units)
-        term = np.asarray(self.energy_evaluator.evaluate(coords, order=[order])[0], dtype=float)
-        shape = guess.shape[:-1] + (self.ndim,) * order
-        if term.size != int(np.prod(shape, dtype=int)) or not np.all(np.isfinite(term)):
-            raise ValueError(f'Energy evaluator returned an invalid order-{order} term')
-        return term.reshape(shape)
+        terms = self.energy_evaluator.evaluate(coords, order=list(orders))
+        results = []
+        for order, term in zip(orders, terms):
+            term = np.asarray(term, dtype=float)
+            shape = guess.shape[:-1] + (self.ndim,) * order
+            if term.size != int(np.prod(shape, dtype=int)) or not np.all(np.isfinite(term)):
+                raise ValueError(f'Energy evaluator returned an invalid order-{order} term')
+            results.append(term.reshape(shape))
+        return results
+
+    def _evaluate(self, guess, order):
+        return self._evaluate_orders(guess, [order])[0]
 
     def _projector(self, guess):
         guess = self._points(guess)
@@ -216,6 +223,13 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
         if self.remove_rigid_motion:
             gradient = (self._projector(guess) @ gradient[..., None])[..., 0]
         return gradient
+
+    def _potential_and_gradient(self, guess, mask=None):
+        """`_potential` and `_gradient` from one evaluator call (orders 0 and 1 together)"""
+        value, gradient = self._evaluate_orders(guess, [0, 1])
+        if self.remove_rigid_motion:
+            gradient = (self._projector(guess) @ gradient[..., None])[..., 0]
+        return value, gradient
 
     def _hessian(self, guess, mask=None):
         hessian = self._evaluate(guess, 2)
@@ -242,7 +256,9 @@ distances and string redistribution still use the fixed-frame Cartesian arc.
             if self.remove_rigid_motion:
                 return _MolecularStringStepFinder(value, gradient, cartesian_projector=self._projector, **options)
             return nput.StringMethodStepFinder(value, gradient, **options)
-        return nput.EigenvalueFollowingStepFinder(value, gradient, hessian, **options)
+        finder = nput.EigenvalueFollowingStepFinder(value, gradient, hessian, **options)
+        finder.func_and_jacobian = self._potential_and_gradient
+        return finder
 
     def _initial_images(self, initial_images=None, num_images=None, initial_image_positions=None):
         if initial_images is None:
@@ -331,9 +347,14 @@ constrained scan's boundary images are not stationary points of the full PES.
         coords = self._initial_images(initial_images, num_images, initial_image_positions)
         endpoint_optimization = None
         if relax_endpoints:
-            endpoint_settings = dict(tol=1.e-5, max_iterations=400, max_displacement_norm=.1,
+            endpoint_settings = dict(max_iterations=400, max_displacement_norm=.1,
                                      prevent_oscillations=False, track_best=False, logger=False)
             endpoint_settings.update(endpoint_optimizer_settings or {})
+            endpoint_tol = endpoint_settings.pop('tol', None)
+            # coordinates are Cartesian Bohr and energies Hartree, so the state is already in atomic units
+            endpoint_check = self.energy_evaluator.get_convergence_check(
+                endpoint_settings.pop('convergence_check', None), tol=endpoint_tol,
+                use_max_for_error=endpoint_settings.get('use_max_for_error', True), state_transform=None)
             if endpoint_settings.get('return_trajectory', False):
                 raise ValueError('Endpoint relaxation returns its diagnostics, not a separate trajectory')
             endpoint_method = endpoint_settings.pop('method', 'quasi-newton')
@@ -344,12 +365,18 @@ constrained scan's boundary images are not stationary points of the full PES.
                     raise ValueError('Rigid-motion projection is supplied by the reaction callbacks')
                 endpoint_settings['orthogonal_projection_generator'] = self._projector
             boundary = coords[[0, -1]].reshape(2, -1)
-            optimized_endpoints, native_converged, (errors, iterations) = nput.iterative_step_minimize(
+            optimized_endpoints, native_converged, (errors, iterations), endpoint_report = nput.iterative_step_minimize(
                 boundary, dict(method=endpoint_method, func=self._potential, jacobian=self._gradient,
-                               hessian=self._hessian, **endpoint_finder), **endpoint_settings)
+                               hessian=self._hessian, func_and_jacobian=self._potential_and_gradient,
+                               **endpoint_finder),
+                convergence_check=endpoint_check, return_convergence_report=True, **endpoint_settings)
             force_errors = np.max(np.abs(self._gradient(optimized_endpoints)), axis=-1)
+            if endpoint_tol is not None:
+                endpoints_converged = bool(np.all(force_errors < endpoint_tol))
+            else:
+                endpoints_converged = bool(native_converged and np.all(endpoint_report.converged))
             endpoint_optimization = dict(coordinates=optimized_endpoints.reshape(2, self.natoms, 3),
-                converged=bool(np.all(force_errors < endpoint_settings['tol'])),
+                converged=endpoints_converged, convergence_report=endpoint_report,
                 optimizer_converged=bool(native_converged), force_errors=force_errors,
                 errors=errors, iterations=iterations)
             if not endpoint_optimization['converged']:
@@ -714,24 +741,32 @@ Explicit initial_guess takes precedence over automatic path-image selection.
             settings.setdefault('prevent_oscillations', False)
         settings.setdefault('logger', False)
         settings.setdefault('max_displacement_norm', .2)
-        raw = nput.iterative_step_minimize(guess, finder, **settings)
+        ts_tol = settings.pop('tol', None)
+        # Cartesian Bohr coordinates and Hartree energies: already atomic units
+        settings['convergence_check'] = self.energy_evaluator.get_convergence_check(
+            settings.get('convergence_check'), tol=ts_tol,
+            use_max_for_error=settings.get('use_max_for_error', True), state_transform=None)
+        raw = nput.iterative_step_minimize(guess, finder, return_convergence_report=True, **settings)
         if settings.get('return_trajectory', False):
             raw, trajectory = raw
             trajectory = tuple(t.reshape(-1, self.natoms, 3) for _, t in trajectory)
         else:
             trajectory = ()
-        optimized, native_converged, (errors, iterations) = raw
+        optimized, native_converged, (errors, iterations), ts_report = raw
         optimized = np.asarray(optimized).reshape(-1)
         eigenvalues, _ = self._physical_modes(optimized)
         saddle_order = int(np.count_nonzero(eigenvalues < -self.saddle_eigenvalue_tolerance))
         force_error = self._error(self._gradient(optimized), settings.get('use_max_for_error', True))
-        tol = settings.get('tol', 1.e-8)
+        if ts_tol is not None:
+            stationary = bool(force_error < ts_tol)
+        else:
+            stationary = bool(np.all(ts_report.converged))
         coords = optimized.reshape(1, self.natoms, 3)
         result = ReactionOptimizationResult(
             'eigenvector-following', coords,
             (self.reactants.modify(coords=coords[0].copy()),),
             self._potential(optimized).reshape(1),
-            bool(native_converged and force_error < tol and saddle_order == 1),
+            bool(native_converged and stationary and saddle_order == 1),
             bool(native_converged), force_error, np.asarray(errors), np.asarray(iterations),
             eigenvalues=eigenvalues, saddle_order=saddle_order,
             trajectory=trajectory, coordinate_search=self.coordinate_search)

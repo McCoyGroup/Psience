@@ -656,6 +656,7 @@ class PropertyEvaluator(metaclass=abc.ABCMeta):
                  flatten_internals=True,
                  reembed_cartesians=False,
                  supports_internals=None,
+                 convergence_check=None,
                  **defaults):
         """
         **LLM Docstring**
@@ -682,6 +683,8 @@ class PropertyEvaluator(metaclass=abc.ABCMeta):
         :rtype: None
         """
         self.defaults = defaults
+        # per-instance convergence check for optimizations (see `EnergyEvaluator.get_convergence_check`)
+        self.convergence_check = convergence_check
         self.embedding = embedding
         if supports_internals is None:
             supports_internals = self.supports_internals
@@ -1918,9 +1921,170 @@ class PropertyFunctionEvaluator(PropertyEvaluator):
         )
 
 class EnergyEvaluator(PropertyEvaluator):
-
     target_property_units = 'Hartrees'
     evaluator_registry = {}
+    default_convergence_check = 'geometric_gau_verytight'
+    """The convergence check for this evaluator's optimizations when neither the call nor the instance sets one: a
+    `McUtils.Numputils.ConvergenceCheck` spec (preset name, dict, check or callable) with thresholds in atomic units.
+    Subclasses override it independently (e.g. with a `noise_floor` for a float32 MLIP)."""
+
+    def convergence_state_transform(self):
+        """
+        The map from this evaluator's Cartesian minimizer state (Hartree energies, `distance_units` coordinates) to
+        atomic units, for convergence checks. Gradient-like entries (`gradient`, `residual`, `initial_gradient`) are
+        divided and `step` multiplied by the `distance_units`-to-Bohr factor.
+
+        :return: `state -> state`
+        :rtype: Callable
+        """
+        conv = 1 if self.distance_units is None else UnitsData.convert(self.distance_units, "BohrRadius")
+        return self._scaled_state_transform(conv, conv)
+
+    @staticmethod
+    def _scaled_state_transform(gradient_factor, step_factor):
+        def to_atomic_units(state):
+            state = dict(state)
+            for key in ('gradient', 'residual', 'initial_gradient'):
+                if state.get(key) is not None:
+                    state[key] = np.asarray(state[key]) / gradient_factor
+            if state.get('step') is not None:
+                state['step'] = np.asarray(state['step']) * step_factor
+            return state
+        return to_atomic_units
+
+    def get_convergence_check(self, convergence_check=None, has_energy=True, *,
+                              tol=None, use_max_for_error=True, state_transform=dev.default):
+        """
+        Resolve the convergence check for an optimization with this evaluator: the call's `convergence_check`, else the
+        instance's `convergence_check`, else the class's `default_convergence_check`. Thresholds are in atomic units;
+        the returned check carries `state_transform` (by default `convergence_state_transform()`) so the optimizer's
+        state is converted before checking. A legacy `tol` gives the old working-unit gradient test, unconverted.
+
+        :param convergence_check: a per-call check spec
+        :type convergence_check: str | dict | Callable | ConvergenceCheck | None
+        :param has_energy: whether the optimizer can supply energies; without them the molecular default drops
+        `energy_change`, and any other check that needs energies raises
+        :type has_energy: bool
+        :param tol: a legacy gradient tolerance (exclusive with `convergence_check`)
+        :type tol: float | None
+        :param use_max_for_error: with `tol`, test the max-abs gradient rather than the norm
+        :type use_max_for_error: bool
+        :param state_transform: the map from the optimizer's state to atomic units (`None` if it is already)
+        :type state_transform: Callable | None
+        :rtype: ConvergenceCheck
+        """
+        ConvergenceCheck = nput.ConvergenceCheck
+        if tol is not None:
+            if convergence_check is not None:
+                raise ValueError("pass either tol or convergence_check, not both")
+            return ConvergenceCheck.from_legacy(tol, use_max_for_error)
+        spec = convergence_check
+        if spec is None:
+            spec = self.convergence_check
+        if spec is None:
+            spec = self.default_convergence_check
+        if (not has_energy and isinstance(spec, str)
+                and spec.lower() == ConvergenceCheck.molecular_default_preset):
+            check = ConvergenceCheck.molecular_default(has_energy=False)
+        else:
+            check = ConvergenceCheck.resolve(spec, has_energy=has_energy)
+        if dev.is_default(state_transform, allow_None=False):
+            state_transform = self.convergence_state_transform()
+        if state_transform is not None:
+            own = check.coordinate_transform
+            if own is None:
+                transform = state_transform
+            else:
+                transform = lambda state, _f=state_transform, _g=own: _g(_f(state))
+            check = check.with_transform(transform)
+        return check
+
+    pysis_threshold_presets = {
+        'gau_loose': 'gau_loose',
+        'gau': 'gau',
+        'gau_tight': 'gau_tight',
+        'gau_verytight': 'gau_vtight',
+        'nwchem_loose': 'nwchem_loose'
+    }
+    """`ConvergenceCheck` presets that pysisyphus implements as named `thresh` sets (same max/RMS force and step
+    thresholds in Hartree/Bohr and Bohr)."""
+
+    def get_external_convergence_options(self, mode, convergence_check=None, tol=None, *, method=None):
+        """
+        The convergence settings to hand an external optimizer (`mode='scipy'`, `'ase'` or `'pysis'`).
+
+        * A legacy `tol` is passed through unchanged, in the backend's own units.
+        * An explicit `convergence_check` must be one the backend applies exactly: a single absolute `grad_max`
+          criterion, per-component for scipy's `gtol` (BFGS/CG) or per-atom for ASE's `fmax`, or, for pysisyphus, a
+          Gaussian/NWChem preset it has as a named `thresh`. Anything else raises.
+        * With neither, the evaluator's own check (`get_convergence_check`) sets the gradient threshold, converted to
+          the backend's units: scipy `gtol` in Hartree per `distance_units`, ASE `fmax` in eV/Angstrom, and for
+          pysisyphus the matching named `thresh` (a `geometric_gau*` default maps to its `gau*` set) or else an
+          `rms_force` from the check's RMS-gradient threshold. Criteria the backend can't express (e.g. the energy
+          change) are not applied.
+
+        :return: keyword options for the backend call (`tol`, plus `thresh` / `use_max_for_error` for pysisyphus)
+        :rtype: dict
+        """
+        ConvergenceCheck = nput.ConvergenceCheck
+        if tol is not None:
+            if convergence_check is not None:
+                raise ValueError("pass either tol or convergence_check, not both")
+            return dict(tol=tol)
+        explicit = convergence_check is not None
+        check = (ConvergenceCheck.resolve(convergence_check) if explicit
+                 else self.get_convergence_check(state_transform=None))
+        bohr = 1 if self.distance_units is None else UnitsData.convert(self.distance_units, "BohrRadius")
+        criteria = sorted(check.criteria)
+        modified = (check.callback is not None or check.noise_floor is not None
+                    or check.coordinate_transform is not None)
+
+        if mode == 'pysis':
+            name = check.name
+            preset = ConvergenceCheck.presets.get(name) if name is not None else None
+            unmodified = (preset is not None and not modified
+                          and {k: c.get('abs') for k, c in check.criteria.items() if c.get('rel') is None}
+                          == dict(preset['criteria']))
+            if not explicit and name is not None and name.startswith('geometric_'):
+                # pysisyphus has no energy criterion and checks Bohr displacements; use its Gaussian set
+                name = name[len('geometric_'):]
+            if unmodified and name in self.pysis_threshold_presets:
+                return dict(thresh=self.pysis_threshold_presets[name], use_max_for_error=False)
+            if not explicit:
+                rms = check.gradient_threshold('grad_rms')
+                if rms is None and check.gradient_threshold('grad_max') is not None:
+                    rms = check.gradient_threshold('grad_max') / 1.5  # pysisyphus uses max_force = 1.5 rms_force
+                if rms is not None:
+                    return dict(tol=rms, use_max_for_error=False)
+            raise ValueError(
+                f"the 'pysis' optimizer backend can't apply convergence check {check} (criteria {criteria}); "
+                f"it supports the named presets {sorted(self.pysis_threshold_presets)}"
+            )
+
+        reduction = {'scipy': 'component', 'ase': 'atom'}.get(mode)
+        if mode == 'scipy' and not (method is None or 'bfgs' in method or method in {'cg', 'quasi-newton'}):
+            reduction = None
+        if reduction is None:
+            if explicit:
+                raise ValueError(f"the {mode!r} optimizer backend (method {method!r}) supports no convergence checks")
+            # gradient-free scipy methods only take scipy's generic tol
+            return dict(tol=ConvergenceCheck.legacy_tolerance)
+        thresh = check.gradient_threshold('grad_max')
+        if explicit:
+            crit = check.criteria.get('grad_max')
+            if (criteria != ['grad_max'] or check.callback is not None
+                    or crit.get('rel') is not None or check.coordinate_transform is not None
+                    or check.reduction != reduction):
+                raise ValueError(
+                    f"the {mode!r} optimizer backend can't apply convergence check {check} "
+                    f"(criteria {criteria}, reduction {check.reduction!r}); it only supports a single absolute "
+                    f"'grad_max' criterion with {reduction!r} reduction"
+                )
+        elif thresh is None:
+            raise ValueError(f"the evaluator's convergence check {check} has no 'grad_max' threshold for the {mode!r} backend; pass tol")
+        if mode == 'scipy':
+            return dict(tol=thresh * bohr)  # Hartree / distance unit
+        return dict(tol=thresh * UnitsData.convert("Hartrees", "ElectronVolts") * UnitsData.convert("Angstroms", "BohrRadius"))
 
     # @classmethod
     # def get_evaluators(cls):
@@ -2243,9 +2407,10 @@ class EnergyEvaluator(PropertyEvaluator):
         """
         from McUtils.ExternalPrograms import PysisCalculator
 
+        # evaluate_term returns the backend's own units, so convert from property_units
         calc = PysisCalculator(self.evaluate_term,
                                distance_units=self.distance_units,
-                               energy_units=self.target_property_units,
+                               energy_units=self.property_units,
                                batched_orders=self.batched_orders,
                                **etc)
         calc = self._modify_pysis_calc(calc,
@@ -2354,6 +2519,27 @@ class EnergyEvaluator(PropertyEvaluator):
         :rtype: callable
         """
         return self.minimizer_function_by_order(1, allow_fd=True, **opts)
+    def minimizer_func_and_jacobian(self, **opts):
+        """
+        A `(coords, mask) -> (energies, gradients)` function (Hartrees, gradients per `distance_units`)
+        that gets both from one `evaluate_term` call, for evaluators whose backend returns every
+        derivative order in one batched call (`batched_orders`) with an analytic gradient.
+        Otherwise `None`: the energy and gradient functions are then called separately.
+
+        :param opts: extra options forwarded to `evaluate_term`
+        :type opts: dict
+        :return: the combined function, or `None`
+        :rtype: callable | None
+        """
+        if not (self.batched_orders and self.analytic_derivative_order >= 1):
+            return None
+        conv = UnitsData.convert(self.property_units, "Hartrees")
+
+        def func_and_jacobian(crd, _):
+            res = self.evaluate_term(crd.reshape(1, -1, 3), 1, **opts)
+            return res[0] * conv, res[1] * conv
+
+        return func_and_jacobian
     def minimizer_hessian(self, **opts):
         """
         **LLM Docstring**
@@ -2632,8 +2818,8 @@ class EnergyEvaluator(PropertyEvaluator):
         # generate_rotation=False,
         # dtype='float64',
         orthogonal_directions=None,
-        convergence_metric=None,
-        tol=1e-8,
+        convergence_check=None,
+        tol=None,
         max_iterations=25,
         damping_parameter=None,
         damping_exponent=None,
@@ -2947,6 +3133,7 @@ class EnergyEvaluator(PropertyEvaluator):
                            return_trajectory=False,
                            initialization_function=None,
                            line_search_step=None,
+                           internal_coordinates=False,
                            **opts
                            ):
         """
@@ -2987,7 +3174,7 @@ class EnergyEvaluator(PropertyEvaluator):
             # dtype='float64',
             orthogonal_directions,
             orthogonal_projection_generator,
-            convergence_metric,
+            convergence_check,
             tol,
             max_iterations,
             damping_parameter,
@@ -3011,7 +3198,7 @@ class EnergyEvaluator(PropertyEvaluator):
                 # dtype='float64',
                 "orthogonal_directions",
                 "orthogonal_projection_generator",
-                "convergence_metric",
+                "convergence_check",
                 "tol",
                 "max_iterations",
                 "damping_parameter",
@@ -3035,7 +3222,13 @@ class EnergyEvaluator(PropertyEvaluator):
         if optimizer_settings is None:
             optimizer_settings = {}
 
-        #TODO: let evaluations cache results when batched
+        # energy and gradient from one backend call where the backend batches orders
+        # and neither function was supplied or modified by the caller
+        func_and_jacobian = (
+            self.minimizer_func_and_jacobian(**fopts)
+            if func is None and jacobian is None and gradient_modification_function is None else
+            None
+        )
         if func is None:
             func = self.minimizer_func(**fopts)
         if jacobian is None:
@@ -3297,6 +3490,7 @@ class EnergyEvaluator(PropertyEvaluator):
                     ]
 
             scipy_meth = 'bfgs' if method=='quasi-newton' else method
+            tol = self.get_external_convergence_options('scipy', convergence_check, tol, method=scipy_meth)['tol']
             if 'bfgs' in scipy_meth or scipy_meth in {'cg'}:
                 min_ops['gtol'] = tol
                 # min_ops['ftol'] = 0
@@ -3363,7 +3557,7 @@ class EnergyEvaluator(PropertyEvaluator):
                         new_fval = f(xk + alpha * pk, *args)
                         return alpha, 1, 0, new_fval, old_fval, None
                     _optimize.line_search_wolfe1 = _find_max_displacement_step
-                min = minimize(sfunc,
+                min_result = minimize(sfunc,
                                coords.flatten(),
                                method=scipy_meth,
                                tol=tol,
@@ -3378,14 +3572,15 @@ class EnergyEvaluator(PropertyEvaluator):
                 if not line_search:
                     _optimize.line_search_wolfe1 = old_wolfe
             if return_trajectory:
-                return min.success, (
-                    min.x.reshape(coords.shape),
+                return min_result.success, (
+                    min_result.x.reshape(coords.shape),
                     [t.reshape(coords.shape) for t in traj],
-                ), min
+                ), min_result
             else:
-                return min.success, min.x.reshape(coords.shape), min
+                return min_result.success, min_result.x.reshape(coords.shape), min_result
         elif mode == 'ase':
             from McUtils.ExternalPrograms import ASEMolecule
+            tol = self.get_external_convergence_options('ase', convergence_check, tol)['tol']
             # calc = self.to_ase()
 
             if orthogonal_projection_generator is None:
@@ -3438,6 +3633,7 @@ class EnergyEvaluator(PropertyEvaluator):
                 new_opt = (cond, (coords, traj_data), d)
             return new_opt
         elif mode == 'pysis':
+            pysis_convergence = self.get_external_convergence_options('pysis', convergence_check, tol)
             from McUtils.ExternalPrograms import run_pysisyphus, prep_pysis_images, patch_pysis_logging
             # calc = self.to_ase()
             patch_pysis_logging()
@@ -3472,6 +3668,7 @@ class EnergyEvaluator(PropertyEvaluator):
             )
             geom.set_calculator(calc)
             use_max_for_error = opts.pop('use_max_for_error', None)
+            use_max_for_error = pysis_convergence.pop('use_max_for_error', use_max_for_error)
             if method == 'ts':
                 method, optimizer = method, None
                 opts['images'] = [geom]
@@ -3487,9 +3684,9 @@ class EnergyEvaluator(PropertyEvaluator):
                 optimizer=optimizer,
                 max_cycles=max_iterations,
                 max_step=max_displacement,
-                tol=tol,
                 use_max_for_error=use_max_for_error,
                 return_logs=return_trajectory,
+                **pysis_convergence,
                 logger=logger,
                 **opts
             )
@@ -3537,15 +3734,28 @@ class EnergyEvaluator(PropertyEvaluator):
                         'restart_interval': restart_interval,
                         'line_search': line_search,
                     }
+                if func_and_jacobian is not None:
+                    method['func_and_jacobian'] = func_and_jacobian
                 method = {k:v for k,v in method.items() if v is not None}
                 method = dict(method, **optimizer_settings)
+            if internal_coordinates:
+                # The internal-coordinate state mixes distances and angles, so it can't be put in atomic units:
+                # without an explicit tol or check this keeps the legacy max |gradient| < 1e-8 test.
+                if convergence_check is not None:
+                    raise ValueError("convergence checks are not yet supported for internal-coordinate optimizations; pass tol")
+                check = nput.ConvergenceCheck.from_legacy(
+                    nput.ConvergenceCheck.legacy_tolerance if tol is None else tol,
+                    opts.get('use_max_for_error', True)
+                )
+            else:
+                check = self.get_convergence_check(convergence_check, tol=tol,
+                                                   use_max_for_error=opts.get('use_max_for_error', True))
             opt_data = iterative_step_minimize(
                 coords.flatten(),
                 method,
                 unitary=unitary,
                 orthogonal_directions=orthogonal_directions,
-                convergence_metric=convergence_metric,
-                tol=tol,
+                convergence_check=check,
                 function=func,
                 max_iterations=max_iterations,
                 max_displacement=max_displacement,
@@ -3648,6 +3858,7 @@ class EnergyEvaluator(PropertyEvaluator):
                                                                                 convert_modification_distances=False,
                                                                                 initialization_function=initialization_function,
                                                                                 return_trajectory=return_trajectory,
+                                                                                internal_coordinates=True,
                                                                                 **opts
                                                                                 )
                 coords = self.unembed_coords(opt_coords)
@@ -4098,6 +4309,7 @@ class ElectronicStructureBackendEvaluator:
     _evaluator_option_names = frozenset([
         'embedding', 'permutation', 'use_internals', 'strip_embedding', 'flatten_internals',
         'reembed_cartesians', 'supports_internals', 'analytic_derivative_order', 'batched_orders',
+        'convergence_check',
     ])
 
     def __init__(self, atoms=None, *backend_args, backend=None, **opts):

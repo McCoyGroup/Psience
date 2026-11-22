@@ -3128,9 +3128,10 @@ class Molecule(AbstractMolecule):
             **optimizer_opts
         )
         if not opt:
-            msg = 'failed to optimize molecule (not converged in max_iterations={} at tol={})'.format(
+            msg = 'failed to optimize molecule (not converged in max_iterations={} with {})'.format(
                 max_iterations if max_iterations is not None else evaluator.optimizer_defaults['max_iterations'],
-                tol if tol is not None else evaluator.optimizer_defaults['tol']
+                'tol={}'.format(tol) if tol is not None else
+                    'convergence check {}'.format(optimizer_opts.get('convergence_check') or evaluator.get_convergence_check())
             )
             if logger is not None:
                 logger = Logger.lookup(logger)

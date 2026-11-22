@@ -59,10 +59,8 @@ fi
 
 if [[ "$build_stubs" == "true" ]]; then
   if [[ "$branch" == "master" ]]; then
-    # build stubs and push
-    PYTHONPATH=/home python3 Psience/ci/build_stubs.py
-    cp -r Psience/ci/stubs Psience/
-    rm -rf Psience/ci/stubs
+    # Refresh the final generated tree directly.
+    PYTHONPATH=/home python3 Psience/ci/build_stubs.py --target Psience/stubs
 #    rm McUtils/ci/docs/_config.yml
 #    cd McUtils
 #    git add -A

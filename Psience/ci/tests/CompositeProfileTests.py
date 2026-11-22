@@ -140,8 +140,7 @@ class CompositeProfileTests(unittest.TestCase):
 
     def test_reaction_wrapper_uses_the_existing_dispatch(self):
         CompositeProfileGenerator.register_pipeline('test-reaction-pipeline', ['test-record'])
-        reaction = Reaction([self.reactant], [self.product], align=False,
-                            use_product_structure=False, fragment_expansion_method=None)
+        reaction = Reaction([self.reactant], [self.product])
         generator = reaction.get_profile_generator('test-reaction-pipeline')
         self.assertIsInstance(generator, CompositeProfileGenerator)
         self.assertEqual(len(generator.generate()), 2)

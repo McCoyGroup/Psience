@@ -853,7 +853,7 @@ class BondingProperties:
         :rtype:
         """
 
-        cons = np.array([x[:2] for x in bonds])
+        cons = np.array([x[:2] for x in bonds], dtype=int).reshape(-1, 2) # no bonds (e.g. separated ions) gives (0, 2)
         adj = sp.csr_matrix(
             (np.ones((len(bonds),)), (cons[:, 0], cons[:, 1])),
             (len(atoms), len(atoms))

@@ -414,6 +414,24 @@ class ExpansionTerms:
         """
         raise NotImplementedError("base class")
 
+    @staticmethod
+    def _check_derivative_order(order, available_order, *, name, offset):
+        """Check an explicit expansion order before transforming derivatives."""
+        required_order = order + offset
+        if required_order > available_order:
+            advice = "Supply the missing derivatives."
+            if available_order >= offset:
+                advice = (
+                    "Supply the missing derivatives or set expansion_order={{'{}': {}}} "
+                    "to omit higher {} terms while retaining the requested perturbation order."
+                ).format(name, available_order - offset, name)
+            raise PerturbationTheoryException(
+                "{} expansion order {} requires derivatives through order {}, "
+                "but the supplied {} derivatives stop at order {}. {}".format(
+                    name.capitalize(), order, required_order, name, available_order, advice
+                )
+            )
+
     def get_term(self, t):
         """
         Provides the term at order `t`
@@ -2171,6 +2189,9 @@ class PotentialTerms(ExpansionTerms):
         :rtype: list[np.ndarray]
         """
 
+        if order is not None and not self.allow_higher_potential_terms:
+            self._check_derivative_order(order, len(self.v_derivs), name='potential', offset=2)
+
         if self._check_mode_terms():
             return self.v_derivs[1:]
 
@@ -3613,6 +3634,9 @@ class DipoleTerms(ExpansionTerms):
         :return: the per-Cartesian-component dipole expansion terms
         :rtype: list
         """
+
+        if order is not None:
+            self._check_derivative_order(order, len(self.derivs) - 1, name='dipole', offset=1)
 
         if logger is None: logger = self.logger
         with logger.block(tag='calculating dipole derivatives'):

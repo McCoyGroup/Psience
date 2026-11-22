@@ -148,6 +148,25 @@ class IRCProfileGenerator(ProfileGenerator):
     GS2 is the default; ``method='gradient-following'`` selects Euler--Heun.
     Step-finder and runner settings can be supplied separately, matching the
     existing reaction optimizer interface.
+
+    Convergence comes from the energy evaluator (``get_convergence_check``):
+    the endpoint test is the evaluator's check (or ``convergence_check``),
+    applied to the mass-weighted state converted to Cartesian atomic units,
+    and the GS2 corrector uses ``check.residual_check`` of it, with its floor
+    at the check's ``grad_max`` threshold (``correction_quantity='grad_rms'``
+    to use the RMS threshold) and ``correction_relative_tolerance`` (1e-3)
+    times the gradient norm at the start of each step. A legacy ``tol``
+    instead gives the old mass-weighted max-gradient test, with
+    ``correction_tolerance = min(1e-8, tol / 10)``.
+
+    When the IRC starts from the saddle along its Hessian's imaginary mode, GS2
+    is given that mass-weighted, projected Hessian as ``initial_hessian``. The
+    corrector carries it along each branch, updating it from the gradients it
+    evaluates, and uses it to start and precondition every corrector solve,
+    which keeps the corrector's cost independent of the stiffness of the
+    surface. ``step_finder_options=dict(initial_hessian=None)`` turns this off;
+    ``hessian_update`` selects the update (``'bofill'``; ``None`` holds the
+    Hessian fixed).
     """
     profile_type = 'irc'
     default_method = 'gs2'
@@ -207,6 +226,16 @@ class IRCProfileGenerator(ProfileGenerator):
             # returns Hartree/Bohr derivatives regardless of those input units.
             value = np.asarray(energy_evaluator.evaluate(points, order=[order])[0])
             return value.reshape(coords.shape[:-1] + (coords.shape[-1],) * order)
+        return evaluate
+
+    def _value_and_gradient(self, energy_evaluator):
+        """Like `_derivative` for orders 0 and 1 together, from one evaluator call"""
+        def evaluate(coords, mask):
+            points = coords.reshape(coords.shape[:-1] + (-1, 3))
+            points = points * UnitsData.convert('BohrRadius', energy_evaluator.distance_units)
+            value, gradient = energy_evaluator.evaluate(points, order=[0, 1])[:2]
+            return (np.asarray(value).reshape(coords.shape[:-1]),
+                    np.asarray(gradient).reshape(coords.shape))
         return evaluate
 
     def _masses(self, molecule):
@@ -285,10 +314,72 @@ class IRCProfileGenerator(ProfileGenerator):
                 raise ValueError("nonfinite gradient during IRC generation")
             return values
 
+        cartesian_value_and_gradient = self._value_and_gradient(energy_evaluator)
+
+        def potential_and_gradient(q, mask):
+            # one evaluator call where the step finders need both at the same points
+            points = q / root_mass
+            values, grads = cartesian_value_and_gradient(points, mask)
+            grads = grads / root_mass
+            if projector is not None:
+                grads = (grads[:, np.newaxis, :] @ projector(points)).reshape(grads.shape)
+            if not np.all(np.isfinite(values)):
+                raise ValueError("nonfinite energy during IRC generation")
+            if not np.all(np.isfinite(grads)):
+                raise ValueError("nonfinite gradient during IRC generation")
+            return values, grads
+
         initial_step = options.pop('initial_step')
         saddle_tolerance = options.pop('saddle_tolerance', 1e-4)
         eigenvalue_tolerance = options.pop('eigenvalue_tolerance', 1e-8)
-        options.setdefault('tol', 1e-6)
+        legacy_tol = options.pop('tol', None)
+        convergence_check = options.pop('convergence_check', None)
+        correction_quantity = options.pop('correction_quantity', 'grad_max')
+        correction_relative_tolerance = options.pop('correction_relative_tolerance', 1e-3)
+        use_max_for_error = options.get('use_max_for_error', True)
+
+        def mass_weighted_to_atomic_units(state):
+            # q = sqrt(m) x with x in Bohr: gradients scale by sqrt(m), steps by 1/sqrt(m)
+            state = dict(state)
+            for key in ('gradient', 'residual', 'initial_gradient'):
+                if state.get(key) is not None:
+                    state[key] = np.asarray(state[key]) * root_mass
+            if state.get('step') is not None:
+                state['step'] = np.asarray(state['step']) / root_mass
+            return state
+
+        if legacy_tol is not None:
+            check = energy_evaluator.get_convergence_check(convergence_check, tol=legacy_tol,
+                                                           use_max_for_error=use_max_for_error)
+            stationary_tolerance = (legacy_tol if use_max_for_error else legacy_tol / np.sqrt(len(coords)))
+            correction_defaults = dict(correction_tolerance=min(1e-8, legacy_tol / 10))
+
+            def seed_is_stationary(seed_gradient):
+                seed_error = (np.max(np.abs(seed_gradient)) if use_max_for_error
+                              else np.linalg.norm(seed_gradient))
+                return seed_error < legacy_tol
+        else:
+            check = energy_evaluator.get_convergence_check(convergence_check,
+                                                           state_transform=mass_weighted_to_atomic_units)
+            gradient_threshold = check.gradient_threshold('grad_max')
+            if gradient_threshold is None:
+                gradient_threshold = check.gradient_threshold('grad_rms')
+            # GS2/Euler--Heun stop following at a stationary point; bound the
+            # mass-weighted components so the Cartesian threshold holds
+            stationary_tolerance = (1e-8 if gradient_threshold is None
+                                    else gradient_threshold / np.max(root_mass))
+            correction_defaults = {}
+            if self.profile_type == 'irc' and method == 'gs2':
+                correction_defaults = dict(correction_check=check.residual_check(
+                    rel=correction_relative_tolerance, quantity=correction_quantity
+                ))
+
+            def seed_is_stationary(seed_gradient):
+                if gradient_threshold is None:
+                    return False
+                cartesian = mass_weighted_to_atomic_units(dict(gradient=seed_gradient))['gradient']
+                return np.max(np.abs(cartesian)) < gradient_threshold
+        options['convergence_check'] = check
         options.setdefault('max_iterations', 500)
         options.setdefault('prevent_oscillations', False)
         if not isinstance(options['max_iterations'], (int, np.integer)) or options['max_iterations'] < 1:
@@ -305,16 +396,23 @@ class IRCProfileGenerator(ProfileGenerator):
             finder_options.setdefault('step_size', self.step_size)
             keys = ['step_size', 'min_step', 'max_backtracks']
             if method == 'gs2':
-                keys += ['correction_tolerance', 'max_correction_iterations',
-                         'correction_method', 'correction_options']
-                finder_options.setdefault('correction_tolerance', min(1e-8, options['tol'] / 10))
+                keys += ['correction_tolerance', 'correction_check', 'max_correction_iterations',
+                         'correction_method', 'correction_options', 'accept_noise_limited',
+                         'noise_backtracks', 'noise_improvement', 'noise_margin', 'stall_window',
+                         'initial_hessian', 'hessian_update']
             else:
                 keys += ['integration_tolerance']
             finder_options.update({key: options.pop(key) for key in keys if key in options})
-            finder_options['gradient_tolerance'] = (
-                options['tol'] if options.get('use_max_for_error', True)
-                else options['tol'] / np.sqrt(len(coords))
-            )
+            if method == 'gs2' and not ('correction_tolerance' in finder_options or 'correction_check' in finder_options):
+                finder_options.update(correction_defaults)
+            finder_options['gradient_tolerance'] = stationary_tolerance
+            if legacy_tol is None and 'gradient_check' not in finder_options:
+                # stop stepping only where all of the endpoint check's gradient criteria pass,
+                # so a branch can't idle at a point the check rejects
+                try:
+                    finder_options['gradient_check'] = check.gradient_check()
+                except ValueError:
+                    pass
         elif 'step_size' in options:
             raise ValueError("QRC uses ordinary minimizer settings; step_size applies to IRC methods")
         else:
@@ -324,6 +422,7 @@ class IRCProfileGenerator(ProfileGenerator):
         q0 = coords[np.newaxis] * root_mass
         start_energy = potential(q0, None)
         mode = None
+        hessian = None
         if start_from_saddle:
             if np.max(np.abs(gradient(q0, None))) > saddle_tolerance:
                 raise ValueError("IRC saddle start is not stationary within saddle_tolerance")
@@ -351,6 +450,9 @@ class IRCProfileGenerator(ProfileGenerator):
             if not np.all(np.isfinite(mode)) or norm <= np.finfo(float).eps:
                 raise ValueError("initial_direction must have a nonzero allowed component")
             mode = mode / norm
+        if self.profile_type == 'irc' and method == 'gs2' and hessian is not None:
+            # precondition the corrector with the saddle Hessian (mass-weighted, projected)
+            finder_options.setdefault('initial_hessian', (hessian + hessian.T) / 2)
         branches = {}
         statuses = {}
         signs = [('reverse', -1), ('forward', 1)] if direction == 'both' else [
@@ -361,14 +463,12 @@ class IRCProfileGenerator(ProfileGenerator):
             if mode is not None and np.any(potential(start, None) >= start_energy):
                 raise ValueError("initial IRC displacement must lower the energy; reduce initial_step or refine the saddle/direction")
             if mode is not None:
-                seed_gradient = gradient(start, None)
-                seed_error = (np.max(np.abs(seed_gradient)) if options.get('use_max_for_error', True)
-                              else np.linalg.norm(seed_gradient))
-                if seed_error < options['tol']:
+                if seed_is_stationary(gradient(start, None)):
                     raise ValueError("the displaced seed is still within the stopping tolerance; increase initial_step or tighten tol")
-            spec = dict(finder_options, method=method, func=potential, jacobian=gradient)
-            (endpoint, optimizer_converged, (_, iterations)), trajectory = nput.iterative_step_minimize(
-                start, spec, return_trajectory=True, **options
+            spec = dict(finder_options, method=method, func=potential, jacobian=gradient,
+                        func_and_jacobian=potential_and_gradient)
+            (endpoint, optimizer_converged, (_, iterations), report), trajectory = nput.iterative_step_minimize(
+                start, spec, return_trajectory=True, return_convergence_report=True, **options
             )
             points = [q0[0]]
             if mode is not None:
@@ -380,11 +480,16 @@ class IRCProfileGenerator(ProfileGenerator):
             # The general optimizer's cap can occur after its last update;
             # describe the actual endpoint in the molecular profile metadata.
             endpoint_gradient = gradient(endpoint, None)
-            error = (np.max(np.abs(endpoint_gradient)) if options.get('use_max_for_error', True)
+            error = (np.max(np.abs(endpoint_gradient)) if use_max_for_error
                      else np.linalg.norm(endpoint_gradient))
-            statuses[label] = dict(converged=bool(error < options['tol']),
+            if legacy_tol is not None:
+                branch_converged = bool(error < legacy_tol)
+            else:
+                branch_converged = bool(optimizer_converged and report.converged[0])
+            statuses[label] = dict(converged=branch_converged,
                                    optimizer_converged=optimizer_converged,
-                                   error=float(error), iterations=int(iterations[0]))
+                                   error=float(error), iterations=int(iterations[0]),
+                                   convergence_report=report)
         if direction == 'both':
             path = np.concatenate([branches['reverse'][::-1], branches['forward'][1:]])
             ts_index = len(branches['reverse']) - 1
