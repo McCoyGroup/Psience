@@ -1099,6 +1099,11 @@ class Molecule(AbstractMolecule):
         :rtype: CoordinateSet | None
         """
         return self.embedding.internal_coordinates
+
+    @property
+    def constraint_chart(self):
+        """The fixed intrinsic constraint chart, or None for ordinary internals."""
+        return self.embedding.constraint_chart
     @property
     def redundant_internal_transformation(self):
         """
@@ -3946,7 +3951,7 @@ class Molecule(AbstractMolecule):
             raise ValueError("need internal coordinates to generate analytic model")
 
         internals = self.internals
-        if internals['zmatrix'] is None or internals['conversion'] is not None:
+        if internals['zmatrix'] is None or internals['conversion'] is not None or internals.get('constraints') is not None:
             raise ValueError("only plain Z-matrix coordinate specs currently supported")
 
         eq_vals = self.internal_coordinates
@@ -6604,12 +6609,15 @@ class Molecule(AbstractMolecule):
         ics = mol.internal_coordinates
         if ics is None:
             raise ValueError("can't write ZMatrix without internal coordinates")
-        if 'ZMatrix' not in mol.internal_coordinates.system.name:
-            raise ValueError(f"{mol.internal_coordinates.system} isn't a Z-matrix coordinate system")
+        constrained = mol.embedding.constrained_coordinate_system
+        if constrained is not None:
+            ics = ics.convert(constrained.base_system)
+        if not isinstance(ics.system, coordops.ZMatrixCoordinateSystem):
+            raise ValueError(f"{ics.system} isn't a Z-matrix coordinate system")
 
         return format_zmatrix_string(
             mol.atoms,
-            mol.internal_coordinates,
+            ics,
             ordering=mol.internals.get('zmatrix'),
             units=units,
             float_fmt=float_fmt,

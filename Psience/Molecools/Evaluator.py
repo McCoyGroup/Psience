@@ -298,7 +298,7 @@ class MolecularEvaluator:
                 if strip_embedding:
                     ecs = self.embedding.embedding_coords
                     ntot = np.prod(base_coords.shape[base_dim:], dtype=int)
-                    if len(ecs) > 0 and new_disps.shape[-1] < ntot:
+                    if ecs is not None and len(ecs) > 0 and new_disps.shape[-1] < ntot:
                         rem_coords = np.setdiff1d(np.arange(ntot), ecs)
                         which = rem_coords[expansion_active_positions,]
                     else:
@@ -308,7 +308,7 @@ class MolecularEvaluator:
             elif strip_embedding:
                 ecs = self.embedding.embedding_coords
                 ntot = np.prod(base_coords.shape[base_dim:], dtype=int)
-                if len(ecs) > 0 and new_disps.shape[-1] < ntot:
+                if ecs is not None and len(ecs) > 0 and new_disps.shape[-1] < ntot:
                     rem_coords = np.setdiff1d(np.arange(ntot), ecs)
                     which = rem_coords
                 else:
@@ -324,8 +324,9 @@ class MolecularEvaluator:
                 displacements = new_disps
         elif strip_embedding:
             ecs = self.embedding.embedding_coords
-            all_coords = np.arange(len(self.embedding.masses) * 3)
-            which = np.setdiff1d(all_coords, ecs)[which,]
+            if ecs is not None and len(ecs):
+                all_coords = np.arange(len(self.embedding.masses) * 3)
+                which = np.setdiff1d(all_coords, ecs)[which,]
 
         if which is not None:
             if displacements.shape[-1] != len(which):  # displacements provided in atom coordinates
@@ -335,9 +336,10 @@ class MolecularEvaluator:
                 )
             # pad displacements so we can add them together
             if displacements.ndim > 1:
-                for _ in range(displacements.ndim - 1):
+                coordinate_shape = base_coords.shape[base_dim:]
+                for _ in range(displacements.ndim - 1 - base_dim):
                     base_coords = np.expand_dims(base_coords, 0)
-                base_coords = np.broadcast_to(base_coords, displacements.shape[:-1] + base_coords.shape[-2:])
+                base_coords = np.broadcast_to(base_coords, displacements.shape[:-1] + coordinate_shape)
             base_coords = base_coords.copy()
             flat_coords = base_coords.reshape(displacements.shape[:-1] + (-1,))
 
@@ -3678,10 +3680,15 @@ class EnergyEvaluator(PropertyEvaluator):
             else:
                 method, optimizer = 'optimize', method
                 opts['geom'] = geom
+            # Forward native optimizer settings rather than discarding them.
+            pysis_optimizer_settings = optimizer_settings.copy()
+            pysis_out_dir = pysis_optimizer_settings.pop('out_dir', None)
             geom, optimizer, logs = run_pysisyphus(
                 None,
                 method,
                 optimizer=optimizer,
+                optimizer_settings=pysis_optimizer_settings,
+                out_dir=pysis_out_dir,
                 max_cycles=max_iterations,
                 max_step=max_displacement,
                 use_max_for_error=use_max_for_error,

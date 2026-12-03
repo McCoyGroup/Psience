@@ -1757,7 +1757,7 @@ class PysisyphusProfileGenerator(InterpolatingProfileGenerator):
                     out_dir=od
                 )
 
-                generator, _, _ = run_pysisyphus(
+                generator, optimizer, _ = run_pysisyphus(
                     energy_evaluator,
                     method,
                     images=images,
@@ -1775,7 +1775,12 @@ class PysisyphusProfileGenerator(InterpolatingProfileGenerator):
                 pysisyphus.config.OUT_DIR_DEFAULT = cur_od
 
             return [
-                b.modify(coords=i.cart_coords.reshape(-1, 3))
+                b.modify(coords=i.cart_coords.reshape(-1, 3),
+                         meta=dict(b.metadata.get('meta', {}),
+                                   optimized=bool(optimizer.is_converged),
+                                   optimization_method=method,
+                                   optimization_cycles=int(getattr(optimizer, 'cur_cycle', -1)) + 1))
+                    if i is generator else b.modify(coords=i.cart_coords.reshape(-1, 3))
                 for n,(b,i) in enumerate(zip(base_images, images))
                 if n not in eliminated_nodes
             ]

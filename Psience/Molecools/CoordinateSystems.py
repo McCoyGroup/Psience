@@ -14,7 +14,7 @@ from McUtils.Coordinerds import (
     ZMatrixCoordinates, CartesianCoordinates3D, CoordinateSet, CompositeCoordinateSystem,
     GenericInternalCoordinateSystem, GenericInternalCoordinates,
     CartesianToGICSystemConverter, GICSystemToCartesianConverter,
-    PrimitiveCoordinatePicker, RedundantCoordinateGenerator
+    PrimitiveCoordinatePicker, RedundantCoordinateGenerator, ZMatrixCoordinateConversion
 )
 
 from ..Modes import NormalModes
@@ -239,12 +239,12 @@ class MolecularEmbedding:
             :rtype: tuple
             """
             vals = f(*args, **kwargs)
-            if not isinstance(vals, np.ndarray):
+            if isinstance(vals, tuple) and len(vals) == 2 and isinstance(vals[1], dict):
                 vals, opts = vals
             else:
                 opts = {}
             opts = dict(kwargs, **opts)
-            return vals, opts
+            return np.asarray(vals), opts
 
         return wrapped
 
@@ -263,6 +263,9 @@ class MolecularEmbedding:
         """
         if spec is not None:
             if hasattr(spec, 'items'):
+                spec = dict(spec)
+                if spec.get('converter_options') is not None:
+                    spec['converter_options'] = dict(spec['converter_options'])
                 specs = spec.get('specs')
                 if specs is None:
                     try:
@@ -400,6 +403,9 @@ class MolecularEmbedding:
         inverse = opts.pop('inverse', None)
         jacobian = opts.pop('jacobian', None)
         inverse_jacobian = opts.pop('inverse_jacobian', None)
+        constraints = opts.pop('constraints', None)
+        constraint_options = opts.pop('constraint_options', {})
+        constraint_reference = opts.pop('constraint_reference', None)
         if specs is not None:
             ints = MolecularGenericInternalCoordinateSystem(masses, coords, specs=specs, **opts)
             ints.registered_converters = (
@@ -441,6 +447,24 @@ class MolecularEmbedding:
                 # for conv in zms.registered_converters:
                 #     conv.register()
             coords = coords.convert(zms)
+        if constraints is not None:
+            if zmatrix is None:
+                raise ValueError('a constrained molecular chart requires a complete Z-matrix')
+            if constraint_reference is None:
+                constraint_reference = np.asarray(coords).reshape((-1,) + coords.shape[-2:])[0].copy()
+                spec['constraint_reference'] = constraint_reference
+            # Keep the original intrinsic reference, but bind the six rigid-frame
+            # entries to this molecule's current embedding. Copying a displaced
+            # molecule must not rebase the free labels or reuse an obsolete frame.
+            reference_values = np.array(constraint_reference, copy=True)
+            embedding = MolecularZMatrixCoordinateSystem.embedding_coords
+            current = np.asarray(coords).reshape((-1,) + coords.shape[-2:])[0]
+            reference_values.ravel()[embedding] = current.ravel()[embedding]
+            reference = CoordinateSet(reference_values, coords.system,
+                                      converter_options=coords.converter_options)
+            constrained = ZMatrixCoordinateConversion(zmatrix).as_coordinate_system(
+                reference, constraints, base_system=coords.system, **constraint_options)
+            coords = coords.convert(constrained)
         if conversion is not None:
             conv = CompositeCoordinateSystem.register(
                 coords.system,
@@ -867,7 +891,7 @@ class MolecularEmbedding:
                     new_jacs = [
                         # x.squeeze() if isinstance(x, np.ndarray) else x
                         x
-                        for x in intcds.jacobian(carts, max_jac,
+                        for x in intcds.jacobian(carts, jacs,
                                                  # odd behaves better
                                                  mesh_spacing=mesh_spacing,
                                                  stencil=stencil,
@@ -1022,7 +1046,8 @@ class MolecularEmbedding:
                                                   all_numerical=all_numerical,
                                                   analytic_deriv_order=analytic_deriv_order,
                                                   converter_options=converter_options,
-                                                  parallelizer=par
+                                                  parallelizer=par,
+                                                  **fd_opts
                                                   )
                         ]
             return new_jacs
@@ -1038,6 +1063,21 @@ class MolecularEmbedding:
         :rtype: np.ndarray | None
         """
         return self._get_embedding_coords()
+
+    @property
+    def constrained_coordinate_system(self):
+        """The bound constrained composite, including below custom composites."""
+        system = self.internal_coordinates.system if self.internal_coordinates is not None else None
+        while system is not None:
+            if hasattr(system, 'constraint_chart'):
+                return system
+            system = getattr(system, 'base_system', None)
+        return None
+
+    @property
+    def constraint_chart(self):
+        system = self.constrained_coordinate_system
+        return None if system is None else system.constraint_chart
     def _get_embedding_coords(self):
         """
         **LLM Docstring**
@@ -1047,6 +1087,8 @@ class MolecularEmbedding:
         :return: the embedding-coordinate indices, or `None` if neither source defines them
         :rtype: np.ndarray | None
         """
+        if self.constraint_chart is not None:
+            return None
         try:
             embedding = self.internal_coordinates.system.embedding_coords
         except AttributeError:
@@ -1084,12 +1126,14 @@ class MolecularEmbedding:
         """
         if method is None:
             int_sys = self.internal_coordinates.system
-            if isinstance(int_sys, GenericInternalCoordinateSystem):
+            if isinstance(int_sys, GenericInternalCoordinateSystem) or self.constraint_chart is not None:
                 method = 'classic'
             else:
                 method = self.cartesian_by_internals_method
 
         if method == 'fast':
+            if self.constraint_chart is not None:
+                raise ValueError('constrained molecular coordinates require their explicit inverse; use method="classic"')
             if reembed:
                 if coords is None:
                     if strip_embedding:
@@ -2862,6 +2906,15 @@ class MolecularZMatrixToCartesianConverter(CoordinateSystemConverter):
         n_atoms = len(masses)
         if embedding_masses is None:
             embedding_masses = masses
+        coordinate_expansion = None
+        if return_derivs and not kwargs.get('use_direct_expansions', False):
+            degree = kwargs.get('order')
+            degree = (int(return_derivs) if return_derivs is not True else 1) if degree is None else degree
+            if not isinstance(degree, (int, np.integer)):
+                degree = max(degree)
+            size = n_coords * 3
+            coordinate_expansion = [np.broadcast_to(np.eye(size), (n_sys, size, size)).reshape(
+                (n_sys, size, n_coords, 3))] + [0] * (degree - 1)
         if n_coords != n_atoms + 2:
             # means we already added the embedding
             if n_coords != n_atoms:
@@ -2912,6 +2965,8 @@ class MolecularZMatrixToCartesianConverter(CoordinateSystemConverter):
             extra_coords[..., 1, 1] = extra_angles
 
             coords = np.concatenate([extra_coords, coords], axis=-2)
+            if coordinate_expansion is not None:
+                coordinate_expansion[0] = np.pad(coordinate_expansion[0], ((0,0), (0,0), (2,0), (0,0)))
             if ordering is not None:
                 ordering = np.array(ordering, dtype=int).reshape(-1, 4)
                 ordering = ordering + 3
@@ -2923,7 +2978,7 @@ class MolecularZMatrixToCartesianConverter(CoordinateSystemConverter):
             #      if c is None]
             # )
             # if spec is None:
-            if return_derivs:
+            if return_derivs and kwargs.get('use_direct_expansions', False):
                 internals = McUtils.Coordinerds.extract_zmatrix_internals(ordering)
                 if not strip_embedding:
                     spec = McUtils.Coordinerds.InternalSpec(
@@ -2964,6 +3019,7 @@ class MolecularZMatrixToCartesianConverter(CoordinateSystemConverter):
                                                                      return_derivs=return_derivs and not refuse_derivs,
                                                                      masses=embedding_masses,
                                                                      spec=spec,
+                                                                     coordinate_expansion=coordinate_expansion,
                                                                      **kwargs)
 
         if isinstance(res, tuple):

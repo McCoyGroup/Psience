@@ -313,7 +313,11 @@ class AIMNet2Backend(ElectronicStructureBackend):
                 "set `multiplicity` on the molecule (`mol.spin`) or pass `multiplicity=` explicitly"
             )
 
-        data = self.model.prepare_input(arg_dict)
+        external_runner = getattr(self.model, '_run_external_modules', None)
+        if external_runner is None:
+            data = self.model.prepare_input(arg_dict)
+        else:
+            data = self.model.prepare_input(arg_dict, hessian=bool(keep_graph or hessian))
         if hessian and data['mol_idx'][-1] > 0:
             raise NotImplementedError('higher-derivative calculation is not supported for multiple molecules')
         data = self.model.set_grad_tensors(data,
@@ -329,9 +333,12 @@ class AIMNet2Backend(ElectronicStructureBackend):
         # Recent AIMNet2 models leave Coulomb and DFTD3 corrections in
         # calculator-owned modules rather than the Torch model itself.
         # Match AIMNet2Calculator.eval before taking energy derivatives.
-        if hasattr(self.model, '_run_external_modules'):
-            data, external_terms = self.model._run_external_modules(
-                data, forces=forces or hessian, stress=False, hessian=hessian
+        if external_runner is not None:
+            data, external_terms = external_runner(
+                data,
+                forces=bool(keep_graph or forces or hessian),
+                stress=False,
+                hessian=bool(keep_graph or hessian)
             )
             opts['coulomb_terms'] = external_terms
         data = self.model.get_derivatives(

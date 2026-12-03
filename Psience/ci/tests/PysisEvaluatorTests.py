@@ -7,6 +7,10 @@ Each check compares the calculator's energy, forces and Hessian at a geometry gi
 import importlib.util
 import inspect
 import unittest
+import tempfile
+from types import SimpleNamespace
+from unittest import mock
+import McUtils.ExternalPrograms as external
 
 import numpy as np
 from numpy.testing import assert_allclose
@@ -71,6 +75,31 @@ class PysisEvaluatorTests(unittest.TestCase):
         ev = mol.get_energy_evaluator("rdkit")
         coords = np.asarray(mol.coords) * UnitsData.convert("BohrRadius", ev.distance_units)
         self.check(ev, coords, list(mol.atoms), hessian=False)
+
+
+
+    def test_pysis_native_optimizer_settings_are_forwarded(self):
+        ev = _evaluators.PotentialFunctionEnergyEvaluator(anharmonic,
+            distance_units="BohrRadius", energy_units="Hartrees", analytic_derivative_order=2)
+        mol = Molecule(["H"] * 3, X0, energy_evaluator=ev)
+        ev.atoms = mol.atoms  # atomic metadata supplied by molecular backends
+        with tempfile.TemporaryDirectory() as work:
+            settings = dict(thresh="gau_tight", hessian_init="calc", hessian_recalc=7,
+                            max_force_only=False, out_dir=work)
+            original = settings.copy()
+            def run(*args, **kwargs):
+                self.assertEqual(kwargs["out_dir"], work)
+                self.assertEqual(kwargs["optimizer_settings"],
+                                 {k: v for k, v in original.items() if k != "out_dir"})
+                return kwargs["geom"], SimpleNamespace(is_converged=True), None
+            with mock.patch.object(external, "run_pysisyphus", side_effect=run) as runner:
+                result = mol.optimize(mode="pysis", method="rfo", tol=1e-5,
+                                      optimizer_settings=settings, reembed=False)
+            self.assertEqual(runner.call_count, 1)
+            self.assertEqual(settings, original)
+            self.assertTrue(result.metadata["meta"]["optimized"])
+
+
 
 
 if __name__ == "__main__":
