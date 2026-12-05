@@ -8,6 +8,7 @@ footer_text: >-
   Brought to you by the McCoy Group at the University of Washington
 #sitemap_depth: 2
 links:
+{demo_link}
   - url: https://sites.uw.edu/mccoygrp/
     title: Group Website
   - url: https://github.com/McCoyGroup/Psience

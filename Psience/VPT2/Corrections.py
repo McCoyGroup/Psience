@@ -23,9 +23,286 @@ __all__ = [
     "AnalyticPerturbationTheoryCorrections",
     "BasicAPTCorrections",
     "PerturbationTermOrder",
-    "AnalyticTermContributions"
+    "AnalyticTermContributions",
+    "WignerPropertySeries"
 ]
 
+
+def _dense_block(x):
+    if isinstance(x, (int, float, np.integer, np.floating)):
+        return x
+    if hasattr(x, 'asarray'):
+        x = x.asarray()
+    elif hasattr(x, 'toarray'):
+        x = x.toarray()
+    return np.asarray(x)
+
+
+def _wigner_bilinear(left, operator, right):
+    """<left|operator|right> blocks for correction rows (g_l, N) and (g_r, N)."""
+    if isinstance(operator, (int, float, np.integer, np.floating)):
+        return 0 if operator == 0 else operator * _dense_block(_safe_dot(left, right.T))
+    if isinstance(operator, nput.EvaluatedSparseMatrix):
+        return _dense_block(operator.bilinear(left, right.T))
+    return _dense_block(_safe_dot(_safe_dot(left, operator), right.T))
+
+
+def wigner_rayleigh_ritz_series(wavefunctions, operator_expansion, order):
+    """
+    Loewdin-orthonormalized, order-collected Rayleigh-Ritz series of an operator
+    in the span of truncated corrections Y[0..n] (rows = states, cols = basis).
+
+    Returns [O_eff^(0), ..., O_eff^(order)] with
+    O_eff = S^(-1/2) M S^(-1/2), M^(q) = sum_{j+c+i=q} Y[j] O[c] Y[i]^T,
+    S^(q) = sum_{j+i=q} Y[j] Y[i]^T, j, i <= n. Requires S^(0) = 1.
+    """
+    n = len(wavefunctions) - 1
+    size = wavefunctions[0].shape[0]
+    zero = np.zeros((size, size))
+    M = [zero.copy() for _ in range(order + 1)]
+    S = [zero.copy() for _ in range(order + 1)]
+    for j in range(n + 1):
+        for i in range(n + 1):
+            if i + j <= order:
+                S[i + j] += _wigner_bilinear(wavefunctions[j], 1, wavefunctions[i])
+            for c, op in enumerate(operator_expansion):
+                if i + j + c > order:
+                    break
+                if isinstance(op, (int, float, np.integer, np.floating)) and op == 0:
+                    continue
+                M[i + j + c] += _wigner_bilinear(wavefunctions[j], op, wavefunctions[i])
+    if not np.allclose(S[0], np.eye(size)):
+        raise ValueError('zero-order corrections must be orthonormal')
+    root = [np.eye(size)] + [None] * order
+    inverse = [np.eye(size)] + [None] * order
+    for k in range(1, order + 1):
+        # S^(1/2) and its inverse, order by order
+        root[k] = .5 * (S[k] - sum((root[i] @ root[k - i] for i in range(1, k)), zero))
+        inverse[k] = -sum((root[i] @ inverse[k - i] for i in range(1, k + 1)), zero)
+    series = []
+    for k in range(order + 1):
+        block = sum((inverse[p] @ M[q] @ inverse[k - p - q]
+                     for p in range(k + 1) for q in range(k + 1 - p)), zero)
+        series.append((block + block.T) / 2)
+    return series
+
+
+
+class WignerPropertySeries:
+    """
+    Order-collected 2n+1 (Lagrangian) rule for transition moments in the classic
+    (matrix) formalism.
+
+    With trial blocks Psi^ = S^(-1/2) sum_{k<=n} C[k] (Loewdin-orthonormal rows,
+    exact through order n), Rayleigh-Ritz blocks H~ = Psi^ H Psi^T and residuals
+    r = Psi^ H - H~ Psi^ (zero through order n), the transition block between a
+    lower group I and an upper group F is
+
+        M = Psi^_I mu Psi^_F^T - X_I mu Psi^_F^T - <r_F | Z>
+
+    where X_I = S_I^-1 r_I is the lower block's wavefunction error (through
+    order `order`) and Z = S_F^-1 (Psi^_I mu) the upper block's multipliers
+    (through order `order - n - 1`). S solves Q[x H - H~ x] = Q src with x
+    orthogonal to the trial rows. Every coefficient M^(q), q <= 2n+1, is exact;
+    within a resonance block it is exact up to the block's (gauge) rotation,
+    which the Rayleigh-Ritz blocks carry consistently.
+
+    Arrays are stacks of equally sized groups: trial blocks (G, g, N), sources
+    (G, B, g, N) with a batch axis B, and `inds` (G, g) basis positions of each
+    group's zero-order states.
+    """
+
+    def __init__(self, hamiltonians, order, wavefunction_order):
+        self.hamiltonians = [
+            None if (h is None or (isinstance(h, (int, float, np.integer, np.floating)) and h == 0)) else h
+            for h in hamiltonians
+        ]
+        self.order = int(order)
+        self.wavefunction_order = int(wavefunction_order)
+        h0 = self.hamiltonians[0]
+        self.e0 = np.asarray(h0.diagonal()).reshape(-1)
+
+    def _H(self, a):
+        return self.hamiltonians[a] if a < len(self.hamiltonians) else None
+
+    @staticmethod
+    def _apply(op, rows):
+        """rows (..., N) times the symmetric operator `op` (N, N)."""
+        shape = rows.shape
+        flat = rows.reshape(-1, shape[-1])
+        return np.asarray((op @ flat.T).T).reshape(shape)
+
+    def trial(self, corrections):
+        """Loewdin-orthonormal trial series [Psi^(0..order)] from C[0..n], each (G, g, N)."""
+        m, n = self.order, len(corrections) - 1
+        C = corrections
+        G, g = C[0].shape[:2]
+        eye = np.broadcast_to(np.eye(g), (G, g, g))
+        S = [sum(np.einsum('Gin,Gjn->Gij', C[j], C[q - j]) for j in range(max(0, q - n), min(q, n) + 1))
+             for q in range(m + 1)]
+        if not np.allclose(S[0], eye):
+            raise ValueError('zero-order corrections must be orthonormal')
+        root = [eye] + [None] * m
+        inverse = [eye] + [None] * m
+        for k in range(1, m + 1):
+            root[k] = .5 * (S[k] - sum((root[i] @ root[k - i] for i in range(1, k)), np.zeros_like(eye)))
+            inverse[k] = -sum(root[i] @ inverse[k - i] for i in range(1, k + 1))
+        W = [.5 * (w + np.swapaxes(w, -1, -2)) for w in inverse]
+        return [sum(W[p] @ C[q - p] for p in range(max(0, q - n), q + 1)) for q in range(m + 1)]
+
+    def hamiltonian_products(self, trial):
+        """PH[a][b] = Psi^(a) H[b] for a + b <= order."""
+        m = self.order
+        products = []
+        for a in range(m + 1):
+            row = []
+            for b in range(m + 1 - a):
+                h = self._H(b)
+                row.append(None if h is None else self._apply(h, trial[a]))
+            products.append(row)
+        return products
+
+    def effective_hamiltonian(self, trial, products):
+        """H~^(q) = sum_{a+b+c=q} Psi^(a) H[b] Psi^(c)^T, each (G, g, g)."""
+        m = self.order
+        out = []
+        for q in range(m + 1):
+            acc = np.zeros(trial[0].shape[:2] + (trial[0].shape[1],))
+            for a in range(q + 1):
+                for b in range(q - a + 1):
+                    if products[a][b] is not None:
+                        acc = acc + np.einsum('GiN,GjN->Gij', products[a][b], trial[q - a - b])
+            out.append(.5 * (acc + np.swapaxes(acc, -1, -2)))
+        return out
+
+    def residual(self, trial, products, effective):
+        """r^(q) = sum_{a+b=q} Psi^(a) H[b] - sum_s H~^(s) Psi^(q-s), each (G, g, N)."""
+        m = self.order
+        out = []
+        for q in range(m + 1):
+            acc = np.zeros_like(trial[0])
+            for a in range(q + 1):
+                if products[a][q - a] is not None:
+                    acc = acc + products[a][q - a]
+            for s in range(q + 1):
+                acc = acc - effective[s] @ trial[q - s]
+            out.append(acc)
+        return out
+
+    def solve(self, sources, trial, effective, inds, order):
+        """
+        x with Q[x H - H~ x] = Q src and x orthogonal to the trial rows, order by order.
+        `sources`: list of (G, B, g, N) (missing orders are zero); returns orders 0..`order`.
+        """
+        inds = np.asarray(inds)
+        G, g = inds.shape
+        e0 = self.e0
+        den = e0[None, None, :] - e0[inds][:, :, None]
+        np.put_along_axis(den, np.broadcast_to(inds[:, None, :], (G, g, g)), 1., axis=-1)
+        R = 1 / den
+        np.put_along_axis(R, np.broadcast_to(inds[:, None, :], (G, g, g)), 0., axis=-1)
+        zero = np.zeros_like(sources[0])
+        src = [sources[k] if k < len(sources) else zero for k in range(order + 1)]
+        x = []
+        for k in range(order + 1):
+            # project the source onto the trial complement
+            rhs = src[k].copy()
+            for i in range(k + 1):
+                for j in range(k - i + 1):
+                    overlap = np.einsum('GBcN,GaN->GBca', src[i], trial[j])
+                    rhs -= np.einsum('GBca,GaN->GBcN', overlap, trial[k - i - j])
+            for p in range(1, k + 1):
+                h = self._H(p)
+                if h is not None:
+                    rhs -= self._apply(h, x[k - p])
+                rhs += np.einsum('Gcd,GBdN->GBcN', effective[p], x[k - p])
+            xk = rhs * R[:, None]
+            fix = np.zeros(xk.shape[:3] + (g,))
+            for j in range(1, k + 1):
+                fix -= np.einsum('GBcN,GaN->GBca', x[k - j], trial[j])
+            np.put_along_axis(xk, np.broadcast_to(inds[:, None, None, :], xk.shape[:3] + (g,)), fix, axis=-1)
+            x.append(xk)
+        return x
+
+    def block(self, corrections, inds):
+        """Everything one stack of groups contributes: trial, effective blocks, residuals."""
+        trial = self.trial(corrections)
+        products = self.hamiltonian_products(trial)
+        effective = self.effective_hamiltonian(trial, products)
+        residual = self.residual(trial, products, effective)
+        return dict(trial=trial, effective=effective, residual=residual, inds=np.asarray(inds))
+
+    def lower_error(self, lower):
+        """X_I through `order` for a lower stack (the lower states' wavefunction error)."""
+        res = lower['residual']
+        x = self.solve([r[:, None] for r in res], lower['trial'], lower['effective'], lower['inds'], self.order)
+        return [xk[:, 0] for xk in x]
+
+    def moments(self, lower, lower_error, upper, operator_series):
+        """
+        Transition-block series between one lower group (stack of size 1) and a stack
+        of upper groups, for each axis of `operator_series` ([axis][order] -> (N, N)).
+        Returns three lists over q of arrays (axes, G, g_I, g_F): the trial term and
+        the lower- and upper-side corrections (to be subtracted).
+        """
+        m, n = self.order, self.wavefunction_order
+        K = max(m - n - 1, 0)
+        PI, XI = lower['trial'], lower_error
+        PF, rF = upper['trial'], upper['residual']
+        G, gF, N = PF[0].shape
+        gI = PI[0].shape[1]
+        nax = len(operator_series)
+
+        def mu_rows(rows, c, ax):
+            op = operator_series[ax][c] if c < len(operator_series[ax]) else None
+            if op is None or (isinstance(op, (int, float, np.integer, np.floating)) and op == 0):
+                return None
+            return self._apply(op, rows[0])  # (gI, N)
+
+        # A[ax][s] = sum_{a+c=s} Psi^_I(a) mu_c ; B[ax][s] likewise with X_I
+        A = [[None] * (m + 1) for _ in range(nax)]
+        B = [[None] * (m + 1) for _ in range(nax)]
+        for ax in range(nax):
+            for s_ in range(m + 1):
+                acc_a = np.zeros((gI, N))
+                acc_b = np.zeros((gI, N))
+                for c in range(s_ + 1):
+                    t = mu_rows(PI[s_ - c], c, ax)
+                    if t is not None:
+                        acc_a += t
+                    t = mu_rows(XI[s_ - c], c, ax)
+                    if t is not None:
+                        acc_b += t
+                A[ax][s_], B[ax][s_] = acc_a, acc_b
+        plain, low, up = [], [], []
+        for q in range(m + 1):
+            p_q = np.zeros((nax, G, gI, gF))
+            l_q = np.zeros((nax, G, gI, gF))
+            for ax in range(nax):
+                for b in range(q + 1):
+                    p_q[ax] += np.einsum('lN,GfN->Glf', A[ax][q - b], PF[b])
+                    l_q[ax] += np.einsum('lN,GfN->Glf', B[ax][q - b], PF[b])
+            plain.append(p_q)
+            low.append(l_q)
+        # multipliers: batch (axis, lower row l, upper row f), source Psi^_I mu on row f
+        nb = nax * gI * gF
+        sources = []
+        for k in range(K + 1):
+            src = np.zeros((G, nb, gF, N))
+            for ax in range(nax):
+                for l in range(gI):
+                    for f in range(gF):
+                        src[:, (ax * gI + l) * gF + f, f] = A[ax][k][l]
+            sources.append(src)
+        Z = self.solve(sources, PF, upper['effective'], upper['inds'], K)
+        for q in range(m + 1):
+            acc = np.zeros((G, nb))
+            for a in range(q + 1):
+                b = q - a
+                if b <= K:
+                    acc += np.einsum('GcN,GBcN->GB', rF[a], Z[b])
+            up.append(acc.reshape(G, nax, gI, gF).transpose(1, 0, 2, 3))
+        return plain, low, up
 
 class PerturbationTheoryCorrections:
     """
@@ -682,7 +959,7 @@ class PerturbationTheoryCorrections:
             # might need to work harder here...
             return new
 
-        for o in range(1, self.order):
+        for o in range(1, len(self.wfn_corrections)):
             sp_vals, sp_inds = self.wfn_corrections[o].block_data
             mask = abs(sp_vals) > threshold
             sp_vals = sp_vals[mask]
@@ -728,6 +1005,9 @@ class PerturbationTheoryCorrections:
                 for x in subcorrs.operator_representation(subhams, subspace=deg_group, logger_symbol="H")
             ]
 
+        elif len(self.wfn_corrections) < self.order:
+            # energies beyond the wavefunction order: the 2n+1 Rayleigh-Ritz block
+            H_nd = self.wigner_operator_representation(hams, self.order - 1)
         else:
             subhams = hams
             H_nd = [
@@ -735,6 +1015,35 @@ class PerturbationTheoryCorrections:
                 for x in self.operator_representation(subhams, logger_symbol="H", logger_conversion=UnitsData.convert("Hartrees", "Wavenumbers"))
             ]
         return H_nd
+
+    def wigner_operator_representation(self, operator_expansion, order, rows=None):
+        """
+        Order-collected Rayleigh-Ritz representation of a Hermitian operator
+        expansion in the span of the stored corrections, through `order`.
+
+        With wavefunctions through n, M^(q) = sum_{j+c+i=q; i,j<=n} <Y[j]|O[c]|Y[i]>,
+        S^(q) = sum_{j+i=q} <Y[j]|Y[i]>, and the result is the Loewdin series of
+        S^(-1/2) M S^(-1/2). For the Hamiltonian its eigenvalues are exact through
+        order 2n+1 (2n+1 rule); individual elements carry a model-space rotation
+        1 + O(lambda^(n+1)) relative to the canonical block.
+
+        :param operator_expansion: operator representations by order (0 for zero)
+        :type operator_expansion: Iterable
+        :param order: highest order to return
+        :type order: int
+        :param rows: rows of the corrections to use (default: all states)
+        :type rows: Iterable[int] | None
+        :return: dense (g, g) blocks for orders 0..order
+        :rtype: list[np.ndarray]
+        """
+        wfns = []
+        for w in self.wfn_corrections:
+            if rows is not None:
+                w = w[np.asarray(rows, dtype=int), :]
+                if len(w.shape) == 1:  # a single row comes back flattened
+                    w = w.reshape((1, w.shape[0]))
+            wfns.append(w)
+        return wigner_rayleigh_ritz_series(wfns, operator_expansion, order)
     def get_degenerate_rotation(self, deg_group, hams, label=None, zero_point_energy=None,
                                 local_coupling_hamiltonian=None,
                                 local_coupling_order=None):
@@ -979,7 +1288,7 @@ class PerturbationTheoryCorrections:
         if state_filter is None:
             state_filter = self.default_state_filter
 
-        order = self.order
+        order = len(self.wfn_corrections)
         strong_couplings = {}
         for o in range(1, order):
             matrix = self.wfn_corrections[o]
@@ -1161,7 +1470,8 @@ class PerturbationTheoryCorrections:
         :rtype: Iterable[np.ndarray]
         """
 
-        mordor = self.order - 1
+        # wavefunctions may stop below the energy order (2n+1 energies)
+        mordor = len(self.wfn_corrections) - 1
         if order is None:
             order = mordor
         if order > mordor:

@@ -1282,6 +1282,7 @@ class VPTSolverOptions:
         "ignore_odd_order_energies",
         "intermediate_normalization",
         "use_block_recurrence",
+        "wigner_2n1",
         "wavefunction_workspace_bytes",
         "sparse_low_order_corrections",
         "evaluation_mode",
@@ -1327,6 +1328,7 @@ class VPTSolverOptions:
                  zero_order_energy_corrections=None,
                  check_overlap=None,
                  use_block_recurrence=None,
+                 wigner_2n1=None,
                  wavefunction_workspace_bytes=None,
                  sparse_low_order_corrections=None,
                  strong_coupling_property_filter=None,
@@ -1386,6 +1388,11 @@ class VPTSolverOptions:
         :param use_block_recurrence: use the matrix recurrence for resonance blocks (default True
             in the solver); False selects the original scalar recurrence
         :type use_block_recurrence: bool
+        :param wigner_2n1: solve wavefunctions only through order//2 and build energies
+            (and resonance blocks) through `order` with the 2n+1 Rayleigh-Ritz rule;
+            transition moments and other operator corrections through `order` use the
+            Lagrangian 2n+1 rule (`WignerPropertySeries`). Requires use_block_recurrence.
+        :type wigner_2n1: bool
         """
         """
         
@@ -1420,6 +1427,7 @@ class VPTSolverOptions:
             zero_order_energy_corrections=zero_order_energy_corrections,
             check_overlap=check_overlap,
             use_block_recurrence=use_block_recurrence,
+            wigner_2n1=wigner_2n1,
             wavefunction_workspace_bytes=wavefunction_workspace_bytes,
             sparse_low_order_corrections=sparse_low_order_corrections,
             evaluation_mode=evaluation_mode,
@@ -3705,6 +3713,7 @@ class AnalyticVPTRunner:
                  combine_kinetic_coefficients=True,
                  degeneracy_handling=None,
                  block_recurrence=True,
+                 energy_rule='recursive',
                  local_mode_couplings=None,
                  local_mode_coupling_order=None,
                  parallelizer=None,
@@ -3712,7 +3721,9 @@ class AnalyticVPTRunner:
                   compile=True,
                  compilation_options=None,
                  evaluation_options=None,
-                 evaluation_mode=None
+                 evaluation_mode=None,
+                 energy_expansion_order=4,
+                 wavefunction_expansion_order=3
                  ):
         """
         **LLM Docstring**
@@ -3747,6 +3758,8 @@ class AnalyticVPTRunner:
         :type allowed_energy_changes: object | None
         :param intermediate_normalization: whether to use intermediate (rather than full) normalization in the analytic solver
         :type intermediate_normalization: bool | None
+        :param energy_rule: 'recursive' (E[k] from Y[1..k-1]) or 'wigner' (the same E[k] from Y[0..k//2], 2n+1 rule)
+        :type energy_rule: str
         :param polynomial_representation: ``'path'`` for the canonical DAG backend or ``'eager'`` for the legacy tree backend
         :type polynomial_representation: str
         :param combine_kinetic_coefficients: combine internal potential/kinetic vertices before recurrence expansion (default True); False retains the raw coefficient basis for comparisons
@@ -3766,6 +3779,8 @@ class AnalyticVPTRunner:
         :param expressions_folder: legacy directory of reusable compiled symbolic shards; numerical output is configured separately
         :param compilation_options: bounded compilation settings plus optional ir_file, compiled_file, storage_backend and reuse_only library settings
         :param evaluation_options: task/batch sizes, numerical cutoffs, shared-memory options and an independent evaluation_folder
+        :param energy_expansion_order: highest energy order kept as an expanded symbolic expression (default 4). In actions evaluation higher orders are factored: unrestricted energies are exact action polynomials contracted from expanded factors, and resonance blocks come from the native filtered recurrence on bound H channels, with change domains bound at evaluation time.
+        :param wavefunction_expansion_order: highest expanded wavefunction order used by the factored energies (default 3)
         :return: None
         :rtype: None
         """
@@ -3790,6 +3805,7 @@ class AnalyticVPTRunner:
                     intermediate_normalization=intermediate_normalization,
                     polynomial_representation=polynomial_representation,
                     combine_kinetic_coefficients=combine_kinetic_coefficients,
+                    energy_rule=energy_rule,
                 ),
                 expansions,
                 freqs=freqs,
@@ -3798,7 +3814,9 @@ class AnalyticVPTRunner:
                 compile=compile,
                 compilation_options=compilation_options,
                 evaluation_options=evaluation_options, evaluation_mode=evaluation_mode,
-                degeneracy_handling=degeneracy_handling, block_recurrence=block_recurrence
+                degeneracy_handling=degeneracy_handling, block_recurrence=block_recurrence,
+                energy_expansion_order=energy_expansion_order,
+                wavefunction_expansion_order=wavefunction_expansion_order
             )
         else:
             if expansions.solver.resonance_condition is not None:
@@ -3820,6 +3838,8 @@ class AnalyticVPTRunner:
                 self.eval.degeneracy_handling = self.eval.resolve_degeneracy_handling(
                     degeneracy_handling, self.eval.evaluation_options['evaluation_mode'])
             if parallelizer is not None:self.eval.parallelizer = Parallelizer.lookup(parallelizer)
+            self.eval.energy_expansion_order = energy_expansion_order
+            self.eval.wavefunction_expansion_order = wavefunction_expansion_order
         if dipole_expansion is None and self.ham is not None:
             if expansion_order is None:
                 expansion_order = {}
@@ -3859,6 +3879,8 @@ class AnalyticVPTRunner:
                          evaluation_options=None,
                          evaluation_mode=None,
                          evaluator_defaults='new',
+                         energy_expansion_order=4,
+                         wavefunction_expansion_order=3,
                          **opts):
         """
         A driver powered by a classic PerturbationTheoryHamiltonian object
@@ -3928,7 +3950,9 @@ class AnalyticVPTRunner:
             combine_kinetic_coefficients=combine_kinetic_coefficients,
             degeneracy_handling=degeneracy_handling, block_recurrence=block_recurrence,
             local_mode_couplings=ham.local_mode_couplings,
-            local_mode_coupling_order=ham.local_mode_coupling_order
+            local_mode_coupling_order=ham.local_mode_coupling_order,
+            energy_expansion_order=energy_expansion_order,
+            wavefunction_expansion_order=wavefunction_expansion_order
         )
         new.evaluator_defaults = evaluator_defaults
         return new
@@ -3959,6 +3983,8 @@ class AnalyticVPTRunner:
                   block_recurrence=True,
                   take_diagonal_v4_terms=None,
                   two_mode_only=False,
+                  energy_expansion_order=4,
+                  wavefunction_expansion_order=3,
                   **settings
                   ) -> tuple[AnalyticVPTRunner, MultiVPTStateSpace]:
             """
@@ -4041,7 +4067,9 @@ class AnalyticVPTRunner:
                 evaluator_defaults=runner.evaluator_defaults,
                 two_mode_only=two_mode_only,
                 intermediate_normalization=opts.get('intermediate_normalization', None),
-                corrected_fundamental_frequencies=corrected_fundamental_frequencies
+                corrected_fundamental_frequencies=corrected_fundamental_frequencies,
+                energy_expansion_order=energy_expansion_order,
+                wavefunction_expansion_order=wavefunction_expansion_order
             )
 
 

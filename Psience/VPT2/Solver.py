@@ -24,7 +24,8 @@ from .Corrections import *
 __reload_hook__ = [ "..BasisReps", ".DegeneracySpecs", ".Corrections", ".Common" ]
 
 __all__ = [
-    "PerturbationTheorySolver"
+    "PerturbationTheorySolver",
+    "MatrixWignerRules"
 ]
 
 class PerturbationTheorySolver:
@@ -100,6 +101,7 @@ class PerturbationTheorySolver:
                  use_cached_representations=False,
                  use_cached_basis=False,
                  use_block_recurrence=True,
+                 wigner_2n1=False,
                  strong_coupling_property_filter=False,
                  strong_coupling_correction_filter=None,
                  state_formatting='quanta',
@@ -140,6 +142,16 @@ class PerturbationTheorySolver:
 
         # if memory_constrained:
         #     raise NotImplementedError('memory constraint handling currently broken')
+
+        if not isinstance(wigner_2n1, (bool, np.bool_)):
+            raise TypeError('wigner_2n1 must be boolean')
+        if wigner_2n1 and modify_degenerate_perturbations:
+            raise ValueError('wigner_2n1 needs the unmodified perturbations')
+        if wigner_2n1 and not use_block_recurrence:
+            # State-specific columns lack the off-diagonal F feedback, so their
+            # span is not within O(lambda^(n+1)) of the resonance block.
+            raise ValueError('wigner_2n1 requires use_block_recurrence=True')
+        self.wigner_2n1 = bool(wigner_2n1)
 
         self.perts = perturbations
         self.state_formatting = state_formatting
@@ -580,6 +592,9 @@ class PerturbationTheorySolver:
         degenerate_states = corrs.degeneracies
         corrs = corrs.corrections
         corrs.state_formatting = self.state_formatting
+        if self.wigner_2n1:
+            with self.logger.block(tag="Applying 2n+1 energy rules"):
+                self.apply_VPT_2k1_rules(corrs, degenerate_states=degenerate_states)
 
         # degeneracy_mode = self.degeneracy_mode
         # degenerate_states = self.degenerate_spaces
@@ -1774,8 +1789,10 @@ class PerturbationTheorySolver:
         # final state spaces for each energy, corr, overlap, etc.
         input_wrapper = self.StateSpaceWrapper(input_state_space)
 
-        order = self.state_space_iterations if self.state_space_iterations is not None else self.order
+        order = self.state_space_iterations if self.state_space_iterations is not None else self.wavefunction_order
         order = order+1
+        # an odd 2n+1 energy also needs <Y[n]|H[1]|Y[n]>, so keep the order-n space
+        keep_last_space = self.wigner_2n1 and self.order % 2 == 1 and not self.ignore_odd_orders
         E = [None]*order
         E[0] = input_wrapper
         corrs = [None]*order
@@ -1833,7 +1850,7 @@ class PerturbationTheorySolver:
                         if not isinstance(H[k - i], (int, np.integer)):
                             if wavefunction_terms is None or (k-i, i) in wavefunction_terms:
                                 self.logger.log_print('H({a})|n({b})>', a=k - i, b=i)
-                                if k < order-1:
+                                if k < order-1 or keep_last_space:
                                     corrs[k] += dot(H[k - i], corrs[i],
                                                     filter_space=filter_spaces.get((k-i, i), None)
                                                     )
@@ -1841,10 +1858,35 @@ class PerturbationTheorySolver:
                                     dot(H[k - i], corrs[i], ret_space=False,
                                                     filter_space=filter_spaces.get((k-i, i), None)
                                                     )
+            if self.wigner_2n1:
+                self._register_wigner_energy_blocks(corrs, order - 1, H, dot, filter_spaces)
         else:
             raise NotImplementedError("property filters not here yet")
 
         return spaces
+
+    @property
+    def wavefunction_order(self):
+        """Highest wavefunction correction solved for: order//2 with wigner_2n1."""
+        return self.order // 2 if getattr(self, 'wigner_2n1', False) else self.order
+
+    def _register_wigner_energy_blocks(self, corrs, n, H, dot, filter_spaces):
+        """Register only the H elements the 2n+1 energies need beyond the recurrence.
+
+        E[q<=m] uses <Y[j]|H[a]|Y[i]> with j <= i <= n and j+a+i <= m. The
+        recurrence already applied H[a] to S[j] for j+a <= n. The rest is applied
+        from the low-order side S[j] (j <= n-1), never pushing S[n] outwards,
+        except for <Y[n]|H[1]|Y[n]> at odd m.
+        """
+        m = self.order
+        for j in range(n + 1):
+            for a in range(max(1, n - j + 1), m - 2*j + 1):
+                if j == n and (a != 1 or m % 2 == 0 or self.ignore_odd_orders):
+                    continue
+                if isinstance(H[a], (int, np.integer)) or corrs[j] is None:
+                    continue
+                self.logger.log_print('2n+1 energy block H({a})|n({j})>', a=a, j=j)
+                dot(H[a], corrs[j], ret_space=False, filter_space=filter_spaces.get((a, j), None))
 
     #endregion
 
@@ -1870,7 +1912,7 @@ class PerturbationTheorySolver:
 
         perturbations = self.representations
         states = self.states
-        order = self.order
+        order = self.wavefunction_order
 
         flat_total_space = self.flat_total_space
         N = self.total_space_dim
@@ -2888,7 +2930,7 @@ class PerturbationTheorySolver:
         H = self.representations if perturbations is None else perturbations
         inds = self.flat_total_space.find(group)
         nstates, nbasis = len(inds), len(self.flat_total_space)
-        order = self.order
+        order = self.wavefunction_order
         e0 = self.zero_order_energies[inds]
         sparse_low = self.sparse_low_order_corrections
         if sparse_low:
@@ -3019,7 +3061,7 @@ class PerturbationTheorySolver:
         F is constructed from HY = YF; higher-order normalization is imposed
         before advancing the recurrence. No denominator is inverted inside P.
         """
-        if self.memory_constrained and self.order > 0:
+        if self.memory_constrained and self.wavefunction_order > 0:
             return self._apply_VPT_block_equations_in_place(
                 group, perturbations=perturbations, non_zero_cutoff=non_zero_cutoff)
         if non_zero_cutoff is None:
@@ -3027,7 +3069,7 @@ class PerturbationTheorySolver:
         H = self.representations if perturbations is None else perturbations
         inds = self.flat_total_space.find(group)
         nstates, nbasis = len(inds), len(self.flat_total_space)
-        order = self.order
+        order = self.wavefunction_order
         e0 = self.zero_order_energies[inds]
         C = np.zeros((order + 1, nstates, nbasis), dtype=float)
         C[0, np.arange(nstates), inds] = 1
@@ -3105,7 +3147,7 @@ class PerturbationTheorySolver:
         n = state_index
         e_vec_full = self.zero_order_energies
 
-        order = self.order
+        order = self.wavefunction_order
         total_state_space = self.flat_total_space
 
         energies = np.zeros((order + 1,), dtype=float)
@@ -3238,21 +3280,78 @@ class PerturbationTheorySolver:
 
     def apply_VPT_2k1_rules(self,
                            existing_corrs,
-                           perturbations=None
+                           perturbations=None,
+                           degenerate_states=None
                            ):
         """
         Apply expressions allowing for obtaining higher-order
         corrections to the energies from lower-order corrections to the
         wavefunctions
 
-        :param existing_corrs:
-        :type existing_corrs:
-        :param perturbations:
-        :type perturbations:
-        :return:
-        :rtype:
+        For each group G (singletons for nondegenerate states) with block
+        corrections C[0..n], the effective Hamiltonian through order m is the
+        order-collected Rayleigh-Ritz block S^(-1/2) M S^(-1/2) with
+        M^(q) = sum_{j+a+i=q; i,j<=n} C[j] H[a] C[i]^T and S^(q) = sum C[j] C[i]^T.
+        Its eigenvalues are exact through order 2n+1; for a singleton this is
+        Wigner's 2n+1 energy series. Diagonal elements are stored as the
+        per-order energies; the full blocks drive the post-PT diagonalization.
+
+        :param existing_corrs: corrections with wavefunctions through order n
+        :type existing_corrs: PerturbationTheoryCorrections
+        :param perturbations: Hamiltonian representations (default: the solver's)
+        :type perturbations: Iterable
+        :param degenerate_states: the resonance groups used in the solve
+        :type degenerate_states: Iterable[BasisStateSpace] | None
+        :return: the corrections, updated in place
+        :rtype: PerturbationTheoryCorrections
         """
-        ...
+        H = self.representations if perturbations is None else perturbations
+        order = self.order
+        corrs = existing_corrs
+        states = corrs.states
+        if degenerate_states is None:
+            degenerate_states = [[i] for i in states.indices]
+        energies = np.zeros((len(states), order + 1))
+        blocks = {}
+        groups = []
+        for group in degenerate_states:
+            indices = group.indices if hasattr(group, 'indices') else np.asarray(group)
+            rows = states.find(indices, missing_val=-1)
+            present = rows > -1
+            if not present.any():
+                continue
+            rows = rows[present]
+            groups.append(np.asarray(rows))
+            series = corrs.wigner_operator_representation(H, order, rows=rows)
+            for q, block in enumerate(series):
+                energies[rows, q] = np.diag(block)
+            if len(rows) > 1:
+                blocks[tuple(states.indices[rows])] = series
+        if self.ignore_odd_orders:
+            energies[:, 1::2] = 0
+        corrs.energy_corrs = energies
+        # keep the <0|dH(k-i)|i> terms the wavefunction solve produced (orders <= n);
+        # the 2n+1 orders have no such decomposition and are reported as totals
+        contributions = np.full((len(states), order + 1), None, dtype=object)
+        previous = corrs.all_energy_corrs
+        if previous is not None:
+            previous = np.asarray(previous, dtype=object)
+            if previous.ndim == 2:
+                kept = min(previous.shape[1], self.wavefunction_order + 1)
+                contributions[:, :kept] = previous[:, :kept]
+        corrs.all_energy_corrs = contributions
+        corrs.wigner_blocks = blocks
+        # what the 2n+1 property rule needs later (Wavefunctions builds its own
+        # property basis around the lower states and reuses these on the rest)
+        corrs.wigner_context = dict(
+            perturbations=self.perts,
+            representations=H,
+            order=order,
+            wavefunction_order=self.wavefunction_order,
+            groups=groups,
+            ignore_odd_orders=self.ignore_odd_orders
+        )
+        return corrs
 
     #endregion
 
@@ -3482,3 +3581,135 @@ class PerturbationTheorySolver:
         return pert_blocks, perts
 
     #endregion
+
+
+class MatrixWignerRules:
+    """
+    2n+1 rules on explicit matrices: a reference implementation of the classic
+    (matrix) formalism for testing energies and properties before the analytic
+    constructions.
+
+    `hamiltonians` is [H0, H1, ..., Hm] (H0 diagonal, given as a vector or
+    matrix; each N x N, already carrying its perturbative scale). Groups are
+    lists of basis indices (singletons for nondegenerate states). Wavefunctions
+    are built only through n = order // 2 with the canonical block recurrence
+    (the same equations as `PerturbationTheorySolver.apply_VPT_block_equations`).
+
+    * energies: order-collected Rayleigh-Ritz blocks (eigenvalues exact through
+      order 2n+1), or the nonperturbative Ritz values in span(Y[0..n]);
+    * properties: <Psi_f|O|Psi_i> from the Ritz states (error O(lambda^(n+1)))
+      plus the Lagrangian correction -<z_i|r_i> - <r_f|z_f>, where r is the
+      Ritz residual and z solves (H - E) z = Q O Psi_partner in the complement
+      of the trial space, iterated to order n. The corrected moment is exact
+      through order 2n+1 (the remaining errors are products of two
+      O(lambda^(n+1)) factors).
+    """
+
+    def __init__(self, hamiltonians, order):
+        h0 = hamiltonians[0]
+        self.e0 = np.asarray(h0 if np.ndim(h0) == 1 else np.diag(h0), dtype=float)
+        size = len(self.e0)
+        self.hamiltonians = [np.diag(self.e0)] + [
+            np.zeros((size, size)) if nput.is_numeric(h) and h == 0 else
+            (h.toarray() if sp.issparse(h) else np.asarray(h, dtype=float))
+            for h in hamiltonians[1:]
+        ]
+        self.order = int(order)
+        self.wavefunction_order = self.order // 2
+        self.total = sum(self.hamiltonians)
+
+    def columns(self, group, order=None):
+        """Canonical, reorthogonalized block recurrence: C[k] of shape (g, N)."""
+        if order is None:
+            order = self.wavefunction_order
+        inds = np.asarray(group, dtype=int)
+        H, e0 = self.hamiltonians, self.e0
+        g, N = len(inds), len(e0)
+        e0p = e0[inds]
+        C = np.zeros((order + 1, g, N))
+        C[0, np.arange(g), inds] = 1
+        F = np.zeros((order + 1, g, g))
+        F[0] = np.diag(e0p)
+        denominators = e0[None, :] - e0p[:, None]
+        denominators[:, inds] = 1
+        resolvents = 1 / denominators
+        resolvents[:, inds] = 0
+        for k in range(1, order + 1):
+            normalizer = (np.zeros((g, g)) if k == 1 else
+                          -.5 * sum(C[i] @ C[k - i].T for i in range(1, k)))
+            F[k] = e0p[:, None] * normalizer - normalizer * e0p[None, :]
+            rhs = np.zeros((g, N))
+            for s in range(k, 0, -1):
+                if s >= len(H):
+                    continue
+                t = k - s
+                hc = (H[s] @ C[t].T).T
+                rhs -= hc
+                term = hc[:, inds].T
+                if t > 0:
+                    rhs += F[s].T @ C[t]
+                    term = term - C[t][:, inds].T @ F[s]
+                F[k] += term
+            C[k] = resolvents * rhs
+            C[k][:, inds] = normalizer.T
+        return C, F
+
+    def hamiltonian_series(self, group):
+        """Order-collected 2n+1 effective Hamiltonian blocks through `order`."""
+        from .Corrections import wigner_rayleigh_ritz_series
+        C, _ = self.columns(group)
+        return wigner_rayleigh_ritz_series(list(C), self.hamiltonians, self.order)
+
+    def trial_space(self, group):
+        C, _ = self.columns(group)
+        return np.sum(C, axis=0)
+
+    def ritz(self, group):
+        """Nonperturbative Ritz values and vectors in span(Y[0..n]) for one group."""
+        V = self.trial_space(group)
+        w, U = np.linalg.eigh(V @ V.T)
+        X = U @ np.diag(w ** -.5) @ U.T
+        e, c = np.linalg.eigh(X @ (V @ self.total @ V.T) @ X)
+        return e, (X @ c).T @ V
+
+    def multiplier(self, group, energy, source):
+        """z with (H - E) z = Q_T source and z orthogonal to the trial space, to order n."""
+        inds = np.asarray(group, dtype=int)
+        V = self.trial_space(group)
+        source = source - V.T @ np.linalg.solve(V @ V.T, V @ source)
+        denominators = self.e0 - energy
+        denominators[inds] = 1
+        resolvent = 1 / denominators
+        resolvent[inds] = 0
+        perturbation = self.total - self.hamiltonians[0]
+        model, rest = V[:, inds], np.delete(np.arange(len(self.e0)), inds)
+
+        def orthogonalize(z):
+            z = z.copy()
+            z[inds] = -np.linalg.solve(model, V[:, rest] @ z[rest])
+            return z
+
+        z = orthogonalize(resolvent * source)
+        for _ in range(self.wavefunction_order):
+            z = orthogonalize(resolvent * (source - perturbation @ z))
+        return z
+
+    def transition_moments(self, operator, initial, final, lagrangian=True):
+        """
+        <Psi_f|O|Psi_i> for the Ritz states of two groups, shape (g_f, g_i).
+        With `lagrangian`, add -<z_i|r_i> - <r_f|z_f> (2n+1 rule for properties).
+        Returns (moments, initial energies, final energies).
+        """
+        O = operator.toarray() if sp.issparse(operator) else np.asarray(operator, dtype=float)
+        ei, Pi = self.ritz(initial)
+        ef, Pf = self.ritz(final)
+        moments = Pf @ O @ Pi.T
+        if lagrangian:
+            for b in range(len(ef)):
+                rf = self.total @ Pf[b] - ef[b] * Pf[b]
+                for a in range(len(ei)):
+                    ri = self.total @ Pi[a] - ei[a] * Pi[a]
+                    zi = self.multiplier(initial, ei[a], O.T @ Pf[b])
+                    zf = self.multiplier(final, ef[b], O @ Pi[a])
+                    moments[b, a] -= zi @ ri + rf @ zf
+        return moments, ei, ef

@@ -467,7 +467,21 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
                     exp_order = exp_order['default'] + 1
                 else:
                     exp_order = self.order
-            order = min([exp_order, self.order])
+            if self.wigner_context is not None:
+                # 2n+1 runs keep wavefunctions only through n; the Lagrangian rule
+                # still gives every transition-moment order the run was asked for
+                order = min([exp_order, self.order])
+            else:
+                order = min([exp_order, self.order, len(self.corrs.wfn_corrections)])
+        if self.wigner_context is not None:
+            return self._wigner_transition_moments(
+                [mu_x, mu_y, mu_z],
+                lower_states=lower_states,
+                excited_states=excited_states,
+                degenerate_transformation=degenerate_transformation,
+                partitioning=partitioning,
+                order=order
+            )
 
         logger = self.logger
         with logger.block(tag="Calculating intensities:", printoptions={'linewidth':int(1e8)}):
@@ -722,6 +736,367 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
             ) for j in range(3)  # xyz
         ]
 
+    # region 2n+1 (Lagrangian) transition moments
+    wigner_term_labels = ("<T|M|T>", "-<dT|M|T>", "-<r|z>")
+    wigner_stack_size = 32
+
+    @property
+    def wigner_context(self):
+        """The solver data a `wigner_2n1` run leaves for the 2n+1 property rule (else `None`)."""
+        return getattr(self.corrs, 'wigner_context', None)
+
+    def _wigner_operator_orders(self, mu, order, partitioning):
+        """
+        Operator objects per perturbative order, matching the native partitioning:
+        Standard puts the constant and linear terms at order 0 and degree k+1 at order k,
+        Intuitive puts degree k at order k. Returns [order][operators].
+        """
+        int_part = partitioning == self.DipolePartitioningMethod.Intuitive
+        allow_higher = self.expansion_options.get('allow_higher_dipole_terms', True)
+        n = self.corrs.states.ndim
+        degrees = []
+        for i in range(order + (0 if int_part else 1)):
+            coeffs = []
+            for m in mu:
+                if self._is_zero(m):
+                    coeffs.append(np.zeros((n,) * i))
+                    continue
+                try:
+                    coeffs.append(m[i])
+                except IndexError:
+                    if allow_higher:
+                        coeffs.append(np.zeros((n,) * i))
+                    else:
+                        raise ValueError("dipole expansion not provided to order {}".format(i))
+            coeffs = np.array(coeffs)
+            degrees.append(None if not np.any(coeffs) else self.get_Mi(i, coeffs))
+        if int_part:
+            by_order = [[d] for d in degrees]
+        else:
+            by_order = [[degrees[0], degrees[1] if len(degrees) > 1 else None]] + [[d] for d in degrees[2:]]
+        return [[op for op in ops if op is not None] for ops in by_order][:order]
+
+    @staticmethod
+    def _wigner_csr(rep):
+        import scipy.sparse as sp
+        if rep is None or (isinstance(rep, (int, float, np.integer, np.floating)) and rep == 0):
+            return None
+        if sp.issparse(rep):
+            return rep.tocsr()
+        if hasattr(rep, 'ascsr'):
+            return rep.ascsr()
+        return sp.csr_matrix(np.asarray(rep))
+
+    def _wigner_property_basis(self, lower_rows, operator_orders, order):
+        """
+        Sources and selection-rule spaces for the 2n+1 contractions.
+
+        An element of H[p] enters only with one state in the lower region of weight
+        <= order - p (lower-state wavefunction error, weight = summed perturbative
+        order of the Hamiltonian steps from the lower states) or in the operator
+        region (one operator step plus Hamiltonian weight <= order - n - 1: the upper
+        multipliers' sources); an order-c operator element only with a lower state of
+        weight <= order - c. Each operator's rule space is built once from its sources
+        and serves both to extend the basis and as its representation's brakets.
+        Returns (P, h_spaces, op_spaces) with the total basis first in P.
+        """
+        from ..BasisReps import BasisStateSpace
+        ctx = self.wigner_context
+        perts = ctx['perturbations']
+        n = ctx['wavefunction_order']
+        m = order - 1
+        K = max(m - n - 1, 0)
+        T = self.corrs.total_basis
+
+        def rules_of(op):
+            return None if op is None or self._is_zero(op) or not hasattr(op, 'selection_rules') else op.selection_rules
+
+        def expand(space, rules):
+            return space.apply_selection_rules(rules).to_single().take_unique()
+
+        def union(a, b):
+            return b if a is None else (a if b is None else a.union(b))
+
+        h_rules = {p: rules_of(perts[p]) for p in range(1, min(len(perts), m + 1))}
+        h_rules = {p: r for p, r in h_rules.items() if r is not None}
+        lower = BasisStateSpace(T.basis, self.corrs.states.excitations[np.asarray(lower_rows)])
+        # lower layers of weight w <= m: H[p] sources need w <= m - p, an order-c
+        # operator w <= m - c, so order-0 terms (a permanent dipole) need w = m
+        layers = [lower]
+        for w in range(1, m + 1):
+            layer = None
+            for p, rules in h_rules.items():
+                if p <= w and layers[w - p] is not None:
+                    layer = union(layer, expand(layers[w - p], rules))
+            layers.append(layer)
+        inner, acc = [], None
+        for layer in layers:
+            acc = union(acc, layer)
+            inner.append(acc)
+        op_layers = []
+        for w in range(K + 1):
+            layer = None
+            for c in range(min(w, len(operator_orders) - 1) + 1):
+                for op in operator_orders[c]:
+                    if layers[w - c] is not None:
+                        layer = union(layer, expand(layers[w - c], rules_of(op)))
+            for p, rules in h_rules.items():
+                if p <= w and op_layers[w - p] is not None:
+                    layer = union(layer, expand(op_layers[w - p], rules))
+            op_layers.append(layer)
+        op_region = None
+        for layer in op_layers:
+            op_region = union(op_region, layer)
+
+        def lower_sources(limit):
+            return inner[min(limit, len(inner) - 1)] if limit >= 0 else None
+
+        P = T
+        h_spaces = {}
+        for p, rules in h_rules.items():
+            src = union(lower_sources(m - p), op_region)
+            if src is None or len(src) == 0:
+                continue
+            space = src.apply_selection_rules(rules)
+            h_spaces[p] = (src, space)
+            P = P.union(src).union(space.to_single().take_unique())
+        op_spaces = {}
+        for c, ops in enumerate(operator_orders):
+            src = lower_sources(m - c)
+            if src is None or len(src) == 0:
+                continue
+            for i, op in enumerate(ops):
+                space = src.apply_selection_rules(rules_of(op))
+                op_spaces[(c, i)] = (src, space)
+                P = P.union(src).union(space.to_single().take_unique())
+        if not np.array_equal(P.find(T.excitations), np.arange(len(T))):
+            raise ValueError("property basis must keep the total basis first")
+        return P, h_spaces, op_spaces
+
+    def _wigner_representations(self, P, h_spaces, op_spaces, operator_orders, order, axes=3):
+        """
+        Hamiltonian and operator matrices on P: fresh elements for every pair with a
+        source state (see `_wigner_property_basis`), the solver's elements for all
+        other pairs of the total basis.
+        """
+        import scipy.sparse as sp
+        ctx = self.wigner_context
+        perts, old = ctx['perturbations'], ctx['representations']
+        m = order - 1
+        nT, nP = len(self.corrs.total_basis), len(P)
+        H = [None] * (m + 1)
+        h0 = perts[0].get_representation_matrix(P, P, diagonal=True, zero_element_warning=False)
+        H[0] = sp.diags(np.asarray(self._wigner_csr(h0).diagonal()).reshape(-1)).tocsr()
+        for p in range(1, m + 1):
+            new = None
+            touched = np.zeros(nP, dtype=bool)
+            if p in h_spaces:
+                src, space = h_spaces[p]
+                touched[P.find(src.excitations)] = True
+                new = self._wigner_csr(perts[p].get_representation_matrix(space, P, zero_element_warning=False))
+            prev = self._wigner_csr(old[p] if p < len(old) else None)
+            if prev is not None:
+                keep = sp.diags((~touched[:nT]).astype(float))
+                prev = keep @ prev[:nT, :nT] @ keep
+                prev = sp.block_diag([prev, sp.csr_matrix((nP - nT, nP - nT))]).tocsr() if nP > nT else prev
+                new = prev if new is None else new + prev
+            H[p] = None if new is None else new.tocsr()
+        naxes = 1 if axes is None else axes
+        ops = [[None] * len(operator_orders) for _ in range(naxes)]
+        for (c, i), (src, space) in op_spaces.items():
+            rep = operator_orders[c][i].get_representation_matrix(space, P, zero_element_warning=False)
+            for a in range(naxes):
+                mat = self._wigner_csr(rep if axes is None else rep[:, :, a])
+                ops[a][c] = mat if ops[a][c] is None else ops[a][c] + mat
+        return H, ops
+
+    def _wigner_groups(self):
+        """Row groups (resonance blocks and singletons) covering every state."""
+        groups = [np.asarray(g) for g in self.wigner_context.get('groups', [])]
+        covered = np.zeros(len(self.corrs.states), dtype=bool)
+        for g in groups:
+            covered[g] = True
+        groups += [np.array([i]) for i in np.where(~covered)[0]]
+        return groups
+
+    def _wigner_stack(self, groups, nP):
+        corrs = self.corrs.wfn_corrections
+        stack = []
+        for c in corrs:
+            block = np.zeros((len(groups), len(groups[0]), nP))
+            for i, g in enumerate(groups):
+                rows = c[g, :]
+                rows = rows.asarray() if hasattr(rows, 'asarray') else (rows.toarray() if hasattr(rows, 'toarray') else np.asarray(rows))
+                rows = np.asarray(rows).reshape(len(g), -1)  # single-row slices come back 1D
+                block[i, :, :rows.shape[1]] = rows
+            stack.append(block)
+        positions = np.array([self.corrs.total_basis.find(self.corrs.states.excitations[g]) for g in groups])
+        return stack, positions
+
+    @staticmethod
+    def _wigner_specs(lower_input, upper_input):
+        if isinstance(lower_input, (int, np.integer)):
+            lower_input = (lower_input,)
+        if isinstance(upper_input, (int, np.integer)):
+            upper_input = (upper_input,)
+        return np.asarray(lower_input), np.asarray(upper_input)
+
+    def _wigner_contract(self, operator_orders, low_spec, up_spec, order, axes=3):
+        """
+        2n+1 operator blocks between the requested lower and upper states:
+        returns [q][term][axis] arrays (len(low_spec), len(up_spec)) with the terms
+        (trial, -lower correction, -upper correction) of `WignerPropertySeries`,
+        plus the operator representations on the property basis.
+        """
+        from .Corrections import WignerPropertySeries
+        logger = self.logger
+        n = self.wigner_context['wavefunction_order']
+        naxes = 1 if axes is None else axes
+        groups = self._wigner_groups()
+        group_of = {int(r): gi for gi, g in enumerate(groups) for r in g}
+        lower_groups = sorted({group_of[int(r)] for r in low_spec})
+        upper_groups = sorted({group_of[int(r)] for r in up_spec})
+        lower_rows = np.concatenate([groups[g] for g in lower_groups])
+        with logger.block(tag="building property basis"):
+            start = time.time()
+            P, h_spaces, op_spaces = self._wigner_property_basis(lower_rows, operator_orders, order)
+            H, ops = self._wigner_representations(P, h_spaces, op_spaces, operator_orders, order, axes=axes)
+            logger.log_print(["total basis: {t}", "property basis: {p}", "took {s:.3f}s"],
+                             t=len(self.corrs.total_basis), p=len(P), s=time.time() - start)
+        series = WignerPropertySeries(H, order - 1, n)
+        low_pos = {int(r): i for i, r in enumerate(low_spec)}
+        up_pos = {int(r): i for i, r in enumerate(up_spec)}
+        terms = [np.zeros((3, naxes, len(low_spec), len(up_spec))) for _ in range(order)]
+        by_size = {}
+        for g in upper_groups:
+            by_size.setdefault(len(groups[g]), []).append(g)
+        with logger.block(tag="contracting"):
+            start = time.time()
+            for lg in lower_groups:
+                lrows = groups[lg]
+                stack, pos = self._wigner_stack([lrows], len(P))
+                lower = series.block(stack, pos)
+                lerr = series.lower_error(lower)
+                for size, gs in by_size.items():
+                    for i in range(0, len(gs), self.wigner_stack_size):
+                        chunk = [groups[g] for g in gs[i:i + self.wigner_stack_size]]
+                        stack, pos = self._wigner_stack(chunk, len(P))
+                        upper = series.block(stack, pos)
+                        plain, low, up = series.moments(lower, lerr, upper, ops)
+                        for G, urows in enumerate(chunk):
+                            for l, lr in enumerate(lrows):
+                                if int(lr) not in low_pos:
+                                    continue
+                                for f, ur in enumerate(urows):
+                                    if int(ur) not in up_pos:
+                                        continue
+                                    a, b = low_pos[int(lr)], up_pos[int(ur)]
+                                    for q in range(order):
+                                        terms[q][0, :, a, b] = plain[q][:, G, l, f]
+                                        terms[q][1, :, a, b] = -low[q][:, G, l, f]
+                                        terms[q][2, :, a, b] = -up[q][:, G, l, f]
+            logger.log_print("took {s:.3f}s", s=time.time() - start)
+        return terms, ops
+
+    def _wigner_rotation(self, degenerate_transformation, low_spec, up_spec):
+        """The native degenerate-transformation application, as a function on (low, up) blocks."""
+        if degenerate_transformation is None:
+            degenerate_transformation = self.corrs.degenerate_transf
+        if degenerate_transformation is None:
+            return None
+        if len(low_spec) > 1:
+            tl = degenerate_transformation[np.ix_(low_spec, low_spec)]
+            if self.degenerate_transformation_layout == "column":
+                tl = tl.T
+        else:
+            tl = None
+        if len(up_spec) > 1:
+            if self.degenerate_transformation_layout == "column":
+                tu = degenerate_transformation[:, up_spec]
+            else:
+                tu = degenerate_transformation[up_spec, :].T
+        else:
+            tu = None
+
+        def dense(x):
+            if isinstance(x, SparseArray) or hasattr(x, 'asarray'):
+                x = x.asarray()
+            elif hasattr(x, 'toarray'):
+                x = x.toarray()
+            return np.asarray(x)
+
+        tl = None if tl is None else dense(tl)
+        tu = None if tu is None else dense(tu)
+
+        def rotate(x):
+            x = dense(x)
+            if tl is not None:
+                x = tl.dot(x)
+            if tu is not None:
+                x = x.dot(tu)
+            return x.reshape((len(low_spec), len(up_spec)))
+        return rotate
+
+    def _wigner_transition_moments(self, mu, lower_states=None, excited_states=None,
+                                   degenerate_transformation=None, partitioning=None, order=None):
+        """
+        2n+1 transition moments for a `wigner_2n1` run, in the layout of `_transition_moments`:
+        each order holds the trial term and the two Lagrangian corrections
+        (see `WignerPropertySeries`), deperturbed and, with resonances, rotated.
+        """
+        logger = self.logger
+        if partitioning is None:
+            partitioning = self.dipole_partitioning
+        elif not isinstance(partitioning, self.DipolePartitioningMethod):
+            partitioning = self.DipolePartitioningMethod(partitioning)
+        space = self.corrs.coupled_states
+        low_spec, up_spec = self._wigner_specs(
+            self.initial_state_indices if lower_states is None else lower_states,
+            tuple(range(space.nstates)) if excited_states is None else excited_states
+        )
+        with logger.block(tag="Calculating intensities (2n+1 rule):", printoptions={'linewidth': int(1e8)}):
+            logger.log_print(["lower/upper states: {l}/{u}", "orders: {o} (wavefunctions through {n})",
+                              "dipole partitioning: {p}"],
+                             l=len(low_spec), u=len(up_spec), o=order - 1,
+                             n=self.wigner_context['wavefunction_order'], p=partitioning.value)
+            operator_orders = self._wigner_operator_orders(mu, order, partitioning)
+            terms, ops = self._wigner_contract(operator_orders, low_spec, up_spec, order, axes=3)
+            components = [[[terms[q][t, a] for t in range(3)] for a in range(3)] for q in range(order)]
+            rotate = self._wigner_rotation(degenerate_transformation, low_spec, up_spec)
+            components_deg = None if rotate is None else [[[rotate(t) for t in axis] for axis in comp] for comp in components]
+            tmom = self._compute_tmom_to_order(components, order - 1)
+            tmom_deg = None if components_deg is None else self._compute_tmom_to_order(components_deg, order - 1)
+        with self.results:
+            if components_deg is not None:
+                self.results["transition_moments"] = components_deg
+                self.results["nondegenerate_transition_moments"] = components
+            else:
+                self.results["transition_moments"] = components
+        return [(tmom, components), (tmom_deg, components_deg), ops, (None, None)]
+
+    def _wigner_operator_corrections(self, operator, lower_states=None, excited_states=None,
+                                     degenerate_transformation=None, order=None):
+        """2n+1 corrections of a general operator expansion (degree k at order k), in the layout of `_operator_corrections`."""
+        logger = self.logger
+        space = self.corrs.coupled_states
+        low_spec, up_spec = self._wigner_specs(
+            self.initial_state_indices if lower_states is None else lower_states,
+            tuple(range(space.nstates)) if excited_states is None else excited_states
+        )
+        orders = []
+        for i in range(order):
+            coeffs = 0 if (self._is_zero(operator) or len(operator) <= i or self._is_zero(operator[i])) else operator[i]
+            orders.append([] if self._is_zero(coeffs) else [self.get_Mi(i, coeffs, base_sym="O")])
+        with logger.block(tag="Calculating operator corrections (2n+1 rule):", printoptions={'linewidth': int(1e8)}):
+            terms, ops = self._wigner_contract(orders, low_spec, up_spec, order, axes=None)
+            components = [[terms[q][t, 0] for t in range(3)] for q in range(order)]
+            rotate = self._wigner_rotation(degenerate_transformation, low_spec, up_spec)
+            components_deg = None if rotate is None else [[rotate(t) for t in comp] for comp in components]
+            val = self._compute_corr_to_order(components, order - 1)
+            val_deg = None if components_deg is None else self._compute_corr_to_order(components_deg, order - 1)
+        return [(val, components), (val_deg, components_deg), ops[0], (None, None)]
+    # endregion
+
     def _operator_representation(self,
                                  ders,
                                  M,
@@ -821,7 +1196,18 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
                     exp_order = exp_order['default'] + 1
                 else:
                     exp_order = self.order
-            order = min([exp_order, self.order])
+            if self.wigner_context is not None:
+                order = min([exp_order, self.order])
+            else:
+                order = min([exp_order, self.order, len(self.corrs.wfn_corrections)])
+        if self.wigner_context is not None:
+            return self._wigner_operator_corrections(
+                operator,
+                lower_states=lower_states,
+                excited_states=excited_states,
+                degenerate_transformation=degenerate_transformation,
+                order=order
+            )
 
         logger = self.logger
         with logger.block(tag="Calculating operator corrections:", printoptions={'linewidth': int(1e8)}):
@@ -1374,6 +1760,11 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
         :return:
         :rtype:
         """
+        if self.wigner_context is not None:
+            raise NotImplementedError(
+                "intensity breakdowns decompose <i|M(k)|j> terms with wavefunctions through every order; "
+                "a wigner_2n1 run keeps them only through n (its moments use the 2n+1 rule), so rerun without wigner_2n1"
+            )
         raise NotImplementedError("unmaintained")
 
         from collections import OrderedDict
@@ -1665,6 +2056,12 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
             state_formatting=state_formatting
         )
 
+    def _property_term_keys(self, q):
+        if self.wigner_context is not None:
+            return ["{}({})".format(label, q) for label in self.wigner_term_labels]
+        return ["<{i}|M({k})|{j}>".format(i=i, j=j, k=k)
+                for i, j, k in ip.product(range(q + 1), range(q + 1), range(q + 1)) if i + j + k == q]
+
     def format_property_matrices(self, states, prop_corrs, real_fmt="{:>.8e}", padding_fmt='{:>16}', state_formatting='quanta'):
 
         labels, state_width = self._format_state_labels(states, state_formatting)
@@ -1686,9 +2083,7 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
                     #         )
                     #     )
                     terms.append(pq[n])
-                for i, j, k in ip.product(range(q + 1), range(q + 1), range(q + 1)):
-                    if i + j + k == q:
-                        term_keys.append("<{i}|M({k})|{j}>".format(i=i, j=j, k=k))
+                term_keys.extend(self._property_term_keys(q))
 
             # print(len(terms), [len(x) for x in terms])
             terms = np.array(terms).T
@@ -1758,8 +2153,15 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
                   if any(k < len(row) and row[k] is not None for row in e_corrs)]
         term_keys = ["<0|dH({j})|{i}>".format(j=k-i, i=i)
                      for k in orders for i in range(k)]
+        # wigner_2n1 solves report orders n+1..2n+1 only as totals
+        totals, extra = None, []
+        if hasattr(self.corrs, 'wigner_blocks'):
+            totals = np.asarray(self.corrs.energy_corrs)
+            extra = [k for k in range(1, totals.shape[1])
+                     if k not in orders and np.any(totals[:, k] != 0)]
+            term_keys = term_keys + ["E({k}) total".format(k=k) for k in extra]
         rows = []
-        for label, corrections in zip(labels, e_corrs):
+        for s, (label, corrections) in enumerate(zip(labels, e_corrs)):
             row = [label.rstrip()]
             for k in orders:
                 values = corrections[k] if k < len(corrections) else None
@@ -1770,6 +2172,7 @@ class PerturbationTheoryWavefunctions(Wavefunctions):
                     if len(values) != k:
                         raise ValueError("expected {} energy terms at order {}, got {}".format(k, k, len(values)))
                     row.extend(real_fmt.format(h2w * value) for value in values)
+            row.extend(real_fmt.format(h2w * totals[s, k]) for k in extra)
             rows.append(row)
         return TableFormatter(
             ["{}"] * (1 + len(term_keys)), headers=["State"] + term_keys,

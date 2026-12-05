@@ -4,6 +4,7 @@ Provides a symbolic approach to vibrational perturbation theory based on a Harmo
 """
 
 import abc, itertools, collections, enum, math, pickle, weakref, sys, warnings
+import operator as _operator
 import contextlib
 import copy
 import contextvars
@@ -45,6 +46,7 @@ __all__ = [
     'BlockHamiltonianCorrection',
     'PerturbationTheoryEvaluator',
     'AnalyticPerturbationTheorySolver',
+    'FactoredActionExpansion',
     'PolyAtom',
     'PolyAxis',
     'PolyTerm',
@@ -987,15 +989,28 @@ class AnalyticPerturbationTheorySolver:
     """
     A re-attempt at using the recursive expressions
     to provide simpler code for getting APT expressions
+
+    energy_rule='recursive' builds E[k] from Y[1..k-1] (the RS recurrence).
+    energy_rule='wigner' builds the same E[k] from Y[0..k//2] only (Wigner 2n+1
+    rule), so E[2n] reuses exactly the wavefunction corrections of E[2n-2] plus
+    Y[n]; E6 needs Y[1..3] and never constructs W[4] or W[5].
     """
+    energy_rules = ('recursive', 'wigner')
     def __init__(self, hamiltonian_expansion, logger=None, checkpoint=None,
                  allowed_terms=None,
                  allowed_coefficients=None,
                  disallowed_coefficients=None,
                  allowed_energy_changes=None,
                  intermediate_normalization=None,
-                 polynomial_representation='path', resonance_condition=None
+                 polynomial_representation='path', resonance_condition=None,
+                 energy_rule='recursive'
                  ):
+        if energy_rule not in self.energy_rules:
+            raise ValueError("unknown energy rule {!r}; expected one of {}".format(energy_rule, self.energy_rules))
+        if energy_rule == 'wigner' and allowed_energy_changes is not None:
+            # Denominator filters do not commute with the 2n+1 rearrangement.
+            raise ValueError("energy_rule='wigner' is an exact rearrangement only without allowed_energy_changes")
+        self.energy_rule = energy_rule
         self.hamiltonian_expansion = hamiltonian_expansion
         self.logger = Logger.lookup(logger)
         self.checkpoint = Checkpointer.build_canonical(checkpoint)
@@ -1019,7 +1034,7 @@ class AnalyticPerturbationTheorySolver:
                    allowed_energy_changes=None,
                    intermediate_normalization=None,
                    polynomial_representation='path', resonance_condition=None,
-                   combine_kinetic_coefficients=True):
+                   combine_kinetic_coefficients=True, energy_rule='recursive'):
         logger = Logger.lookup(logger)
         if order < 2:
             raise ValueError("why")
@@ -1080,7 +1095,8 @@ class AnalyticPerturbationTheorySolver:
                    allowed_energy_changes=allowed_energy_changes,
                    intermediate_normalization=intermediate_normalization,
                    polynomial_representation=polynomial_representation,
-                   resonance_condition=resonance_condition)
+                   resonance_condition=resonance_condition,
+                   energy_rule=energy_rule)
 
     def modify_hamiltonian(self, hamiltonian_corrections):
         new_expansion = ReexpressedHamiltonian.prep_expansion(
@@ -1100,7 +1116,8 @@ class AnalyticPerturbationTheorySolver:
             allowed_energy_changes=self.allowed_energy_changes,
             intermediate_normalization=self.intermediate_normalization,
             polynomial_representation=self.polynomial_representation,
-            resonance_condition=self.resonance_condition
+            resonance_condition=self.resonance_condition,
+            energy_rule=self.energy_rule
         )
 
     def get_conditional_stack(self, condition=None, *, block_recurrence=False):
@@ -1134,7 +1151,7 @@ class AnalyticPerturbationTheorySolver:
     _op_maps = {}
     def get_correction(self, key, cls, order, **kw):
         corr_key = (cls, key, order, bool(self.filtered_block_recurrence), bool(self.intermediate_normalization),
-                    bool(self.resonance_independent))
+                    bool(self.resonance_independent), getattr(self, 'energy_rule', 'recursive'))
         for option in ('operator_type','base_index'):
             if kw.get(option) is not None:corr_key += ((option,kw[option]),)
         term_filter = kw.get('allowed_terms')
@@ -1225,7 +1242,8 @@ class AnalyticPerturbationTheorySolver:
         self._op_maps[key]=source
         return source
 
-    def action_expansion_terms(self, order=2, correction='energy', *, resonance_correction=False):
+    def action_expansion_terms(self, order=2, correction='energy', *, resonance_correction=False,
+                               energy_expansion_order=4, wavefunction_expansion_order=3):
         """Reusable symbolic action coefficients indexed by (PT order, powers).
 
         By default the coefficients are resonance independent. With
@@ -1236,13 +1254,34 @@ class AnalyticPerturbationTheorySolver:
         The zero-change block Hamiltonian uses singleton P and its full Q
         complement. No runtime resonance selection enters either source.
         Kernels retain force tensors and harmonic frequency denominators.
+
+        Orders through energy_expansion_order are expanded kernels. Each
+        higher even order n maps (n, None) to one shared
+        FactoredActionExpansion, which contracts expanded E[<=energy_expansion_order],
+        Y[<=wavefunction_expansion_order], and H[a] factors on the recurrence
+        without multiplying them out. With a singleton P the zero-change block
+        Hamiltonian is the energy itself, so both sources share it.
         """
+        for name,value in (('energy_expansion_order',energy_expansion_order),
+                           ('wavefunction_expansion_order',wavefunction_expansion_order)):
+            if isinstance(value,(bool,np.bool_)) or not isinstance(value,(int,np.integer)) or value < 0:
+                raise ValueError('{} must be a nonnegative integer'.format(name))
         powers = self.action_expansion_powers(order)
         source = self._action_expansion_source(correction,order,resonance_correction=resonance_correction)
         generator = (source.energy_correction if correction == 'energy'
                      else source.block_hamiltonian_correction)
         result = {}
+        factored = None
         for n in range(0,int(order)+1,2):
+            if n > energy_expansion_order:
+                if resonance_correction:
+                    raise NotImplementedError('factored orders are implemented for the resonance-independent source;'
+                                              ' raise energy_expansion_order to expand the residual')
+                if factored is None:
+                    factored = FactoredActionExpansion(self._action_expansion_source('energy',order),order,
+                        energy_expansion_order,wavefunction_expansion_order)
+                result[n,None] = factored
+                continue
             polynomial = generator(n).get_poly_terms(())
             if nput.is_numeric(polynomial):
                 polynomial = SqrtChangePoly(PTTensorCoeffProductDAG.from_sum(
@@ -1419,6 +1458,7 @@ class AnalyticPerturbationTheorySolver:
         PerturbationTheoryTermProduct._cache.clear()
         PerturbationTheoryTermProduct._poly_product_cache.clear()
         ShiftedEnergyBaseline._cache.clear()
+        ZeroChangeProduct._cache.clear()
         PerturbationOperator._cache.clear()
         ScaledPerturbationTheoryTerm._cache.clear()
         OperatorExpansionTerm._poly_cache.clear()
@@ -1441,6 +1481,485 @@ class AnalyticPerturbationTheorySolver:
             **PolyPath.cache_info(),
             **PTTensorCoeffProductDAG.cache_info()
         }
+
+
+class FactoredActionExpansion:
+    """Energy corrections above an expansion order, kept factored on the recurrence.
+
+    Energies E[k] with k <= energy_expansion_order and wavefunctions Y[k] with
+    k <= wavefunction_expansion_order are the native expanded symbolic objects.
+    Every higher order is a contraction of those expanded factors that is never
+    multiplied out symbolically:
+
+        Y[k]^c = (sum_a sum_c' H[a]^(c-c')(n+c') Y[k-a]^c' - sum_a E[a] Y[k-a]^c) / (E0(n) - E0(n+c))
+        E[m]   = <0|H[m]|0> + sum_{j<m/2, i<=m/2, a=m-i-j>=1} <Y[j]|H[a] - E[a]|Y[i]>
+
+    in intermediate normalization (Y[k]^0 = 0), with E[a] taken at the
+    reference state. A change-resolved factor F^c(n) = <n+c|F|n> equals
+    sqrt-ladder(n -> n+c) times a polynomial P^c in the actions I = n+1/2.
+    Its symbolic coefficient kernels are keyed (change, fixed powers, free
+    powers) exactly as in operator_action_expansion_terms and stay unbound.
+
+    Ladder products are polynomials. The three ladders of a sandwich close a
+    loop n -> n+c' -> n+c -> n, whose product is a perfect square, and the
+    two ladders of one recurrence step over the target ladder are a perfect
+    square as well. The harmonic denominator -c.w does not depend on n.
+    Each higher order is therefore an exact polynomial in I, assembled from
+    the bound factor coefficients without sampling a state or fitting.
+
+    The factors enter multilinearly (the contraction is a product rule over
+    expanded blocks), and rebinding force constants or frequencies only
+    re-evaluates the compiled factor kernels.
+    """
+
+    def __init__(self, source, order, energy_expansion_order=4, wavefunction_expansion_order=3):
+        for name, value in (('energy_expansion_order', energy_expansion_order),
+                            ('wavefunction_expansion_order', wavefunction_expansion_order),
+                            ('order', order)):
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value < 0:
+                raise ValueError('{} must be a nonnegative integer'.format(name))
+        if not source.intermediate_normalization:
+            raise ValueError('the factored recurrence is written in intermediate normalization')
+        self.source = source
+        self.order = int(order)
+        self.energy_expansion_order = int(energy_expansion_order)
+        self.wavefunction_expansion_order = int(wavefunction_expansion_order)
+        H = source.hamiltonian_expansion
+        self.hamiltonian_orders = tuple(a for a in range(1, min(len(H), self.order + 1))
+                                        if not isinstance(H[a], ZeroTerm))
+        self.energy_orders = tuple(m for m in range(self.energy_expansion_order + 1, self.order + 1)
+                                   if m % 2 == 0)
+        top = self.order // 2
+        self.expanded_wavefunctions = tuple(range(1, min(top, self.wavefunction_expansion_order) + 1))
+        self.factored_wavefunctions = tuple(range(self.wavefunction_expansion_order + 1, top + 1))
+        self.expanded_energies = tuple(a for a in range(2, min(self.order, self.energy_expansion_order) + 1, 2))
+        self._kernels = {}
+
+    def __repr__(self):
+        return "{}(E[{}], expanded E<={}, Y<={})".format(type(self).__name__, self.order,
+                                                       self.energy_expansion_order,
+                                                       self.wavefunction_expansion_order)
+
+    @property
+    def factor_labels(self):
+        """Expanded factors, ('H', a) and ('Y', i), that the factored orders contract."""
+        return tuple(('H', a) for a in self.hamiltonian_orders) + tuple(('Y', i) for i in self.expanded_wavefunctions)
+
+    def factor(self, label):
+        kind, k = label
+        if kind == 'H':
+            return self.source.hamiltonian_expansion[k]
+        if kind == 'Y':
+            return self.source.full_wavefunction_correction(k)
+        raise ValueError('unknown factor {}'.format(label))
+
+    def _all_changes(self, label):
+        changes = set()
+        for change in self.factor(label).changes:
+            if len(change) == 2 and isinstance(change[0], tuple): continue
+            changes.add(tuple(int(c) for c in change))
+        return changes
+
+    def _reach(self, label):
+        """Largest total quanta change of a factor's channels."""
+        cache = self.__dict__.setdefault('_reaches', {})
+        if label not in cache:
+            kind, k = label
+            if kind == 'Y' and k in self.factored_wavefunctions:
+                cache[label] = max([self._reach(('H', a)) + (self._reach(('Y', k - a)) if k > a else 0)
+                                    for a in self.hamiltonian_orders if a <= k] + [0])
+            else:
+                cache[label] = max([sum(map(abs, c)) for c in self._all_changes(label)] + [0])
+        return cache[label]
+
+    def required_quanta(self, label):
+        """
+        Largest channel (total quanta) of a factor that any contraction reads, or None for all.
+        H[a] above the factored wavefunctions enters only sandwiches <Y[j]|H[a]|Y[i]>,
+        where its change is a difference of two wavefunction channels.
+        """
+        kind, a = label
+        if kind != 'H' or any(a <= k for k in self.factored_wavefunctions):
+            return None
+        reach = lambda i: 0 if i == 0 else self._reach(('Y', i))
+        limit = -1
+        for m in self.energy_orders:
+            n = m // 2
+            for j in range(n):
+                for i in range(n + 1):
+                    if m - i - j == a and not (i == 0 and j == 0 and a != m):
+                        limit = max(limit, reach(j) + reach(i))
+        return limit
+
+    def factor_changes(self, label, max_slots=None, restrict=True):
+        limit = self.required_quanta(label) if restrict else None
+        changes = [c for c in self._all_changes(label)
+                   if (max_slots is None or len(c) <= max_slots) and (limit is None or sum(map(abs, c)) <= limit)]
+        return tuple(sorted(changes, key=lambda c: (len(c), c)))
+
+    def factor_kernels(self, label, change):
+        """Unbound symbolic coefficient kernels {(fixed powers, free powers): SqrtChangePoly}."""
+        key = (label, change)
+        kernels = self._kernels.get(key)
+        if kernels is None:
+            from .Evaluators import _polynomial_degree
+            polynomial = self.factor(label).get_poly_terms(change)
+            kernels = {}
+            if nput.is_numeric(polynomial):
+                if nput.is_zero(polynomial) or change:
+                    self._kernels[key] = kernels
+                    return kernels
+                polynomial = SqrtChangePoly(PTTensorCoeffProductDAG.from_sum(
+                    PTTensorCoeffProductSum({(): polynomial}, ndim=0)), (), ())
+            degree = max(0, (_polynomial_degree(polynomial.poly_obj) - sum(map(abs, change))) // 2)
+            free_patterns = AnalyticPerturbationTheorySolver.action_expansion_powers(2 * degree, max_degree=degree)
+            for fixed_powers in itertools.product(range(degree + 1), repeat=len(change)):
+                for powers in free_patterns:
+                    if sum(fixed_powers) + sum(powers) <= degree:
+                        projected = polynomial.project_coefficients(powers, -.5, fixed_powers=fixed_powers)
+                        kernels[fixed_powers, powers] = projected.mutate(poly_change=(0,) * len(change))
+            self._kernels[key] = kernels
+        return kernels
+
+    @staticmethod
+    def change_assignments(change, ndim):
+        """Physical change vectors of a canonical change with their native slot permutations."""
+        vectors = {}
+        for modes in itertools.permutations(range(ndim), len(change)):
+            vector = [0] * ndim
+            for mode, delta in zip(modes, change):
+                vector[mode] = delta
+            vector = tuple(vector)
+            if vector in vectors: continue
+            nonzero = [i for i in range(ndim) if vector[i] != 0]
+            key = PerturbationTheoryTerm.change_sort_key(np.array([vector[i] for i in nonzero], dtype=int))
+            nonzero = [nonzero[i] for i in np.argsort(key, kind='stable')]
+            vectors[vector] = tuple(nonzero + [i for i in range(ndim) if vector[i] == 0])
+        return vectors
+
+    # exact polynomial algebra in the actions, {exponents: coefficient}
+    @staticmethod
+    def _add(target, poly, scale=1.):
+        for e, v in poly.items():
+            target[e] = target.get(e, 0.) + scale * v
+        return target
+
+    @staticmethod
+    def _mul(left, right):
+        if len(left) > len(right):
+            left, right = right, left
+        out = {}
+        get = out.get
+        add = _operator.add
+        for e, v in left.items():
+            for f, u in right.items():
+                g = tuple(map(add, e, f))
+                out[g] = get(g, 0.) + v * u
+        return out
+
+    @classmethod
+    @functools.lru_cache(maxsize=4096)
+    def _linear_factors(cls, ndim, ranges):
+        """prod over (mode, r) of (I_mode - 1/2 + r); ranges = ((mode, (r, ...)), ...)."""
+        out = {(0,) * ndim: 1.}
+        for mode, rs in ranges:
+            for r in rs:
+                unit = [0] * ndim
+                unit[mode] = 1
+                out = cls._mul(out, {tuple(unit): 1., (0,) * ndim: r - .5})
+        return out
+
+    @classmethod
+    def _shift(cls, poly, shift):
+        if not any(shift):
+            return poly
+        out = {}
+        for e, v in poly.items():
+            parts = [[(k, math.comb(p, k) * s ** (p - k)) for k in range(p + 1)] if s else [(p, 1.)]
+                     for p, s in zip(e, shift)]
+            for combo in itertools.product(*parts):
+                g = tuple(k for k, _ in combo)
+                out[g] = out.get(g, 0.) + v * math.prod(x for _, x in combo)
+        return out
+
+    @classmethod
+    def ladder(cls, ndim, c):
+        """L(n, n+c) = prod_k prod_{r=min(0,c)+1}^{max(0,c)} (I_k - 1/2 + r)."""
+        return cls._linear_factors(ndim, tuple((k, tuple(range(min(0, c[k]) + 1, max(0, c[k]) + 1)))
+                                               for k in range(ndim) if c[k]))
+
+    @classmethod
+    def overshoot(cls, ndim, c, cp):
+        """sqrt(L(n+c',n+c) L(n,n+c') / L(n,n+c)), a perfect square, for one operator step."""
+        ranges = []
+        for k in range(ndim):
+            lo, hi = min(0, c[k]), max(0, c[k])
+            if cp[k] > hi:
+                ranges.append((k, tuple(range(hi + 1, cp[k] + 1))))
+            elif cp[k] < lo:
+                ranges.append((k, tuple(range(cp[k] + 1, lo + 1))))
+        return cls._linear_factors(ndim, tuple(ranges)) if ranges else None
+
+    @classmethod
+    def loop(cls, ndim, c, cp):
+        """sqrt(L(n,n+c) L(n,n+c') L(n+c',n+c)) = L(n,n+c) * overshoot(c, c')."""
+        step = cls.overshoot(ndim, c, cp)
+        base = cls.ladder(ndim, c)
+        return base if step is None else cls._mul(base, step)
+
+    @staticmethod
+    def _prune(poly):
+        return {e: v for e, v in poly.items() if v != 0}
+
+    def apply(self, ndim, operator_field, ket, targets=None):
+        """(A F)^c / sqrt-ladder(n, n+c) = sum_c' P_A^(c-c')(I+c') P_F^c'(I) overshoot(c, c')."""
+        out = {}
+        shifted = {}
+        for cp, right in ket.items():
+            for d, middle in operator_field.items():
+                c = tuple(map(_operator.add, cp, d))
+                if targets is not None and c not in targets: continue
+                key = (d, cp)
+                moved = shifted.get(key)
+                if moved is None:
+                    moved = shifted[key] = self._shift(middle, cp)
+                term = self._mul(moved, right)
+                step = self.overshoot(ndim, c, cp)
+                if step is not None:
+                    term = self._mul(term, step)
+                self._add(out.setdefault(c, {}), term)
+        return out
+
+    def overlap(self, ndim, bra, ket):
+        """<F_j|F_i> = sum_c P_j^c(I) P_i^c(I) L(n, n+c)."""
+        out = {}
+        for c, left in bra.items():
+            right = ket.get(c)
+            if right is not None:
+                self._add(out, self._mul(self._mul(left, right), self.ladder(ndim, c)))
+        return out
+
+    def sandwich(self, ndim, bra, operator_field, ket):
+        """<F_j|A|F_i> = <F_j|(A F_i)>; the three ladders close a loop, a polynomial."""
+        return self.overlap(ndim, bra, self.apply(ndim, operator_field, ket, targets=bra))
+
+    def wavefunction(self, k, ndim, freqs, fields, energies):
+        """Factored Y[k] channels from lower wavefunctions, H[a], and E[a]."""
+        zero = (0,) * ndim
+        lower = lambda i: {zero: {zero: 1.}} if i == 0 else fields['Y', i]
+        out = {}
+        for a in self.hamiltonian_orders:
+            if a > k: break
+            for c, poly in self.apply(ndim, fields['H', a], lower(k - a)).items():
+                self._add(out.setdefault(c, {}), poly)
+        for a in range(2, k, 2):
+            energy = energies.get(a)
+            if not energy: continue
+            for c, right in lower(k - a).items():
+                self._add(out.setdefault(c, {}), self._mul(energy, right), -1.)
+        out.pop(zero, None)  # intermediate normalization
+        result = {}
+        for c, poly in out.items():
+            denominator = -float(np.dot(c, freqs))
+            if denominator == 0:
+                raise ValueError('factored Y[{}] meets an exact harmonic degeneracy at change {}'.format(k, c))
+            poly = {e: v / denominator for e, v in poly.items() if v != 0}
+            if poly: result[c] = poly
+        return result
+
+    def energy(self, m, ndim, fields, energies):
+        """Factored Wigner (2n+1) E[m] from Y[0..m/2]."""
+        zero = (0,) * ndim
+        identity = {zero: {zero: 1.}}
+        Y = lambda i: identity if i == 0 else fields['Y', i]
+        n = m // 2
+        out = dict(fields.get(('H', m), {}).get(zero, {}))
+        for j in range(n):
+            for i in range(n + 1):
+                a = m - i - j
+                if (i == 0 and j == 0) or a < 1: continue
+                if a in self.hamiltonian_orders:
+                    self._add(out, self.sandwich(ndim, Y(j), fields['H', a], Y(i)))
+                if a % 2 == 0 and energies.get(a):
+                    self._add(out, self._mul(energies[a], self.overlap(ndim, Y(j), Y(i))), -1.)
+        return self._prune(out)
+
+    def contract(self, fields, energies, freqs):
+        """Factored energies {m: polynomial} from bound expanded factors.
+
+        fields maps each factor label to {change vector: {exponents: value}};
+        energies maps each expanded even order to its action polynomial.
+        """
+        freqs = np.asarray(freqs, dtype=float)
+        ndim = len(freqs)
+        fields = dict(fields)
+        energies = dict(energies)
+        result = {}
+        for k in self.factored_wavefunctions:
+            # E[a] with a < k is already available when Y[k] is built
+            for m in self.energy_orders:
+                if m < k and m not in result:
+                    result[m] = energies[m] = self.energy(m, ndim, fields, energies)
+            fields['Y', k] = self.wavefunction(k, ndim, freqs, fields, energies)
+        for m in self.energy_orders:
+            if m not in result:
+                result[m] = energies[m] = self.energy(m, ndim, fields, energies)
+        return result
+
+    # resonance blocks: the native filtered recurrence on one group
+    @staticmethod
+    def _field_values(poly, sources):
+        """sum_e c_e prod_i (n_i + 1/2)^e_i for every source occupation row."""
+        actions = sources + .5
+        values = np.zeros(len(sources))
+        for exponents, coefficient in poly.items():
+            term = np.full(len(sources), float(coefficient))
+            for mode, power in enumerate(exponents):
+                if power:
+                    term *= actions[:, mode] ** power
+            values += term
+        return values
+
+    @staticmethod
+    def _ladder_values(sources, change):
+        ladder = np.ones(len(sources))
+        for mode, delta in enumerate(change):
+            offsets = range(delta + 1, 1) if delta < 0 else range(1, delta + 1)
+            for offset in offsets:
+                ladder *= sources[:, mode] + offset
+        return np.sqrt(np.clip(ladder, 0, None))
+
+    @classmethod
+    def block_corrections(cls, group, hamiltonian_fields, freqs, order, intermediate=False):
+        """
+        Block corrections F[0..order] of one resonance group from bound H[a] channels.
+
+        This is the native filtered recurrence (`block_hamiltonian_correction`,
+        `wavefunction_correction`, `overlap_correction` with
+        `filtered_block_recurrence`): for members b, b' of the group P and m in Q,
+
+            W[k]_b(m)  = (sum_r (H[r] Y[k-r]_b)(m) - sum_{r,b'} W[k-r]_b'(m) F[r](b'<-b)) / (E0_b - E0_m)
+            F[k](b'<-b) = sum_r (H[r] Y[k-r]_b)(b') - sum_{r,b''} N[k-r]_b''(b') F[r](b''<-b)
+            N[k]_b(b') = -1/2 sum_{0<i<k} <Y[k-i]_b'|Y[i]_b>,   Y = W + N,
+
+        with F made symmetric and N omitted in intermediate normalization. Only the
+        group's change domains (P = the group, Q = everything else) enter, at
+        evaluation time; the H channel kernels themselves are state independent.
+        Every quantity is evaluated on the states within H-weight order//2 of the
+        group, which holds every component that reaches F[order].
+        """
+        freqs = np.asarray(freqs, dtype=float)
+        group = np.asarray(group, dtype=int)
+        G, ndim = group.shape
+        orders = sorted(r for r, field in hamiltonian_fields.items() if r >= 1 and field)
+        changes = {r: (np.array(list(hamiltonian_fields[r]), dtype=int).reshape(-1, ndim)) for r in orders}
+        # states within H-weight order//2 of the group
+        half = order // 2
+        layers = [np.unique(group, axis=0)]
+        seen = {tuple(s) for s in layers[0]}
+        for w in range(1, half + 1):
+            found = []
+            for r in orders:
+                if r > w or not len(layers[w - r]): continue
+                targets = (layers[w - r][:, None, :] + changes[r][None, :, :]).reshape(-1, ndim)
+                targets = targets[np.all(targets >= 0, axis=1)]
+                found.append(targets)
+            new = np.unique(np.concatenate(found), axis=0) if found else np.zeros((0, ndim), dtype=int)
+            new = np.array([s for s in new if tuple(s) not in seen], dtype=int).reshape(-1, ndim)
+            seen.update(tuple(s) for s in new)
+            layers.append(new)
+        states = np.concatenate(layers)
+        nstates = len(states)
+        radix = states.max(axis=0) + 1 + max([np.abs(c).max() for c in changes.values()] + [0])
+        encode = lambda rows: np.ravel_multi_index(rows.T, radix)
+        codes = encode(states)
+        sorting = np.argsort(codes)
+        sorted_codes = codes[sorting]
+
+        def locate(rows):
+            valid = np.all(rows >= 0, axis=1) & np.all(rows < radix, axis=1)
+            found = np.full(len(rows), -1)
+            if valid.any():
+                code = encode(rows[valid])
+                pos = np.searchsorted(sorted_codes, code)
+                pos = np.clip(pos, 0, nstates - 1)
+                hit = sorted_codes[pos] == code
+                inner = np.full(len(code), -1)
+                inner[hit] = sorting[pos[hit]]
+                found[valid] = inner
+            return found
+
+        import scipy.sparse as sp
+        H = {}
+        for r in orders:
+            rows, cols, vals = [], [], []
+            for change, poly in hamiltonian_fields[r].items():
+                change = np.asarray(change, dtype=int)
+                targets = locate(states + change[None, :])
+                keep = np.flatnonzero(targets >= 0)
+                if not len(keep): continue
+                sources = states[keep]
+                values = cls._ladder_values(sources, change) * cls._field_values(poly, sources)
+                nonzero = values != 0
+                rows.append(targets[keep][nonzero]); cols.append(keep[nonzero]); vals.append(values[nonzero])
+            if rows:
+                H[r] = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                                     shape=(nstates, nstates))
+        P = locate(group)
+        Q = np.ones(nstates, dtype=bool)
+        Q[P] = False
+        E0 = (states + .5) @ freqs
+        Y = {0: np.zeros((G, nstates))}
+        Y[0][np.arange(G), P] = 1.
+        W = {0: np.zeros((G, nstates))}
+        N = {}
+        F = [np.diag(E0[P])]
+        for k in range(1, order + 1):
+            source = np.zeros((G, nstates))
+            for r in H:
+                if r <= k:
+                    source += (H[r] @ Y[k - r].T).T
+            Fk = source[:, P].T.copy()  # Fk[b', b] = <b'|F[k]|b>
+            if not intermediate:
+                for r in range(1, k):
+                    Fk -= np.einsum('cd,cb->db', N[k - r], F[r])
+                Fk = .5 * (Fk + Fk.T)
+            F.append(Fk)
+            feed = np.zeros((G, nstates))
+            for r in range(1, k):
+                feed += np.einsum('cb,cm->bm', F[r], W[k - r])
+            denominators = E0[P][:, None] - E0[None, :]
+            denominators[:, ~Q] = 1.
+            Wk = np.where(Q[None, :], (source - feed) / denominators, 0.)
+            W[k] = Wk
+            Nk = np.zeros((G, G))  # Nk[b, b'] = <b'|N[k]|b>
+            if not intermediate:
+                for i in range(1, k):
+                    Nk -= .5 * (Y[i] @ Y[k - i].T)
+            N[k] = Nk
+            Yk = Wk.copy()
+            Yk[:, P] += Nk
+            Y[k] = Yk
+        return F
+
+    @staticmethod
+    def to_tensors(poly, ndim, degree, tolerance=1e-8):
+        """[C, w, X, ...] at nondecreasing indices, as in get_action_expansion."""
+        tensors = [0.] + [np.zeros((ndim,) * r) for r in range(1, degree + 1)]
+        scale = max((abs(v) for e, v in poly.items() if sum(e) <= degree), default=0.)
+        for e, v in poly.items():
+            index = tuple(mode for mode, p in enumerate(e) for _ in range(p))
+            if len(index) > degree:
+                # Monomials above the native action degree cancel exactly;
+                # only floating-point residues of that cancellation remain.
+                if abs(v) > tolerance * scale:
+                    raise ValueError('action degree {} exceeds the native bound {}'.format(len(index), degree))
+                continue
+            if not index:
+                tensors[0] += v
+            else:
+                tensors[len(index)][index] += v
+        return tensors
 
 
 class PolynomialInterface(metaclass=abc.ABCMeta):
@@ -8831,6 +9350,14 @@ class EnergyCorrection(PerturbationTheoryTerm):
     def get_changes(self) -> 'dict[tuple[int], Any]':
         return {():None}
 
+    # Only the () channel of each outer contraction is ever requested, so do
+    # not enumerate every output change of A[k-i]*Y[i] (identical polynomials).
+    zero_target_contractions = True
+    def _contract(self, post, pre):
+        if self.zero_target_contractions:
+            return ZeroChangeProduct.lookup(post, pre)
+        return post * pre
+
     def get_subexpressions(self) -> 'Iterable[PerturbationTheoryTerm]':
         if self.parent.filtered_block_recurrence:
             return [] if self.order % 2 else [self.parent.block_hamiltonian_correction(self.order)]
@@ -8841,11 +9368,57 @@ class EnergyCorrection(PerturbationTheoryTerm):
 
         if k % 2 == 1:
             return []
+        if getattr(self.parent, 'energy_rule', 'recursive') == 'wigner':
+            return self.get_wigner_subexpressions()
 
         return ([H[k]] if len(H) > k else []) + [
-            (J(k - i) * W(i))
+            self._contract(J(k - i), W(i))
             for i in range(1, k)
         ]
+
+    def get_wigner_subexpressions(self):
+        """Wigner (2n+1) form of the same E[m], m = 2n, from Y[0..n] only.
+
+        E[m] = <0|H[m]|0> + sum_{j<n, i<=n, (i,j)!=(0,0)} <Y[j]|H[a] - E[a]|Y[i]>,
+        a = m-i-j >= 1.  The order-m coefficient of <psi_n|H-E|psi_n>, with
+        psi_n = sum_{k<=n} Y[k], vanishes for m <= 2n+1; its single H0 term
+        <Y[n]|H0-E0|Y[n]> is removed with (H0-E0)Y[n] = -sum_p (H[p]-E[p])Y[n-p],
+        which cancels every j = n term. Valid for unit or intermediate
+        normalization. E[a] is a scalar of the reference state, so inside a
+        sandwich it is applied to |n> before Y[i]; the product machinery would
+        otherwise evaluate it at the intermediate occupation. H[a] is attached
+        to the lower-order factor so the enumerated inner product is the smaller.
+        """
+        P = self.parent
+        H = P.hamiltonian_expansion
+        J = P.shifted_hamiltonian_correction
+        Y = P.full_wavefunction_correction
+        L = ShiftedEnergyBaseline.lookup
+        m = self.order
+        n = m // 2
+        terms = [H[m]] if len(H) > m else []
+        for j in range(n):              # bra order; j = n is eliminated
+            for i in range(n + 1):      # ket order
+                a = m - i - j
+                if (i == 0 and j == 0) or a < 1:
+                    continue
+                if j == 0:
+                    # ket form; the diagonal E[a] only sees the reference component
+                    if len(J(a).expressions) > 0:
+                        terms.append(self._contract(J(a), Y(i)))
+                    continue
+                if a < len(H) and not isinstance(H[a], ZeroTerm):
+                    if i == 0:
+                        terms.append(self._contract(L(Y(j)), H[a]))
+                    elif j <= i:
+                        terms.append(self._contract(L(Y(j)) * H[a], Y(i)))
+                    else:
+                        terms.append(self._contract(L(Y(j)), H[a] * Y(i)))
+                if a % 2 == 0:
+                    Ea = P.energy_correction(a)
+                    terms.append(-(self._contract(L(Y(j)), Ea) if i == 0 else
+                                   self._contract(L(Y(j)), Y(i) * Ea)))
+        return terms
 
     def get_poly_terms(self, changes, shift=None, **opts):
         if len(changes) != 0:
@@ -9987,6 +10560,74 @@ class PerturbationTheoryTermProduct(PerturbationTheoryTerm):
         else:
             poly_changes = base_changes
         return poly_changes
+
+
+class ZeroChangeProduct(PerturbationTheoryTermProduct):
+    """
+    post*pre restricted to the total change ().
+
+    A zero total change is reachable only by full contact (equal change counts,
+    pre change = -post change slot by slot), so only those pairings are
+    enumerated and each is handed to the native _prep_product_change_data.
+    get_core_poly / get_poly_product_terms are inherited, so the () polynomial
+    is the one PerturbationTheoryTermProduct builds, without enumerating every
+    other output change (or the m! contact permutations of _fill_inds_data).
+    """
+    _cache = {}
+
+    @classmethod
+    def lookup(cls, post_op, pre_op):
+        key = (post_op, pre_op)
+        prod = cls._cache.get(key, None)
+        if prod is None:
+            prod = cls(post_op, pre_op)
+            cls._cache[key] = prod
+        return prod
+
+    def __repr__(self):
+        return "<{}*{}>".format(self.gen1, self.gen2)
+
+    @staticmethod
+    def _first_matching_permutation(changes, target):
+        # lexicographically first permutation, the representative get_changes keeps
+        used = [False] * len(changes)
+        perm = []
+        for t in target:
+            for j, c in enumerate(changes):
+                if not used[j] and c == t:
+                    used[j] = True
+                    perm.append(j)
+                    break
+            else:
+                return None
+        return perm
+
+    def get_changes(self):
+        by_value = {}
+        for ch2 in self.gen2.changes:
+            if len(ch2) == 2 and isinstance(ch2[0], tuple): continue
+            by_value.setdefault(tuple(sorted(ch2)), []).append(ch2)
+        terms = []
+        for ch1 in self.gen1.changes:
+            if len(ch1) == 2 and isinstance(ch1[0], tuple): continue
+            if len(ch1) == 0:
+                if () in by_value:
+                    terms.append((np.array(ch1), np.array(()), np.array([]), np.array([]),
+                                  np.array([]), np.array([]), [[]]))
+                continue
+            for ch2 in by_value.get(tuple(sorted(-c for c in ch1)), ()):
+                perm = self._first_matching_permutation(ch2, [-c for c in ch1])
+                if perm is None: continue
+                n = len(ch1)
+                pad_change = np.zeros(n, dtype=int)
+                change, data = self._prep_product_change_data(
+                    0, np.array(ch1), np.arange(n)[np.newaxis], np.empty((1, 0), dtype=int), n,
+                    0, np.array(ch2), np.array(perm)[np.newaxis], np.empty((1, 0), dtype=int), n,
+                    n, pad_change, self.change_sort(pad_change), 0, 0, 0, set()
+                )
+                if change is not None:
+                    terms.append(data)
+        return {(): terms} if terms else {}
 
 
 class PerturbationTheoryExpressionEvaluator:
@@ -15298,6 +15939,111 @@ class PerturbationTheoryEvaluator:
     # two thirds of the (term, assignment) pairs), so the complement is the default.
     use_resonant_complement = False
 
+    @property
+    def energy_expansion_order(self):
+        """Highest expanded energy order; actions-mode orders above it are factored."""
+        return self._energy_expansion_order
+    @energy_expansion_order.setter
+    def energy_expansion_order(self, value):
+        self._energy_expansion_order = self._expansion_order(value, 'energy_expansion_order')
+        self._factored_cache = {}
+    @property
+    def wavefunction_expansion_order(self):
+        """Highest expanded wavefunction order used by the factored energies."""
+        return self._wavefunction_expansion_order
+    @wavefunction_expansion_order.setter
+    def wavefunction_expansion_order(self, value):
+        self._wavefunction_expansion_order = self._expansion_order(value, 'wavefunction_expansion_order')
+        self._factored_cache = {}
+    @staticmethod
+    def _expansion_order(value, name):
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value < 0:
+            raise ValueError('{} must be a nonnegative integer'.format(name))
+        return int(value)
+
+    def _factored_actions(self, order):
+        """
+        True when actions evaluation takes orders above energy_expansion_order from
+        the factored recurrence: unrestricted energies as exact action polynomials
+        and resonance blocks from the native filtered block recurrence contracted
+        on bound H channels. Runtime diagram filters keep the expanded path.
+        """
+        from .Evaluators import _current_evaluation_mode
+        mode = _current_evaluation_mode.get() or self.evaluation_options.get('evaluation_mode')
+        if mode != 'actions' or order <= self.energy_expansion_order:
+            return False
+        if not self.block_recurrence or self.degeneracy_handling != 'filtered':
+            return False
+        if getattr(self.solver, 'resonance_condition', None) is not None:
+            return False
+        return not any(getattr(source, name, None) is not None
+                       for source in (self.solver, *self.solver.hamiltonian_expansion)
+                       for name in ('allowed_terms', 'allowed_coefficients',
+                                    'disallowed_coefficients', 'allowed_energy_changes'))
+
+    def _binding_fingerprint(self):
+        import hashlib
+        digest = hashlib.sha1()
+        def feed(value):
+            if isinstance(value, (list, tuple)):
+                digest.update(b'[')
+                for item in value: feed(item)
+                digest.update(b']')
+            else:
+                array = np.ascontiguousarray(np.asarray(value, dtype=float))
+                digest.update(str(array.shape).encode()); digest.update(array.tobytes())
+        feed(self.expansions); feed(self.freqs)
+        return digest.hexdigest()
+
+    def _factored_cached(self, key, build):
+        cache = self.__dict__.setdefault('_factored_cache', {})
+        key = (self._binding_fingerprint(), self.energy_expansion_order,
+               self.wavefunction_expansion_order) + tuple(key)
+        if key not in cache:
+            cache[key] = build()
+        return cache[key]
+
+    def factored_energy_polynomials(self, order):
+        """Even energy corrections through `order` as exact action polynomials {n: poly}."""
+        from .Evaluators import AnalyticCorrectionCompiler
+        return self._factored_cached(('energies', order), lambda: AnalyticCorrectionCompiler(self).action_polynomials(
+            order, 'energy', energy_expansion_order=self.energy_expansion_order,
+            wavefunction_expansion_order=self.wavefunction_expansion_order))['polynomials']
+
+    def factored_block_corrections(self, group, order):
+        """F[0..order] of one resonance group from the filtered recurrence on bound H channels."""
+        from .Evaluators import AnalyticCorrectionCompiler
+        group = tuple(tuple(int(x) for x in state) for state in group)
+        intermediate = bool(self.solver.intermediate_normalization)
+        fields = self._factored_cached(('hamiltonian', order),
+                                       lambda: AnalyticCorrectionCompiler(self).hamiltonian_fields(order))
+        return self._factored_cached(('block', group, order, intermediate),
+            lambda: FactoredActionExpansion.block_corrections(group, fields, self.freqs, order, intermediate))
+
+    def _resonance_groups(self):
+        bindings = getattr(self, '_filtered_change_bindings', None)
+        groups = () if not bindings else bindings['projectors'][0]
+        return {tuple(int(x) for x in state): group for group in groups for state in group}
+
+    def _factored_energies(self, states, o, order):
+        """E[o] of each state: its block's diagonal F[o] in a resonance group, else the action polynomial."""
+        members = self._resonance_groups()
+        poly = None
+        values = np.zeros(len(states))
+        for i, state in enumerate(states):
+            key = tuple(int(x) for x in state)
+            group = members.get(key)
+            if group is not None:
+                F = self.factored_block_corrections(group, order)
+                b = [tuple(g) for g in group].index(key)
+                values[i] = F[o][b, b]
+            else:
+                if poly is None:
+                    poly = self.factored_energy_polynomials(order).get(o, {})
+                actions = np.asarray(key, dtype=float) + .5
+                values[i] = sum(c * np.prod(actions ** np.asarray(e)) for e, c in poly.items())
+        return values
+
     @classmethod
     def resolve_degeneracy_handling(cls, mode, evaluation_mode=None):
         """
@@ -15385,10 +16131,13 @@ class PerturbationTheoryEvaluator:
 
     def __init__(self, solver:AnalyticPerturbationTheorySolver, expansion, freqs=None, parallelizer=None,
                  expressions_folder=None, compilation_options=None, evaluation_options=None, compile=True,
-                 degeneracy_handling=None, block_recurrence=True, evaluation_mode=None):
+                 degeneracy_handling=None, block_recurrence=True, evaluation_mode=None,
+                 energy_expansion_order=4, wavefunction_expansion_order=3):
         if not isinstance(block_recurrence, (bool, np.bool_)):
             raise TypeError("block_recurrence must be boolean")
         self.block_recurrence = bool(block_recurrence)
+        self.energy_expansion_order = energy_expansion_order
+        self.wavefunction_expansion_order = wavefunction_expansion_order
         self.expressions_folder = expressions_folder
         self.compile_expressions = compile is not False
         self._expression_store = None
@@ -15451,8 +16200,15 @@ class PerturbationTheoryEvaluator:
         maximum rank is order//2+1. Odd perturbative orders vanish under the
         native VPT parity; all lower even corrections are included. Both
         source choices are independent of runtime resonance groups.
+
+        energy_expansion_order (default 4) and wavefunction_expansion_order
+        (default 3) set the highest expanded E[k] and Y[k]. Higher orders are
+        exact contractions of those expanded factors (kernels key (n, None),
+        a FactoredActionExpansion); they produce the same tensors.
         """
         from .Evaluators import AnalyticCorrectionCompiler
+        options.setdefault('energy_expansion_order', self.energy_expansion_order)
+        options.setdefault('wavefunction_expansion_order', self.wavefunction_expansion_order)
         return AnalyticCorrectionCompiler(self).action_expansion(order,correction,**options)
 
     def precompile_frequency_corrections(self, initial_state, final_state, order=None, **options):
@@ -15490,6 +16246,7 @@ class PerturbationTheoryEvaluator:
                                dag_cache_size=None,
                                dag_cache_bytes=None,
                                dag_chunk_size=None, degenerate_blocks=None):
+        bound_inputs = expansions is None and freqs is None
         projected = self._projected_corrections(degenerate_blocks, degenerate_states,
                                                expansions, freqs, zero_cutoff, parallelizer,
                                                logger=logger, verbose=verbose)
@@ -15522,6 +16279,10 @@ class PerturbationTheoryEvaluator:
 
         degenerate_changes = (None if self.solver.filtered_block_recurrence else
                               self.get_degenerate_changes(degenerate_states))
+        if degenerate_changes and getattr(self.solver, 'energy_rule', 'recursive') == 'wigner':
+            # Removing resonant denominators term by term does not commute with
+            # the 2n+1 rearrangement; use the recursive rule for exclusions.
+            raise ValueError("energy_rule='wigner' does not support degenerate-term exclusion")
         degeneracy_identification_context = (
             None if degenerate_changes is None else
             DegeneracyIdentificationContext(degenerate_changes)
@@ -15543,7 +16304,14 @@ class PerturbationTheoryEvaluator:
                                  'disallowed_coefficients','allowed_energy_changes'))):
             generator=self.solver._action_expansion_source('energy',order).energy_correction
         corrs = []
+        factored = bound_inputs and self._factored_actions(order)
         for o in range(0, order + 1, 2):
+            if factored and o > self.energy_expansion_order:
+                with logger.block(tag="Getting factored corrections at order {o}", o=o):
+                    start = time.time()
+                    corrs.append(self._factored_energies(states, o, order))
+                    logger.log_print('took {e:.3f}s', e=time.time() - start)
+                continue
             with logger.block(tag="Getting corrections at order {o}", o=o):
                 evaluator = generator(o)([])
                 with logger.block(tag="evaluating..."):
@@ -16362,11 +17130,41 @@ class PerturbationTheoryEvaluator:
                 states = [[states[i], states[i+(0 if include_diagonal else 1):]]
                           for i in range(len(states)-(0 if include_diagonal else 1))]
             sign = -1 if only_degenerate_terms else 1
-            return self.get_state_by_state_corrections(
+            options = {k:v for k,v in opts.items() if k!='include_degenerate_correction_terms'}
+            factored = expansions is None and freqs is None and self._factored_actions(order)
+            targets = options.pop('target_orders', None)
+            requested = range(order+1) if targets is None else sorted(targets)
+            if factored:
+                # orders above energy_expansion_order come from the factored block recurrence
+                native = [o for o in requested if o <= self.energy_expansion_order]
+                options['target_orders'] = native
+            elif targets is not None:
+                options['target_orders'] = targets
+            result = self.get_state_by_state_corrections(
                 lambda n, **options: CorrectionView(sign*self.solver.block_hamiltonian_correction(n), **options),
                 states, order=order, expansions=expansions, freqs=freqs,
                 projection_bindings=self._filtered_change_bindings,
-                verbose=verbose, **{k:v for k,v in opts.items() if k!='include_degenerate_correction_terms'})
+                verbose=verbose, **options)
+            if factored:
+                members = self._resonance_groups()
+                for i, state in enumerate(result.initial_states.excitations):
+                    key = tuple(int(x) for x in state)
+                    group = members.get(key)
+                    finals = result.final_states[i].excitations
+                    for o in requested:
+                        if o <= self.energy_expansion_order: continue
+                        values = np.zeros(len(finals))
+                        if group is not None:
+                            F = self.factored_block_corrections(group, order)
+                            labels = [tuple(g) for g in group]
+                            b = labels.index(key)
+                            for j, final in enumerate(finals):
+                                final = tuple(int(x) for x in final)
+                                if final in labels:
+                                    # stored like the native view of sign*F (which keeps -sign*F)
+                                    values[j] = -sign * F[o][labels.index(final), b]
+                        result.corrections[i][o] = values
+            return result
         if normalization=='intermediate':
             raise ValueError('direct Bloch blocks require explicit degenerate_blocks')
         if freqs is None: freqs = self.freqs

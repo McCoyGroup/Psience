@@ -60,6 +60,17 @@ jobs:
           source: ./ci/docs
           destination: ./_site
 
+      - name: Preserve standalone demo pages
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copytree
+          source = Path("ci/docs/demos")
+          if source.is_dir():
+              copytree(source, "_site/demos", dirs_exist_ok=True)
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

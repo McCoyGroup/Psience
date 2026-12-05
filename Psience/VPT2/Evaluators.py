@@ -3210,29 +3210,101 @@ class AnalyticCorrectionCompiler:
                     context=dict(source,order=n,change=tuple(change)),active_operators=active,projection=projection,**options)
                 for n in orders for change in changes}
 
-    def _action_terms(self, order, correction):
-        return self.evaluator.solver.action_expansion_terms(order,correction)
+    def _action_terms(self, order, correction, energy_expansion_order=4, wavefunction_expansion_order=3):
+        return self.evaluator.solver.action_expansion_terms(order,correction,
+            energy_expansion_order=energy_expansion_order,wavefunction_expansion_order=wavefunction_expansion_order)
 
-    def precompile_action_expansion(self, order=2, correction='energy', *, compilation_options=None):
-        from .Analytic import PerturbationTheoryExpressionEvaluator
-        terms = self._action_terms(order,correction)
-        source = self.evaluator.solver._action_expansion_source(correction,order)
+    def _action_compile_options(self, compilation_options=None):
         options = dict(self.evaluator.compilation_options)
         options.update(compilation_options or {})
         if not self.store.using_artifacts:
             options.setdefault('mode_dimension',len(self.evaluator.freqs))
         for key in ('ir_file', 'compiled_file', 'storage_backend', 'reuse_only'): options.pop(key, None)
-        return {key:self.store.compile(
-                    PerturbationTheoryExpressionEvaluator(None,kernel,(),logger=False),
-                    context=dict(solver=source,order=key[0],powers=key[1],source=correction),
-                    projection=_OccupationCoefficientProjection(key[1]),active_operators=None,**options)
-                for key,kernel in terms.items()}
+        return options
 
-    def action_expansion(self, order=2, correction='energy', *, parallelizer=None, **options):
+    def _compile_factor_kernel(self, factored, label, change, pattern, kernel, options):
         from .Analytic import PerturbationTheoryExpressionEvaluator
-        evaluator = self.evaluator
-        kernels = self._action_terms(order,correction)
-        numerical = dict(evaluator.evaluation_options);numerical.update(options)
+        fixed_powers,powers = pattern
+        return self.store.compile(
+            PerturbationTheoryExpressionEvaluator(factored.factor(label),kernel,change,logger=False),
+            context=dict(solver=factored.source,factor=label,change=change,
+                         fixed_powers=fixed_powers,powers=powers,shift=-.5),
+            projection=_OccupationCoefficientProjection(powers,-.5,fixed_powers),
+            active_operators=None,**options)
+
+    def precompile_action_expansion(self, order=2, correction='energy', *, compilation_options=None,
+                                    energy_expansion_order=4, wavefunction_expansion_order=3):
+        from .Analytic import PerturbationTheoryExpressionEvaluator
+        terms = self._action_terms(order,correction,energy_expansion_order,wavefunction_expansion_order)
+        source = self.evaluator.solver._action_expansion_source(correction,order)
+        options = self._action_compile_options(compilation_options)
+        compiled = {}
+        factors = None
+        ndim = len(self.evaluator.freqs)
+        for key,kernel in terms.items():
+            if key[1] is None:
+                # Factored orders share one plan and compile only its expanded
+                # factor kernels; no contraction of them is compiled.
+                if factors is None:
+                    factors = {(label,change,pattern):self._compile_factor_kernel(kernel,label,change,pattern,factor,options)
+                               for label in kernel.factor_labels
+                               for change in kernel.factor_changes(label,ndim)
+                               for pattern,factor in kernel.factor_kernels(label,change).items()}
+                compiled[key] = factors
+                continue
+            compiled[key] = self.store.compile(
+                PerturbationTheoryExpressionEvaluator(None,kernel,(),logger=False),
+                context=dict(solver=source,order=key[0],powers=key[1],source=correction),
+                projection=_OccupationCoefficientProjection(key[1]),active_operators=None,**options)
+        return compiled
+
+    def _factor_fields(self, factored, prepared, freqs, backend, numerical, labels=None, restrict=True):
+        """Bind each expanded factor to {change vector: {exponents: coefficient}}.
+
+        Factor kernels are compiled on first use when the evaluator compiles
+        (the expression store reuses them across bindings); otherwise they are
+        contracted directly.
+        """
+        from .Analytic import PerturbationTheoryExpressionEvaluator
+        ndim = len(freqs)
+        carrier = np.zeros(ndim,dtype=int)
+        compile_kernels = self.evaluator.compile_expressions
+        options = self._action_compile_options() if compile_kernels else None
+        fields = {}
+        for label in (factored.factor_labels if labels is None else labels):
+            field = {}
+            for change in factored.factor_changes(label,ndim,restrict=restrict):
+                assignments = factored.change_assignments(change,ndim)
+                vectors = list(assignments)
+                perms = np.array([assignments[v] for v in vectors],dtype=int)
+                fixed = len(change)
+                for pattern,kernel in factored.factor_kernels(label,change).items():
+                    fixed_powers,powers = pattern
+                    compiled = (self._compile_factor_kernel(factored,label,change,pattern,kernel,options)
+                                if compile_kernels else None)
+                    for anchors in itertools.combinations(range(fixed,ndim),len(powers)):
+                        if compiled is not None:
+                            values = compiled.evaluate([(carrier,perms)],[prepared],freqs,
+                                anchored_modes=anchors,parallelizer=backend,**numerical)
+                        else:
+                            wrapper = PerturbationTheoryExpressionEvaluator(factored.factor(label),kernel,change,logger=False)
+                            values = wrapper.evaluate([(carrier,perms)],[prepared],freqs,
+                                mode_subset_selector=_AnchoredModeSubset(anchors),
+                                parallelizer=backend,evaluation_mode='dag',**numerical)
+                        values = np.asarray(values[0]).reshape(-1,len(vectors))[0]
+                        for vector,perm,value in zip(vectors,perms,values):
+                            if value == 0:continue
+                            exponents = [0]*ndim
+                            for slot,power in enumerate(fixed_powers):exponents[perm[slot]] += power
+                            for slot,power in zip(anchors,powers):exponents[perm[slot]] += power
+                            poly = field.setdefault(vector,{})
+                            exponents = tuple(exponents)
+                            poly[exponents] = poly.get(exponents,0.)+float(value)
+            fields[label] = {v:p for v,p in field.items() if any(x != 0 for x in p.values())}
+        return fields
+
+    def _action_numerical(self, options):
+        numerical = dict(self.evaluator.evaluation_options);numerical.update(options)
         numerical.pop('evaluation_mode',None)
         if any(numerical.get(k) is not None and numerical.get(k) is not False for k in (
                 'degenerate_changes','projection_bindings','only_degenerate_terms','allowed_coefficients',
@@ -3240,16 +3312,37 @@ class AnalyticCorrectionCompiler:
             raise ValueError('resonance-independent action expansion cannot use runtime diagram filters')
         numerical.pop('only_degenerate_terms',None)
         numerical.setdefault('zero_cutoff',0.)
+        for key in ('energy_expansion_order','wavefunction_expansion_order'):numerical.pop(key,None)
+        return numerical
+
+    def action_polynomials(self, order=2, correction='energy', *, parallelizer=None,
+                           energy_expansion_order=4, wavefunction_expansion_order=3, **options):
+        """
+        Every even energy correction through `order` as an exact polynomial in the
+        actions, {n: {exponents: coefficient}}, with the kernels and, when orders
+        above `energy_expansion_order` are factored, their plan and bound factors.
+        """
+        from .Analytic import PerturbationTheoryExpressionEvaluator
+        evaluator = self.evaluator
+        kernels = self._action_terms(order,correction,energy_expansion_order,wavefunction_expansion_order)
+        numerical = self._action_numerical(options)
         prepared = evaluator._prep_expansions(evaluator.expansions)
         freqs = evaluator.freqs
         ndim = len(freqs)
         backend = evaluator.parallelizer if parallelizer is None else parallelizer
-        maximum_degree = max(sum(powers) for _,powers in kernels)
-        tensors = [0.] + [np.zeros((ndim,)*degree) for degree in range(1,maximum_degree+1)]
-        compiled = (self.precompile_action_expansion(order,correction)
-                    if evaluator.compile_expressions else None)
-        for key,kernel in kernels.items():
-            _,powers = key
+        expanded = {key:kernel for key,kernel in kernels.items() if key[1] is not None}
+        compiled = None
+        if evaluator.compile_expressions and expanded:
+            source = evaluator.solver._action_expansion_source(correction,order)
+            compile_options = self._action_compile_options()
+            compiled = {key:self.store.compile(
+                            PerturbationTheoryExpressionEvaluator(None,kernel,(),logger=False),
+                            context=dict(solver=source,order=key[0],powers=key[1],source=correction),
+                            projection=_OccupationCoefficientProjection(key[1]),active_operators=None,**compile_options)
+                        for key,kernel in expanded.items()}
+        by_order = {}
+        for key,kernel in expanded.items():
+            n,powers = key
             indices = ([()] if not powers else [(i,) for i in range(ndim)] if len(powers)==1
                        else itertools.combinations(range(ndim),len(powers)))
             for anchors in indices:
@@ -3265,12 +3358,47 @@ class AnalyticCorrectionCompiler:
                     value = wrapper.evaluate(carrier,[prepared],freqs,
                         mode_subset_selector=_AnchoredModeSubset(tuple(anchors)),
                         parallelizer=backend,evaluation_mode='direct',**numerical)[0][0,0]
-                if not powers:
-                    tensors[0] += value
-                else:
-                    indices = tuple(mode for mode,power in zip(anchors,powers) for _ in range(power))
-                    tensors[sum(powers)][indices] += value
+                exponents = [0]*ndim
+                for mode,power in zip(anchors,powers):exponents[mode] = power
+                poly = by_order.setdefault(n,{})
+                poly[tuple(exponents)] = poly.get(tuple(exponents),0.)+float(value)
+        plan = next((kernel for (n,powers),kernel in kernels.items() if powers is None),None)
+        fields = None
+        if plan is not None:
+            fields = self._factor_fields(plan,prepared,freqs,backend,numerical)
+            energies = {n:by_order.get(n,{}) for n in plan.expanded_energies}
+            by_order.update(plan.contract(fields,energies,freqs))
+        return dict(polynomials=by_order,kernels=kernels,plan=plan,fields=fields)
+
+    def action_expansion(self, order=2, correction='energy', *, parallelizer=None,
+                         energy_expansion_order=4, wavefunction_expansion_order=3, **options):
+        from .Analytic import FactoredActionExpansion
+        data = self.action_polynomials(order,correction,parallelizer=parallelizer,
+            energy_expansion_order=energy_expansion_order,
+            wavefunction_expansion_order=wavefunction_expansion_order,**options)
+        kernels = data['kernels']
+        ndim = len(self.evaluator.freqs)
+        maximum_degree = max([sum(powers) for _,powers in kernels if powers is not None]+
+                             [n//2+1 for n,powers in kernels if powers is None])
+        tensors = [0.] + [np.zeros((ndim,)*degree) for degree in range(1,maximum_degree+1)]
+        for n,poly in data['polynomials'].items():
+            degree = n//2+1 if (n,None) in kernels else maximum_degree
+            for r,tensor in enumerate(FactoredActionExpansion.to_tensors(poly,ndim,min(degree,maximum_degree))):
+                tensors[r] = tensors[r]+tensor
         return tensors,kernels
+
+    def hamiltonian_fields(self, order, parallelizer=None, **options):
+        """Every channel of H[1..order] bound to the evaluator's force field, {a: {change: poly}}."""
+        from .Analytic import FactoredActionExpansion
+        evaluator = self.evaluator
+        source = evaluator.solver._action_expansion_source('energy',order)
+        plan = FactoredActionExpansion(source,order,0,0)
+        numerical = self._action_numerical(options)
+        prepared = evaluator._prep_expansions(evaluator.expansions)
+        backend = evaluator.parallelizer if parallelizer is None else parallelizer
+        labels = [('H',a) for a in plan.hamiltonian_orders]
+        fields = self._factor_fields(plan,prepared,evaluator.freqs,backend,numerical,labels=labels,restrict=False)
+        return {a:fields['H',a] for _,a in labels}
 
     @staticmethod
     def _resonance_subsets(wrapper,state,permutation,groups):

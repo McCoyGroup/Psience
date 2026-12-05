@@ -1178,10 +1178,14 @@ class AnyOrderActionExpansionTests(unittest.TestCase):
             expected[4][0,0,1,2] = 630*a
             expected[4][0,1,2,3] = 2520*b
             for source in ('energy','hamiltonian'):
-                tensors,k = evaluator.get_action_expansion(order=6,correction=source)
+                tensors,k = evaluator.get_action_expansion(order=6,correction=source,energy_expansion_order=6)
                 self.assertTensors(tensors,expected)
                 self.assertIn((6,(2,1,1)),k)
                 self.assertIn((6,(1,1,1,1)),k)
+                # default: E6 is contracted from expanded E<=4 and Y<=3
+                tensors,k = evaluator.get_action_expansion(order=6,correction=source)
+                self.assertTensors(tensors,expected)
+                self.assertIsInstance(k[6,None],A.FactoredActionExpansion)
 
     def test_twelfth_order_direct_term_generates_seventh_rank(self):
         from Psience.BasisReps import HarmonicOscillatorBasis
@@ -1265,6 +1269,230 @@ class AnyOrderActionExpansionTests(unittest.TestCase):
                 kernels = evaluator.solver.action_expansion_terms(order=4,correction=source)
                 self.assertEqual(len(kernels),24)
                 self.assertTrue(all(not kernel.poly_obj.has_change_domains for kernel in kernels.values()))
+
+
+class FactoredActionExpansionTests(unittest.TestCase):
+    """Orders above the expansion orders contract expanded factors exactly."""
+
+    @staticmethod
+    def model(ndim=3, compile=True, folder=None):
+        rng = np.random.default_rng(410)
+        w = np.array([.013,.029,.047][:ndim])
+        def symmetric(rank, magnitude):
+            x = rng.normal(size=(ndim,)*rank)*magnitude
+            return sum(x.transpose(p) for p in itertools.permutations(range(rank)))/math.factorial(rank)
+        potentials = [symmetric(3,.0003),symmetric(4,.00002),symmetric(5,.000002),symmetric(6,.0000002)]
+        coefficients = [[np.diag(w)/2]*2]+[[v,0,0,0,0] for v in potentials]
+        solver = A.AnalyticPerturbationTheorySolver.from_order(4,internals=False,logger=False)
+        return A.PerturbationTheoryEvaluator(solver,coefficients,w,compile=compile,expressions_folder=folder)
+
+    @staticmethod
+    def matrix_energies(evaluator, states, order):
+        """Oracle: Rayleigh-Schrodinger PT in a product basis that is exact for these states."""
+        import scipy.sparse as sp
+        freqs = np.asarray(evaluator.freqs);ndim = len(freqs);states = np.asarray(states)
+        size = int(states.max())+3*order//2+2
+        ladder = np.diag(np.sqrt(np.arange(1,size)),1)
+        q1 = sp.csr_matrix((ladder+ladder.T)/np.sqrt(2))
+        q = []
+        for i in range(ndim):
+            op = sp.identity(1,format='csr')
+            for k in range(ndim):op = sp.kron(op,q1 if k == i else sp.identity(size,format='csr'),format='csr')
+            q.append(op)
+        H = [None]
+        for row in evaluator.expansions[1:]:
+            tensor = row[0];matrix = 0
+            for index in itertools.product(range(ndim),repeat=tensor.ndim):
+                if tensor[index]:
+                    term = q[index[0]]*tensor[index]
+                    for i in index[1:]:term = term@q[i]
+                    matrix = matrix+term
+            H.append(sp.csr_matrix(matrix))
+        grid = np.array(list(itertools.product(range(size),repeat=ndim)))
+        harmonic = (grid+.5)@freqs
+        energies = []
+        for state in states:
+            k = int(np.ravel_multi_index(tuple(state),(size,)*ndim))
+            denominator = harmonic[k]-harmonic;denominator[k] = np.inf
+            psi = [np.eye(1,len(harmonic),k)[0]];E = [harmonic[k]]
+            for m in range(1,order+1):
+                E.append(sum((H[a]@psi[m-a])[k] for a in range(1,min(m,len(H)-1)+1)))
+                rhs = sum((H[a]@psi[m-a] if a < len(H) else 0)-E[a]*psi[m-a] for a in range(1,m+1))
+                psi.append(rhs/denominator)
+            energies.append(E)
+        return np.array(energies)
+
+    reconstruct = staticmethod(AnyOrderActionExpansionTests.reconstruct)
+
+    def assertMatchesMatrix(self, tensors, evaluator, order, states=None):
+        if states is None:states = np.array(list(itertools.product(range(3),repeat=len(evaluator.freqs))))
+        reference = self.matrix_energies(evaluator,states,order)
+        np.testing.assert_allclose(self.reconstruct(tensors,states),reference[:,::2].sum(axis=1),
+                                   atol=1e-12*np.abs(reference[:,order]).max(),rtol=1e-12)
+        self.assertGreater(np.abs(reference[:,order]).max(),1e-7)
+
+    def test_E4_from_expanded_E2_and_Y2_matches_matrix_perturbation_theory(self):
+        for compiled in (True,False):
+            evaluator = self.model(compile=compiled)
+            tensors,kernels = evaluator.get_action_expansion(order=4,energy_expansion_order=2,
+                                                             wavefunction_expansion_order=2)
+            self.assertEqual(len(tensors),4)
+            plan = kernels[4,None]
+            self.assertIsInstance(plan,A.FactoredActionExpansion)
+            self.assertEqual({n for n,p in kernels if p is not None},{0,2})
+            self.assertEqual((plan.expanded_energies,plan.expanded_wavefunctions,plan.factored_wavefunctions),
+                             ((2,),(1,2),()))
+            self.assertEqual(plan.factor_labels,(('H',1),('H',2),('H',3),('H',4),('Y',1),('Y',2)))
+            self.assertMatchesMatrix(tensors,evaluator,4)
+            second,_ = evaluator.get_action_expansion(order=2)
+            fourth = [a-b for a,b in zip(tensors,second+[0])]
+            self.assertTrue(np.any(fourth[3]) and np.any(fourth[1]))
+
+    def test_factored_E4_equals_expanded_E4(self):
+        evaluator = self.model(ndim=1,compile=False)
+        expanded,kernels = evaluator.get_action_expansion(order=4)
+        self.assertIn((4,(3,)),kernels)
+        for expansion in ((2,2),(2,1),(0,0)):
+            factored,kernels = evaluator.get_action_expansion(order=4,energy_expansion_order=expansion[0],
+                                                              wavefunction_expansion_order=expansion[1])
+            self.assertIn((4,None),kernels)
+            AnyOrderActionExpansionTests.assertTensors(self,factored,expanded)
+
+    def test_lower_expansion_orders_and_sixth_order(self):
+        evaluator = self.model(ndim=2,compile=False)
+        for order,expansion in ((4,(2,1)),(4,(0,0)),(6,(2,1)),(6,(2,2)),(6,(0,0))):
+            tensors,kernels = evaluator.get_action_expansion(order=order,energy_expansion_order=expansion[0],
+                                                             wavefunction_expansion_order=expansion[1])
+            self.assertEqual(len(tensors),order//2+2)
+            plan = kernels[order,None]
+            self.assertEqual(plan.factored_wavefunctions,tuple(range(expansion[1]+1,order//2+1)))
+            self.assertIs(kernels.get((expansion[0]+2,None)),plan)
+            self.assertMatchesMatrix(tensors,evaluator,order)
+
+    def test_rebinding_reuses_compiled_factor_kernels(self):
+        with tempfile.TemporaryDirectory() as folder:
+            evaluator = self.model(ndim=2,folder=folder)
+            options = dict(order=4,energy_expansion_order=2,wavefunction_expansion_order=2)
+            evaluator.get_action_expansion(**options)
+            count = evaluator.compilation_statistics()['compilations']
+            evaluator.freqs = evaluator.freqs*1.1
+            evaluator.expansions[0] = [np.diag(evaluator.freqs)/2]*2
+            evaluator.expansions[1][0] = evaluator.expansions[1][0]*1.3
+            evaluator.expansions[2][0] = evaluator.expansions[2][0]*.7
+            changed,_ = evaluator.get_action_expansion(**options)
+            self.assertEqual(evaluator.compilation_statistics()['compilations'],count)
+            self.assertMatchesMatrix(changed,evaluator,4)
+            evaluator.compile_expressions = False
+            direct,_ = evaluator.get_action_expansion(**options)
+            AnyOrderActionExpansionTests.assertTensors(self,changed,direct)
+            warm = self.model(ndim=2,folder=folder)
+            warm.freqs,warm.expansions = evaluator.freqs,evaluator.expansions
+            resumed,_ = warm.get_action_expansion(**options)
+            AnyOrderActionExpansionTests.assertTensors(self,resumed,changed)
+            self.assertEqual(warm.compilation_statistics()['compilations'],0)
+
+    def test_factor_kernels_are_symbolic_and_options_are_validated(self):
+        evaluator = self.model(ndim=2,compile=False)
+        solver = evaluator.solver
+        with (mock.patch.object(A.PolyPath,'evaluate_polynomial',side_effect=AssertionError('state sampling')),
+              mock.patch.object(A.PTTensorCoeffProductDAG,'to_eager',side_effect=AssertionError('tensor flattening'))):
+            kernels = solver.action_expansion_terms(4,energy_expansion_order=2,wavefunction_expansion_order=2)
+            plan = kernels[4,None]
+            for label in plan.factor_labels:
+                for change in plan.factor_changes(label,2):
+                    for (fixed,free),kernel in plan.factor_kernels(label,change).items():
+                        self.assertEqual(len(fixed),len(change))
+                        self.assertEqual(tuple(kernel.poly_change),(0,)*len(change))
+        self.assertNotIn((4,None),solver.action_expansion_terms(4))
+        for invalid in (-1,1.5,True,None):
+            with self.assertRaises(ValueError):solver.action_expansion_terms(4,energy_expansion_order=invalid)
+            with self.assertRaises(ValueError):solver.action_expansion_terms(4,wavefunction_expansion_order=invalid)
+        with self.assertRaises(NotImplementedError):
+            solver.action_expansion_terms(4,resonance_correction=True,energy_expansion_order=2)
+        # same scalar from both sources above the expansion order
+        energy,_ = evaluator.get_action_expansion(order=4,energy_expansion_order=2)
+        block,_ = evaluator.get_action_expansion(order=4,correction='hamiltonian',energy_expansion_order=2)
+        AnyOrderActionExpansionTests.assertTensors(self,energy,block)
+        # a factored Y meets an exact harmonic degeneracy (2 w0 = w1) explicitly
+        evaluator.freqs = np.array([.02,.04])
+        evaluator.expansions[0] = [np.diag(evaluator.freqs)/2]*2
+        with self.assertRaisesRegex(ValueError,'degeneracy'):
+            evaluator.get_action_expansion(order=2,energy_expansion_order=0,wavefunction_expansion_order=0)
+
+    @staticmethod
+    def fermi_runner(order, scale=1., **options):
+        """Two modes with w0 = 2 w1 + 0.0004 and anharmonic terms through H[order]."""
+        rng = np.random.default_rng(11)
+        w = np.array([.041, .0201])
+        w[0] = 2*w[1]+.0004
+        def symmetric(rank, magnitude):
+            t = np.zeros((2,)*rank)
+            for index in itertools.combinations_with_replacement(range(2), rank):
+                value = rng.normal()*magnitude
+                for p in set(itertools.permutations(index)):t[p] = value
+            return t
+        potentials = [symmetric(3, 3e-4)]+[symmetric(o+2, 1e-4/3**(o-2)) for o in range(2, order+1)]
+        expansions = [[np.diag(w)/2]*2, [scale*potentials[0], 0]]+[
+            [scale**o*potentials[o-1], 0, 0, 0, 0] for o in range(2, order+1)]
+        from Psience.VPT2 import AnalyticVPTRunner
+        runner = AnalyticVPTRunner(expansions, order=order, freqs=w, internals=False, logger=False,
+                                     compile=False, evaluation_mode='actions', **options)
+        return runner, w, potentials
+
+    fermi_states = [[0, 0], [1, 0], [0, 2], [0, 1], [1, 1], [0, 3], [2, 0], [1, 2], [0, 4]]
+    fermi_polyad = {'polyads': [[[1, 0], [0, 2]]]}
+
+    def test_actions_resonance_blocks_match_the_native_filtered_recurrence(self):
+        results = {}
+        for expansion in ((4, 3), (2, 1), (0, 0)):
+            runner, _, _ = self.fermi_runner(3, energy_expansion_order=expansion[0],
+                                             wavefunction_expansion_order=expansion[1])
+            results[expansion] = runner.run_VPT(self.fermi_states, order=3, degeneracy_specs=self.fermi_polyad,
+                                                calculate_intensities=False, force_return_on_crash=False)
+        native = results[4, 3]
+        self.assertEqual(len(native.degenerate_states), 3)
+        for expansion in ((2, 1), (0, 0)):
+            factored = results[expansion]
+            np.testing.assert_allclose(np.asarray(factored.energy_corrections), np.asarray(native.energy_corrections),
+                                       rtol=0, atol=1e-15)
+            for mine, reference in zip(factored.degenerate_hamiltonian_corrections,
+                                       native.degenerate_hamiltonian_corrections):
+                np.testing.assert_allclose(np.asarray(mine), np.asarray(reference), rtol=0, atol=1e-15)
+            np.testing.assert_allclose(factored.energies, native.energies, rtol=0, atol=1e-15)
+        # the off-diagonal Fermi coupling is odd in order: F[3] is factored for (2, 1)
+        self.assertGreater(np.abs(np.asarray(native.degenerate_hamiltonian_corrections[0][3])).max(), 1e-5)
+
+    def test_factored_resonance_blocks_converge_to_exact_eigenvalues(self):
+        import scipy.sparse as sp
+        states = self.fermi_states[:6]
+
+        def exact(w, potentials, scale, size=36):
+            ladder = np.diag(np.sqrt(np.arange(1, size)), 1)
+            q1 = sp.csr_matrix((ladder+ladder.T)/np.sqrt(2))
+            eye = sp.identity(size, format='csr')
+            q = [sp.kron(q1, eye, format='csr'), sp.kron(eye, q1, format='csr')]
+            n = np.arange(size)
+            H = sp.diags(np.add.outer(w[0]*(n+.5), w[1]*(n+.5)).ravel()).tocsr()
+            for o, tensor in enumerate(potentials, 1):
+                for index in itertools.product(range(2), repeat=tensor.ndim):
+                    if tensor[index]:
+                        term = q[index[0]]*tensor[index]*scale**o
+                        for i in index[1:]:term = term@q[i]
+                        H = H+term
+            return np.linalg.eigvalsh(H.toarray())
+
+        for order, ratio in ((4, 40), (6, 150)):
+            errors = []
+            for scale in (.25, .125):
+                runner, w, potentials = self.fermi_runner(order, scale, energy_expansion_order=0,
+                                                          wavefunction_expansion_order=0)
+                result = runner.run_VPT(states, order=order, degeneracy_specs=self.fermi_polyad,
+                                        calculate_intensities=False, force_return_on_crash=False)
+                levels = exact(w, potentials, scale)
+                errors.append(max(np.min(np.abs(levels-e)) for e in result.energies))
+            with self.subTest(order=order):
+                # truncation error of order order+2 in the scale, resonant blocks included
+                self.assertGreater(errors[0]/errors[1], ratio)
 
 
 class OperatorActionExpansionTests(unittest.TestCase):
@@ -1893,6 +2121,95 @@ class SharedActionPolynomialTests(unittest.TestCase):
                 expected={indices for indices in itertools.combinations(range(3),rank)
                           if any(set(s)<=set(indices) for s in supports)}
                 self.assertEqual(selector.count(3,0,rank),len(expected))
+
+
+class WignerEnergyRuleTests(unittest.TestCase):
+    """energy_rule='wigner' rebuilds E[2n] from Y[0..n]; values must equal the recursion."""
+
+    @staticmethod
+    def expansions(nmodes, order, max_rank, seed=3):
+        rng = np.random.default_rng(seed)
+        w = np.array([.041, .0263, .0177][:nmodes])
+        def tensor(rank, scale):
+            t = np.zeros((nmodes,) * rank)
+            for idx in itertools.combinations_with_replacement(range(nmodes), rank):
+                value = rng.normal() * scale
+                for p in set(itertools.permutations(idx)): t[p] = value
+            return t
+        exps = [[np.diag(w) / 2, np.diag(w) / 2], [tensor(3, 3e-4), 0]]
+        for o in range(2, order + 1):
+            exps.append([tensor(o + 2, 1e-4 / 3 ** (o - 2)) if o + 2 <= max_rank else 0, 0, 0, 0, 0])
+        return w, exps
+
+    @staticmethod
+    def rayleigh_schrodinger(w, exps, order, state, basis=120):
+        # independent single-mode reference: dense RS energies through `order`
+        a = np.diag(np.sqrt(np.arange(1, basis)), 1); x = (a + a.T) / np.sqrt(2)
+        H = [None] + [None if np.ndim(exps[o][0]) == 0 else
+                      exps[o][0].reshape(-1)[0] * np.linalg.matrix_power(x, o + 2)
+                      for o in range(1, order + 1)]
+        e0 = w[0] * (np.arange(basis) + .5)
+        psi = [np.eye(basis)[state]]; E = [e0[state]]
+        den = e0[state] - e0; den[state] = np.inf
+        for k in range(1, order + 1):
+            E.append(sum(psi[0] @ H[p] @ psi[k - p] for p in range(1, k + 1) if H[p] is not None))
+            src = (sum(H[p] @ psi[k - p] for p in range(1, k + 1) if H[p] is not None)
+                   - sum(E[p] * psi[k - p] for p in range(1, k + 1)))
+            v = src / den; v[state] = 0; psi.append(v)
+        return E
+
+    def runner(self, nmodes, order, max_rank, rule, compile=False, folder=None, intermediate=None, **opts):
+        from Psience.VPT2 import AnalyticVPTRunner
+        w, exps = self.expansions(nmodes, order, max_rank)
+        return w, exps, AnalyticVPTRunner(exps, order=order, freqs=w, internals=False, logger=False,
+                                          compile=compile, expressions_folder=folder, energy_rule=rule,
+                                          intermediate_normalization=intermediate, **opts)
+
+    def test_fourth_order_matches_recursion_for_both_normalizations(self):
+        states = [[0, 0], [1, 0], [0, 1]]
+        for intermediate in (None, True):
+            values = []
+            for rule in ('recursive', 'wigner'):
+                _, _, runner = self.runner(2, 4, 6, rule, intermediate=intermediate)
+                values.append(np.asarray(runner.eval.get_energy_corrections(states, order=4)))
+            np.testing.assert_allclose(values[0], values[1], rtol=1e-11, atol=1e-16)
+
+    def test_zero_target_contraction_is_the_native_zero_channel(self):
+        states = [[0, 0], [1, 0]]
+        values = []
+        for flag in (False, True):
+            with mock.patch.object(Analytic.EnergyCorrection, 'zero_target_contractions', flag):
+                Analytic.AnalyticPerturbationTheorySolver.clear_caches()
+                _, _, runner = self.runner(2, 4, 6, 'recursive')
+                values.append(np.asarray(runner.eval.get_energy_corrections(states, order=4)))
+        np.testing.assert_allclose(values[0], values[1], rtol=1e-12, atol=1e-18)
+
+    def test_compiled_sixth_order_uses_only_third_order_wavefunctions(self):
+        from Psience.VPT2.Evaluators import AnalyticCorrectionCompiler
+        with tempfile.TemporaryDirectory() as folder:
+            w, exps, runner = self.runner(1, 6, 6, 'wigner', compile=True, folder=folder)
+            solver = runner.eval.solver
+            compiled = AnalyticCorrectionCompiler(runner.eval).precompile(order=6, orders=[6])
+            built = {key[2] for key in solver._op_maps
+                     if isinstance(key, tuple) and len(key) > 2 and key[1] in ('proj_wfn', 'wfn')}
+            self.assertEqual(max(built), 3)
+            coeffs = runner.eval._prep_expansions(None)
+            for state in (0, 1):
+                value = compiled[6, ()].evaluate([[np.array([state]), np.arange(1)[None]]], [coeffs], w)
+                reference = self.rayleigh_schrodinger(w, exps, 6, state)[6]
+                np.testing.assert_allclose(np.ravel(value[0])[0], reference, rtol=1e-10)
+
+    def test_unsupported_rearrangements_are_rejected(self):
+        with self.assertRaises(ValueError):
+            Analytic.AnalyticPerturbationTheorySolver.from_order(4, internals=False, logger=False,
+                energy_rule='wigner', allowed_energy_changes=[(1,)])
+        with self.assertRaises(ValueError):
+            Analytic.AnalyticPerturbationTheorySolver.from_order(4, internals=False, energy_rule='bloch')
+        # only the scalar filtered recurrence removes resonant denominators term by term
+        _, _, runner = self.runner(2, 4, 4, 'wigner', degeneracy_handling='filtered', block_recurrence=False)
+        with self.assertRaises(ValueError):
+            runner.eval.get_energy_corrections([[1, 0]], order=4, degenerate_states=[[[1, 0], [0, 2]]])
+
 
 if __name__ == '__main__':
     unittest.main()

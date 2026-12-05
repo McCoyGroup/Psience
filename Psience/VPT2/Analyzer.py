@@ -1973,6 +1973,9 @@ class VPTAnalyzer(ReadoutInterface):
     def transition_moment_term_sums(self, states, terms=None, rotation=None, data='deperturbed', *, initial_state=None):
         if self.loader.is_analytic:
             raise NotImplementedError('analytic order sums do not resolve bra/ket/operator terms; use the runner term diagnostics')
+        if getattr(getattr(getattr(self.loader, 'data', None), 'corrs', None), 'wigner_context', None) is not None:
+            raise NotImplementedError('wigner_2n1 transition moments are not a sum of <i|M(k)|j> terms (they use the 2n+1 rule); '
+                                      'rerun without wigner_2n1 for a bra/ket/operator breakdown')
         if terms is None:
             terms = dict(harmonic=[(0, 0, 0)], electrical=[(0, 1, 0), (0, 2, 0)],
                 mechanical=[(1, 0, 0), (0, 0, 1), (1, 0, 1), (2, 0, 0), (0, 0, 2)],
