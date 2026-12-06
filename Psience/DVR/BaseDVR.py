@@ -469,7 +469,7 @@ class BaseDVR(metaclass=abc.ABCMeta):
                 hamiltonian = hamiltonian.toarray()
             if isinstance(hamiltonian, sp.spmatrix):
                 import scipy.sparse.linalg as la
-                engs, wfns = la.eigsh(hamiltonian, num_wfns, which='SM')
+                engs, wfns = la.eigsh(hamiltonian, num_wfns, which='SA')
             else:
                 engs, wfns = np.linalg.eigh(hamiltonian)
                 if num_wfns is not None:

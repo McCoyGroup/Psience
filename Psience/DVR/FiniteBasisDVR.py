@@ -73,6 +73,10 @@ class FiniteBasisDVR(BaseDVR):
         self.basis = basis
         super().__init__(domain=None, divs=self.basis.dimensions[0], **opts)
 
+    def grid(self, domain=None, divs=None, **kwargs):
+        """The position operator defines the grid without a separate domain."""
+        return self.get_grid(**kwargs)
+
     def get_grid(self, domain=None, divs=None, **kwargs):
         """
         **LLM Docstring**
@@ -144,7 +148,9 @@ class FiniteBasisDVR(BaseDVR):
             if hasattr(p, 'toarray'):
                 p = p.toarray()
             p2 = np.dot(p, p)
-        base_ke = -hb / (2 * mass) * p2
+        if hasattr(p2, 'toarray'):
+            p2 = p2.toarray()
+        base_ke = -hb ** 2 / (2 * mass) * p2
         return np.dot(np.dot(tf.T, base_ke), tf)
 
     def potential_energy(self,

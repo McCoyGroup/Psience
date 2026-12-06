@@ -93,6 +93,7 @@ class Molecule(AbstractMolecule):
                  polarizability_derivatives=None,
                  checkpoint_file=None,
                  checkpoint_id=None,
+                 meta=None,
                  **metadata
                  ):
         """
@@ -157,7 +158,7 @@ class Molecule(AbstractMolecule):
             metadata['spin'] = spin
         if formal_charges is not None:
             metadata['formal_charges'] = formal_charges
-        self._meta = metadata
+        self._meta = metadata if meta is None else dev.merge_dicts(meta, metadata)
 
         self._rdmol = rdmol
         # a little messy
