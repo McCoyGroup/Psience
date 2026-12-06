@@ -106,7 +106,8 @@ class PerturbationTheorySolver:
                  strong_coupling_correction_filter=None,
                  state_formatting='quanta',
                  state_space_flush_buffer=None,
-                 evaluation_mode=None
+                 evaluation_mode=None,
+                 project_new_state_resonances=False
                  ):
         """
 
@@ -125,6 +126,9 @@ class PerturbationTheorySolver:
         :param strong_coupling_property_filter: enable property-use screening in strong-coupling discovery
         :param strong_coupling_correction_filter: callable(source, endpoints, correction_order),
             returning the structurally useful endpoint space. Runner supplies the property planner.
+        :param project_new_state_resonances: after discovery stops, exclude newly found
+            external partners from the resolvents of discovery-added states only.
+            Neither target states nor resonance blocks are extended by this final pass.
         :param use_block_recurrence: use the matrix recurrence for multi-state resonance blocks;
             False retains the original scalar recurrence and reorthogonalization path
         :type use_block_recurrence: bool
@@ -142,6 +146,10 @@ class PerturbationTheorySolver:
 
         # if memory_constrained:
         #     raise NotImplementedError('memory constraint handling currently broken')
+
+        if not isinstance(project_new_state_resonances, (bool, np.bool_)):
+            raise TypeError('project_new_state_resonances must be boolean')
+        self.project_new_state_resonances = bool(project_new_state_resonances)
 
         if not isinstance(wigner_2n1, (bool, np.bool_)):
             raise TypeError('wigner_2n1 must be boolean')
@@ -249,6 +257,7 @@ class PerturbationTheorySolver:
         self.use_cached_basis=use_cached_basis
 
         self.states = states
+        self._requested_states = states
         self.full_basis = states.full_basis
 
         if degeneracy_handlers is None:
@@ -2512,6 +2521,20 @@ class PerturbationTheorySolver:
 
         return states, perturbations, flat_total_space, N
 
+    def _get_final_state_projections(self, sc, corrs, states):
+        """Final-pass exclusions for added references, without extending any space."""
+        requested = self._requested_states.indices
+        projections = {}
+        for source, partners in corrs.collapse_strong_couplings(sc).items():
+            if source in requested:
+                continue
+            # All retained states, including other blocks and singletons, stay
+            # eligible for the final Hamiltonian; only external endpoints qualify.
+            partners = partners.difference(states)
+            if len(partners):
+                projections[int(source)] = self.flat_total_space.find(partners)
+        return projections
+
     def _get_corrections(self,
                          perturbations,
                          states,
@@ -2522,7 +2545,8 @@ class PerturbationTheorySolver:
                          logger,
                          degenerate_states,
                          non_zero_cutoff=None,
-                         handle_strong_couplings=None
+                         handle_strong_couplings=None,
+                         state_projections=None
                          ):
         """
         Just exists so we can do a recursion on this...
@@ -2620,7 +2644,9 @@ class PerturbationTheorySolver:
                                                                                  None, None, None, None,
                                                                                  allow_PT_degs=False,
                                                                                  non_zero_cutoff=non_zero_cutoff,
-                                                                                 perturbations=perturbations
+                                                                                 perturbations=perturbations,
+                                                                                 **({"projection_indices": state_projections[int(n)]}
+                                                                                    if state_projections and int(n) in state_projections else {})
                                                                                  )
                             res_index = states.find(n)
                             # need to explicitly update zero order energy in case we supplied a correction
@@ -2651,7 +2677,8 @@ class PerturbationTheorySolver:
                         if self.use_block_recurrence and len(deg_group) > 1:
                             energies, overlaps, corrs, ecorrs = self.apply_VPT_block_equations(
                                 deg_group, perturbations=perturbations,
-                                non_zero_cutoff=non_zero_cutoff
+                                non_zero_cutoff=non_zero_cutoff,
+                                **({"state_projections": state_projections} if state_projections else {})
                             )
                             present = res_inds > -1
                             all_energies[res_inds[present]] = energies[present]
@@ -2671,7 +2698,9 @@ class PerturbationTheorySolver:
                                     n, deg_group, de, zo, main_subspace, s,
                                     allow_PT_degs=self.allow_sakurai_degs,
                                     non_zero_cutoff=non_zero_cutoff,
-                                    perturbations=perturbations
+                                    perturbations=perturbations,
+                                    **({"projection_indices": state_projections[int(n)]}
+                                       if state_projections and int(n) in state_projections else {})
                                 )
                                 all_energies[res_index] = energies
                                 all_energy_corrs[res_index] = ecorrs
@@ -2828,7 +2857,24 @@ class PerturbationTheorySolver:
                 sc = None
 
 
-            # raise Exception(sc)
+            # The last discovery scan is diagnostic by default. Optionally
+            # use its external endpoints only as row-specific resolvent exclusions.
+            # Reuse the final basis/H matrices and the same physical resonance groups.
+            if (self.project_new_state_resonances and not handle_strong_couplings
+                    and state_projections is None and sc):
+                projections = self._get_final_state_projections(sc, corrs, states)
+                if projections:
+                    with logger.block(tag="Projecting external resonances of added states"):
+                        logger.log_print("references: {n}; projected pairs: {p}",
+                                         n=len(projections), p=sum(map(len, projections.values())))
+                    # Release the discarded correction owners before the final solve.
+                    corrs = corr_mats = corr_inds = cs_states = all_corrs = None
+                    all_energies = all_energy_corrs = all_overlaps = None
+                    return self._get_corrections(
+                        perturbations, states, order, flat_total_space, N,
+                        checkpointer, logger, degenerate_states,
+                        non_zero_cutoff=non_zero_cutoff,
+                        handle_strong_couplings=False, state_projections=projections)
 
             if self.results is None or isinstance(self.results, NullCheckpointer):
                 try:
@@ -2886,7 +2932,8 @@ class PerturbationTheorySolver:
                             allow_PT_degs=None,
                             ignore_odd_orders=None,
                             intermediate_normalization=None,
-                            non_zero_cutoff=None
+                            non_zero_cutoff=None,
+                            projection_indices=None
                             ):
         """
         Applies VPT equations, dispatching based on how many
@@ -2919,11 +2966,12 @@ class PerturbationTheorySolver:
         return self.apply_VPT_nondeg_equations(state_index, degenerate_space_indices, non_zero_cutoff=non_zero_cutoff,
                                                ignore_odd_orders=ignore_odd_orders,
                                                intermediate_normalization=intermediate_normalization,
-                                               perturbations=perturbations
+                                               perturbations=perturbations,
+                                               projection_indices=projection_indices
                                                )
 
     def _apply_VPT_block_equations_in_place(self, group, perturbations=None,
-                                           non_zero_cutoff=None):
+                                           non_zero_cutoff=None, state_projections=None):
         """Evaluate the same block recurrence using C[k] as its RHS storage."""
         if non_zero_cutoff is None:
             non_zero_cutoff = Settings.non_zero_cutoff
@@ -2951,6 +2999,8 @@ class PerturbationTheorySolver:
         budget = self.wavefunction_workspace_bytes
         p_order = np.argsort(inds)
         p_sorted = inds[p_order]
+        excluded = [np.union1d(inds, state_projections.get(int(n), ())).astype(int)
+                    for n in group.indices] if state_projections else None
         # One denominator buffer is shared by all orders and reference states.
         chunk_size = max(1, min(nbasis, budget//(4*np.dtype(float).itemsize)))
         denominator = np.empty(chunk_size, dtype=float)
@@ -3019,14 +3069,15 @@ class PerturbationTheorySolver:
                     stop = min(nbasis, start+chunk_size)
                     gap = denominator[:stop-start]
                     np.subtract(basis_energies[start:stop], energy, out=gap)
-                    lo = np.searchsorted(p_sorted, start)
-                    hi = np.searchsorted(p_sorted, stop)
-                    local_p = p_sorted[lo:hi]-start
+                    projected = p_sorted if excluded is None else excluded[a]
+                    lo = np.searchsorted(projected, start)
+                    hi = np.searchsorted(projected, stop)
+                    local_p = projected[lo:hi]-start
                     gap[local_p] = 1
                     if k == 1 and np.any(np.abs(gap) < non_zero_cutoff):
                         # Keep the established full diagnostic and exception.
                         # This error-only path never builds a resolvent CSR.
-                        self._get_Pi0(inds, E0=energy, non_zero_cutoff=non_zero_cutoff)
+                        self._get_Pi0(projected, E0=energy, non_zero_cutoff=non_zero_cutoff)
                         raise ValueError('Unexpected unprojected near-zero denominator')
                     np.reciprocal(gap, out=gap)
                     gap[local_p] = 0
@@ -3050,7 +3101,8 @@ class PerturbationTheorySolver:
         corrections = tuple(C) if sparse_low else C.transpose(1, 0, 2)
         return energies, overlaps, corrections, energy_terms
 
-    def apply_VPT_block_equations(self, group, perturbations=None, non_zero_cutoff=None):
+    def apply_VPT_block_equations(self, group, perturbations=None, non_zero_cutoff=None,
+                                  state_projections=None):
         """Apply the same recurrence to all columns of one projected block.
 
         Corrections are stored as (order, reference state, basis state), so
@@ -3063,7 +3115,8 @@ class PerturbationTheorySolver:
         """
         if self.memory_constrained and self.wavefunction_order > 0:
             return self._apply_VPT_block_equations_in_place(
-                group, perturbations=perturbations, non_zero_cutoff=non_zero_cutoff)
+                group, perturbations=perturbations, non_zero_cutoff=non_zero_cutoff,
+                state_projections=state_projections)
         if non_zero_cutoff is None:
             non_zero_cutoff = Settings.non_zero_cutoff
         H = self.representations if perturbations is None else perturbations
@@ -3081,7 +3134,9 @@ class PerturbationTheorySolver:
         overlaps[:, 0] = 1
         energy_terms = np.full((nstates, order + 1), None, dtype=object)
         # Reuse the existing denominator checks and sign convention for Pi0.
-        resolvents = [self._get_Pi0(inds, E0=e, non_zero_cutoff=non_zero_cutoff) for e in e0]
+        resolvents = [self._get_Pi0(
+            np.union1d(inds, state_projections.get(int(n), ())).astype(int) if state_projections else inds,
+            E0=e, non_zero_cutoff=non_zero_cutoff) for n, e in zip(group.indices, e0)]
         dot = self._safe_dot
         for k in range(1, order + 1):
             if self.intermediate_normalization or k == 1:
@@ -3127,7 +3182,8 @@ class PerturbationTheorySolver:
                                    non_zero_cutoff=None,
                                    check_overlap=None,
                                    intermediate_normalization=False,
-                                   ignore_odd_orders=False
+                                   ignore_odd_orders=False,
+                                   projection_indices=None
                                    ):
         """
         Does the dirty work of doing the VPT iterative equations.
@@ -3182,6 +3238,8 @@ class PerturbationTheorySolver:
                                           log_level=logger.LogLevel.Debug
                                           )
             E0 = e_vec_full[n_ind]
+            if projection_indices is not None:
+                deg_inds = np.union1d(deg_inds, projection_indices).astype(int)
             pi = self._get_Pi0(deg_inds, E0=E0, non_zero_cutoff=non_zero_cutoff)
 
             energies[0] = E0

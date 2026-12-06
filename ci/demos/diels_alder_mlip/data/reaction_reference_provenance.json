@@ -1,0 +1,77 @@
+{
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "model_weights": {
+    "aimnet2-nse": {
+      "selector": "aimnet2:aimnet2nse",
+      "cache_path": "aimnet/aimnet2nse_wb97m_0.pt",
+      "sha256": "b98b3449b2a3765de6a188edff9344a38cc72df75f9d9bf68f4b898a253c5864"
+    },
+    "mace-omol": {
+      "selector": "mace:omol/extra_large",
+      "cache_path": "mace/MACE-omol-0-extra-large-1024.model",
+      "sha256": "9b64b4fd5153ca578c694abc57806d8111050de6ff652e695c9b525bc4d36469"
+    }
+  },
+  "reference_platform": "Linux x86-64, four CPU cores",
+  "dependencies": {
+    "torch": "2.14.1+cpu",
+    "aimnet": "0.2.0",
+    "mace-torch": "0.3.16"
+  },
+  "energy_units": "Hartrees",
+  "coordinate_units": "BohrRadius",
+  "gradient_units": "Hartrees/BohrRadius",
+  "endpoint_optimization": {
+    "method": "quasi-newton",
+    "tol": 0.0002,
+    "independent_gradient_bound": 0.0003
+  },
+  "saddle_refinement": {
+    "method": "eigenvector-following",
+    "force_target": 1e-05,
+    "required_negative_modes": 1
+  },
+  "downhill_relaxation": {
+    "generator": "qrc",
+    "method": "quasi-newton",
+    "mass_weighted": false,
+    "initial_step": 0.08,
+    "force_target": 0.0001,
+    "max_iterations": 600
+  },
+  "baseline_paths": {
+    "images": 21,
+    "max_iterations": 800,
+    "force_target": 0.0005,
+    "step_size": 0.08
+  },
+  "coarse_seed_paths": {
+    "images": 21,
+    "max_iterations": 160,
+    "force_target": 0.008,
+    "step_size": 0.5
+  },
+  "unsuccessful_trials": [
+    {
+      "calculation": "all-MACE endo NEB",
+      "status": "one-hour job timeout before first stage checkpoint"
+    },
+    {
+      "calculation": "AIMNet2-NSE sampling from the MACE endo encounter complex",
+      "status": "unconverged saddle; excluded from reference barriers"
+    },
+    {
+      "calculation": "GS2 on AIMNet2-NSE endo saddle",
+      "status": "noise-limited correction error at tested residual thresholds; excluded from displayed paths"
+    }
+  ],
+  "separated_monomers": {
+    "method": "quasi-newton",
+    "force_target": 1e-05,
+    "independent_gradient_bound": 3e-05,
+    "retry": "line_search=False, maximum displacement 0.05 bohr when the energy line search stalls"
+  }
+}

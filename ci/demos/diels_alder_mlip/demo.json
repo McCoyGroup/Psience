@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "Endo and exo Diels\u2013Alder pathways with two MLIPs",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compare cyclopentadiene\u2013maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.",
+  "readout": "../readouts/diels_alder_mlip.html"
+}

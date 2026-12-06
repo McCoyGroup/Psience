@@ -1,5 +1,5 @@
-[
-  {
+{
+  "structure_sources": {
     "topic": "P01",
     "slug": "structure_sources",
     "notebook": "ci/demos/structure_sources/demo.ipynb",
@@ -11,7 +11,7 @@
     "source_fingerprint": "78bef4e8965d3b59f8e2be773c1fea2868f2594eb4d6acde23d9759f814420c5",
     "status": "passed"
   },
-  {
+  "water_isotope_shift": {
     "topic": "P07",
     "slug": "water_isotope_shift",
     "notebook": "ci/demos/water_isotope_shift/demo.ipynb",
@@ -23,7 +23,7 @@
     "source_fingerprint": "359875545b6d34560ae1b9d209d108e2275e24f6aaffcb0627a45dd0ec17035f",
     "status": "passed"
   },
-  {
+  "dvr_dimensions": {
     "topic": "P12",
     "slug": "dvr_dimensions",
     "notebook": "ci/demos/dvr_dimensions/demo.ipynb",
@@ -35,7 +35,7 @@
     "source_fingerprint": "d02895bdc53956c4ab0cbe97efc2222190fafd500544b74143024d27a37be0c6",
     "status": "passed"
   },
-  {
+  "periodic_kinetic_energy": {
     "topic": "P14",
     "slug": "periodic_kinetic_energy",
     "notebook": "ci/demos/periodic_kinetic_energy/demo.ipynb",
@@ -47,7 +47,7 @@
     "source_fingerprint": "b25f55ed1906d3acd84b0b5586d29c81aec157bc920234fb1656d47e3cafc9e3",
     "status": "passed"
   },
-  {
+  "water_anharmonic": {
     "topic": "P19",
     "slug": "water_anharmonic",
     "notebook": "ci/demos/water_anharmonic/demo.ipynb",
@@ -59,7 +59,7 @@
     "source_fingerprint": "e4c18ed32e85984b8256da65d1e149b7a3e74ad79429b296ad2f7343ab6e2a8b",
     "status": "passed"
   },
-  {
+  "ammonia_franck_condon": {
     "topic": "P23",
     "slug": "ammonia_franck_condon",
     "notebook": "ci/demos/ammonia_franck_condon/demo.ipynb",
@@ -71,19 +71,17 @@
     "source_fingerprint": "1242a7d918e5600803647bea2dcc560f6bb7a59ed8afac8971979b7e345f8cf7",
     "status": "passed"
   },
-  {
-    "topic": "P02",
-    "slug": "butane_conformers",
-    "notebook": "ci/demos/butane_conformers/demo.ipynb",
-    "expected_seconds": 10,
-    "expected_runtime": "about 10 seconds",
-    "measured_seconds": 8.354269543662667,
-    "cpu_cores": 1,
-    "numerical_threads": 1,
-    "source_fingerprint": "4f9b1228ca8f0ddbb02b05335feb3e0897162ecc2208a35dffd287b715fe9446",
-    "status": "passed"
+  "butane_conformers": {
+    "single_core_seconds": 6.167351670563221,
+    "four_core_seconds": 6.03960526175797,
+    "platform": "Linux x86-64",
+    "default_only": true,
+    "package_commits": {
+      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
   },
-  {
+  "fragment_bookkeeping": {
     "topic": "P03",
     "slug": "fragment_bookkeeping",
     "notebook": "ci/demos/fragment_bookkeeping/demo.ipynb",
@@ -95,7 +93,7 @@
     "source_fingerprint": "2a8233f277b4996c126ec162c5a4c564bf676ff2151716ad874bf565ab486664",
     "status": "passed"
   },
-  {
+  "benzene_internals": {
     "topic": "P04",
     "slug": "benzene_internals",
     "notebook": "ci/demos/benzene_internals/demo.ipynb",
@@ -107,7 +105,7 @@
     "source_fingerprint": "70de76ce4aaa66bfa6dd6bbb99e89eef9afcd31527b39bc89e5626ea2fb8c171",
     "status": "passed"
   },
-  {
+  "eckart_alignment": {
     "topic": "P05",
     "slug": "eckart_alignment",
     "notebook": "ci/demos/eckart_alignment/demo.ipynb",
@@ -119,19 +117,16 @@
     "source_fingerprint": "632f518f939a64477e32bde498388c6540a5008d9747b5900766f7ddb7f5af96",
     "status": "passed"
   },
-  {
-    "topic": "P08",
-    "slug": "localized_water_modes",
-    "notebook": "ci/demos/localized_water_modes/demo.ipynb",
-    "expected_seconds": 15,
-    "expected_runtime": "about 15 seconds",
-    "measured_seconds": 10.362353621050715,
+  "localized_water_modes": {
+    "single_core_seconds": 8.872191529721022,
+    "four_core_seconds": 8.866163395345211,
     "cpu_cores": 1,
-    "numerical_threads": 1,
-    "source_fingerprint": "498151469f8773042540e8fa5e1ddc2b5bd3d4cc33cb71409f6b58b09f349867",
-    "status": "passed"
+    "package_commits": {
+      "McUtils": "d635c6f3ff3312056917d16ec374da621d78d944",
+      "Psience": "5e0f40fd7ea150096f14735eedfa67dd93d40ab9"
+    }
   },
-  {
+  "methanol_relaxed_scan": {
     "topic": "P09",
     "slug": "methanol_relaxed_scan",
     "notebook": "ci/demos/methanol_relaxed_scan/demo.ipynb",
@@ -143,7 +138,7 @@
     "source_fingerprint": "1d9d4cdc4155e6311ce7d45d6d4b2511462fa936b0459f450db6d2924b3195db",
     "status": "passed"
   },
-  {
+  "pyscf_energy_gradient": {
     "topic": "P10",
     "slug": "pyscf_energy_gradient",
     "notebook": "ci/demos/pyscf_energy_gradient/demo.ipynb",
@@ -155,7 +150,7 @@
     "source_fingerprint": "662281156654f1e39ff4eb6e791e02f246c1bcabb6762f4f55c48fef92c0c965",
     "status": "passed"
   },
-  {
+  "analytic_water_model": {
     "topic": "P11",
     "slug": "analytic_water_model",
     "notebook": "ci/demos/analytic_water_model/demo.ipynb",
@@ -167,7 +162,7 @@
     "source_fingerprint": "d18a539fed00e97db7ff0cd05b71ecddfc4b2032e4d5d8392a955bcb4a76434b",
     "status": "passed"
   },
-  {
+  "dgb_harmonic_benchmark": {
     "topic": "P15",
     "slug": "dgb_harmonic_benchmark",
     "notebook": "ci/demos/dgb_harmonic_benchmark/demo.ipynb",
@@ -179,7 +174,7 @@
     "source_fingerprint": "48cde42d3759ee6924fc912b57de01ed723b432b9c6ab26fb317fdb47872579d",
     "status": "passed"
   },
-  {
+  "trajectory_sampling": {
     "topic": "P17",
     "slug": "trajectory_sampling",
     "notebook": "ci/demos/trajectory_sampling/demo.ipynb",
@@ -191,7 +186,7 @@
     "source_fingerprint": "51706f5e373778eb99f2c0fbbbbf44eb52c1c8f97e39b751b01d1cb7a2d472d8",
     "status": "passed"
   },
-  {
+  "pyrene_archived_modes": {
     "topic": "P25",
     "slug": "pyrene_archived_modes",
     "notebook": "ci/demos/pyrene_archived_modes/demo.ipynb",
@@ -203,7 +198,7 @@
     "source_fingerprint": "ef114c42ae6fb497c454a737d5eb1aecc57956d73d9daafbb5f8800344dd5634",
     "status": "passed"
   },
-  {
+  "diiron_archived_modes": {
     "topic": "P25",
     "slug": "diiron_archived_modes",
     "notebook": "ci/demos/diiron_archived_modes/demo.ipynb",
@@ -215,7 +210,7 @@
     "source_fingerprint": "213d6d1a61037ed0e952892fe01d88f907b38517fa65b09503f142259215a30e",
     "status": "passed"
   },
-  {
+  "cpmo3_archived_modes": {
     "topic": "P25",
     "slug": "cpmo3_archived_modes",
     "notebook": "ci/demos/cpmo3_archived_modes/demo.ipynb",
@@ -227,7 +222,7 @@
     "source_fingerprint": "a156cf55306a45b34e5292342f382f3e212803153ec342dc047a781817e8030f",
     "status": "passed"
   },
-  {
+  "water_gaussian_modes": {
     "topic": "P16",
     "slug": "water_gaussian_modes",
     "notebook": "ci/demos/water_gaussian_modes/demo.ipynb",
@@ -239,7 +234,7 @@
     "source_fingerprint": "ef0c361eb9d4f3fc87e81c6a05af34ce87b5115fcebe5fc5b36dad1a3eb5caa8",
     "status": "passed"
   },
-  {
+  "gaussian_basis_convergence": {
     "topic": "P18",
     "slug": "gaussian_basis_convergence",
     "notebook": "ci/demos/gaussian_basis_convergence/demo.ipynb",
@@ -251,7 +246,7 @@
     "source_fingerprint": "91024615ec79caf749ce29e50a7e396ff243c1fb624aa6d5f48d765445f4e5de",
     "status": "passed"
   },
-  {
+  "water_hot_bands": {
     "topic": "P20",
     "slug": "water_hot_bands",
     "notebook": "ci/demos/water_hot_bands/demo.ipynb",
@@ -263,7 +258,7 @@
     "source_fingerprint": "d27a387cbb2128f796b3a790683623f6ad55e1014037980039fb0224166d517c",
     "status": "passed"
   },
-  {
+  "water_fermi_block": {
     "topic": "P21",
     "slug": "water_fermi_block",
     "notebook": "ci/demos/water_fermi_block/demo.ipynb",
@@ -275,7 +270,7 @@
     "source_fingerprint": "ae6276552efb844b597a26a488e982b1674badd42f9139718a494829f2547faf",
     "status": "passed"
   },
-  {
+  "water_vpt_approximations": {
     "topic": "P22",
     "slug": "water_vpt_approximations",
     "notebook": "ci/demos/water_vpt_approximations/demo.ipynb",
@@ -287,7 +282,7 @@
     "source_fingerprint": "0dcf7c22c6f16ab93f02ee85170e43fc94180960216cbdd43d783a7d81439c05",
     "status": "passed"
   },
-  {
+  "resumable_molecular_profile": {
     "topic": "P24",
     "slug": "resumable_molecular_profile",
     "notebook": "ci/demos/resumable_molecular_profile/demo.ipynb",
@@ -299,7 +294,7 @@
     "source_fingerprint": "b51920fb02314292bb7711ff18584ccf3c197ed2cb065d7e355ef6a0511a2a59",
     "status": "passed"
   },
-  {
+  "hydrogen_exchange_reaction": {
     "topic": "P26",
     "slug": "hydrogen_exchange_reaction",
     "notebook": "ci/demos/hydrogen_exchange_reaction/demo.ipynb",
@@ -311,7 +306,7 @@
     "source_fingerprint": "efce38c53054253136e998082e1a2290a809e5822e8600796ad47d1f5fb3b40b",
     "status": "passed"
   },
-  {
+  "water_two_dimensional_ir": {
     "topic": "P27",
     "slug": "water_two_dimensional_ir",
     "notebook": "ci/demos/water_two_dimensional_ir/demo.ipynb",
@@ -323,7 +318,7 @@
     "source_fingerprint": "2458286f3f5eed8f032d69b7da876272872022a41a363289e2743ff9656ab6b0",
     "status": "passed"
   },
-  {
+  "vibronic_intensity_borrowing": {
     "topic": "P28",
     "slug": "vibronic_intensity_borrowing",
     "notebook": "ci/demos/vibronic_intensity_borrowing/demo.ipynb",
@@ -335,7 +330,7 @@
     "source_fingerprint": "fae693a9b7ad18e7072e09dfa97b6d6ebdd00d78a38153935d55a29456818813",
     "status": "passed"
   },
-  {
+  "water_ir": {
     "topic": "P06",
     "slug": "water_ir",
     "notebook": "ci/demos/water_ir/demo.ipynb",
@@ -347,7 +342,7 @@
     "source_fingerprint": "d757ed17bbe16ceaf8826f37fcf00f0aebb726e1d4dff93d7d228546e056f27d",
     "status": "passed"
   },
-  {
+  "proton_transfer": {
     "topic": "P13",
     "slug": "proton_transfer",
     "notebook": "ci/demos/proton_transfer/demo.ipynb",
@@ -358,5 +353,15 @@
     "numerical_threads": 1,
     "source_fingerprint": "ec3d5a598f4d1caadd9a46ecc20c44037b159d5d83f00fd718f8077d9e4e0c95",
     "status": "passed"
+  },
+  "diels_alder_mlip": {
+    "single_core_seconds": 89.11411911249161,
+    "four_core_seconds": 83.25518700480461,
+    "platform": "Linux x86-64",
+    "default_only": true,
+    "package_commits": {
+      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
   }
-]
+}

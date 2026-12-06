@@ -1290,6 +1290,7 @@ class VPTSolverOptions:
         "degenerate_states",
         "zero_order_energy_corrections",
         "handle_strong_couplings",
+        "project_new_state_resonances",
         "strong_coupling_property_filter",
         "strong_coupling_correction_filter",
         # "strong_coupling_test_modes",
@@ -1333,7 +1334,8 @@ class VPTSolverOptions:
                  sparse_low_order_corrections=None,
                  strong_coupling_property_filter=None,
                  strong_coupling_correction_filter=None,
-                 evaluation_mode=None
+                 evaluation_mode=None,
+                 project_new_state_resonances=None
                  ):
         """
         :param evaluation_mode: Omitted/None preserves all current stored paths, including H(0).
@@ -1385,6 +1387,10 @@ class VPTSolverOptions:
         :type zero_order_energy_corrections: dict
         :param check_overlap: whether or not to ensure states are normalized in the VPT
         :type check_overlap: bool default:True
+        :param project_new_state_resonances: opt in to one final projection-only pass for
+            strong partners of discovery-added states outside the retained state list.
+            Does not extend the basis or final resonance Hamiltonians.
+        :type project_new_state_resonances: bool
         :param use_block_recurrence: use the matrix recurrence for resonance blocks (default True
             in the solver); False selects the original scalar recurrence
         :type use_block_recurrence: bool
@@ -1407,6 +1413,7 @@ class VPTSolverOptions:
             flat_total_space=flat_total_space,
             degenerate_states=degenerate_states,
             handle_strong_couplings=handle_strong_couplings,
+            project_new_state_resonances=project_new_state_resonances,
             strong_coupling_test_modes=strong_coupling_test_modes,
             strong_couplings_state_filter=strong_couplings_state_filter,
             strongly_coupled_group_filter=strongly_coupled_group_filter,
@@ -2136,6 +2143,7 @@ class VPTRunner:
                    evaluator_defaults="new",
                    basis_filters=None,
                    state_formatting='quanta',
+                   project_new_state_resonances=False,
                    **opts
                    ):
         """
@@ -2160,6 +2168,11 @@ class VPTRunner:
             by (Hamiltonian order, wavefunction order) scopes filters to that stage.
             Requested roots are retained. Filters deliberately constrain the
             intermediate basis. Generic tests retain their existing path.
+        :param project_new_state_resonances: after the configured discovery iterations,
+            project newly found external partners out of corrections for discovery-added
+            states only. Partners remain outside the retained states and final Hamiltonians.
+            This approximation is disabled by default.
+        :type project_new_state_resonances: bool
         :param calculate_intensities: whether or not to calculate energies
         :type calculate_intensities: bool default:True
         :param state_formatting: 'quanta' (default) logs occupied modes using the analytic
@@ -2179,6 +2192,7 @@ class VPTRunner:
             evaluator_defaults=evaluator_defaults,
             basis_filters=basis_filters,
             state_formatting=state_formatting,
+            project_new_state_resonances=project_new_state_resonances,
             **opts
         )
         if (operators is not None or (not calculate_intensities and target_property is None)) and 'strong_coupling_correction_filter' not in opts:

@@ -1,0 +1,102 @@
+{
+  "aimnet2-nse_endo": {
+    "case": "aimnet2-nse_endo",
+    "method": "gs2",
+    "mass_weighted": true,
+    "step_size": 0.2,
+    "initial_step": 0.1,
+    "gradient_target_Eh_per_bohr": 0.0001,
+    "branches": {
+      "reverse": {
+        "converged": true,
+        "iterations": 30,
+        "force_error": 7.22277334615751e-05,
+        "endpoint_identity": "product",
+        "fragments": 1
+      },
+      "forward": {
+        "converged": true,
+        "iterations": 51,
+        "force_error": 3.7717437968788574e-05,
+        "endpoint_identity": "reactant",
+        "fragments": 2
+      }
+    },
+    "seconds": 39.88421010412276
+  },
+  "aimnet2-nse_exo": {
+    "case": "aimnet2-nse_exo",
+    "method": "gs2",
+    "mass_weighted": true,
+    "step_size": 0.2,
+    "initial_step": 0.1,
+    "gradient_target_Eh_per_bohr": 0.0001,
+    "branches": {
+      "reverse": {
+        "converged": true,
+        "iterations": 28,
+        "force_error": 5.823523719705726e-05,
+        "endpoint_identity": "product",
+        "fragments": 1
+      },
+      "forward": {
+        "converged": true,
+        "iterations": 67,
+        "force_error": 2.8549336879748554e-05,
+        "endpoint_identity": "reactant",
+        "fragments": 2
+      }
+    },
+    "seconds": 68.74107569269836
+  },
+  "mace-omol_endo": {
+    "case": "mace-omol_endo",
+    "method": "gs2",
+    "mass_weighted": true,
+    "step_size": 0.2,
+    "initial_step": 0.1,
+    "gradient_target_Eh_per_bohr": 0.0001,
+    "branches": {
+      "reverse": {
+        "converged": true,
+        "iterations": 29,
+        "force_error": 3.584368780530198e-05,
+        "endpoint_identity": "product",
+        "fragments": 1
+      },
+      "forward": {
+        "converged": true,
+        "iterations": 41,
+        "force_error": 3.782320503454446e-05,
+        "endpoint_identity": "reactant",
+        "fragments": 2
+      }
+    },
+    "seconds": 453.5372887123376
+  },
+  "mace-omol_exo": {
+    "case": "mace-omol_exo",
+    "method": "gs2",
+    "mass_weighted": true,
+    "step_size": 0.2,
+    "initial_step": 0.1,
+    "gradient_target_Eh_per_bohr": 0.0001,
+    "branches": {
+      "reverse": {
+        "converged": true,
+        "iterations": 41,
+        "force_error": 3.1001808934002564e-05,
+        "endpoint_identity": "reactant",
+        "fragments": 2
+      },
+      "forward": {
+        "converged": true,
+        "iterations": 30,
+        "force_error": 4.769126694196278e-05,
+        "endpoint_identity": "product",
+        "fragments": 1
+      }
+    },
+    "seconds": 298.3830222878605
+  }
+}

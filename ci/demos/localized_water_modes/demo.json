@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Compare normal modes with a bond-localized coordinate",
+  "name": "Normal and bond-localized water stretches",
   "python": "3.11",
   "target": "demo.ipynb",
   "notebook": true,
@@ -10,5 +10,7 @@
     "-m",
     "jupyterlab",
     "{target}"
-  ]
+  ],
+  "description": "Localize the two water stretching modes onto individual O\u2013H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.",
+  "readout": "../readouts/localized_water_modes.html"
 }

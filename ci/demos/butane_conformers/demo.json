@@ -10,5 +10,7 @@
     "-m",
     "jupyterlab",
     "{target}"
-  ]
+  ],
+  "description": "Generate and rank butane conformers, then select an energy-table entry to inspect its molecular structure.",
+  "readout": "../readouts/butane_conformers.html"
 }

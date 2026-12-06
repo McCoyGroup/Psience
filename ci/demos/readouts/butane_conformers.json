@@ -31,7 +31,7 @@
         6,
         10
       ],
-      "energy": [
+      "relative_energy": [
         0.0,
         1.9494095226946229e-10,
         3.531992476268897e-10,
@@ -54,8 +54,8 @@
     "linked_conformer_browser/conformer": {
       "label": "Generated conformer"
     },
-    "linked_conformer_browser/energy": {
-      "label": "Relative MMFF energy",
+    "linked_conformer_browser/relative_energy": {
+      "label": "Relative energy",
       "unit": "Kilocalories/Mole"
     },
     "": {

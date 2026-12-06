@@ -1,0 +1,3 @@
+{
+  "model": "Gas-phase neutral-singlet cyclopentadiene + maleic anhydride (20 atoms). Native NEB/string sampling and staged MLIP saddle refinement supply the archived calculations. Electronic barriers are reported against independently optimized separated reactants and each approach\u2019s encounter complex. No thermal or solvation corrections are applied. The notebook evaluates both MLIPs on a common path and reconstructs native molecular and normal-mode views from compact checkpoints. REOPTIMIZE repeats the selected native path pipeline."
+}

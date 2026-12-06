@@ -10,7 +10,7 @@
         "nbformat==5.10.4",
         "ipywidgets>=8.1,<9",
         "rdkit==2026.3.2",
-        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@8a8278302179d06bab7a91b788ffacd937b68e83",
+        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@5b5b4749a6533601fbe5e556ca37baf5f049938b",
         "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@5547870b6e0732f3ffed884e0e140c38a4a704c6",
         "PyYAML",
         "packaging",

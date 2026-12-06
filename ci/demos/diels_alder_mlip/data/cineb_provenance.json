@@ -1,0 +1,24 @@
+{
+  "aimnet2-nse_endo": {
+    "case": "aimnet2-nse_endo",
+    "method": "ci-neb",
+    "converged": true,
+    "chain_force_error": 0.0004989842730189936,
+    "climbing_image": 17,
+    "climbing_max_gradient": 0.000506004667840898,
+    "RMSD_from_refined_TS_bohr": 0.03369340384459468,
+    "negative_modes": 1,
+    "seconds": 844.8378183469176
+  },
+  "aimnet2-nse_exo": {
+    "case": "aimnet2-nse_exo",
+    "method": "ci-neb",
+    "converged": true,
+    "chain_force_error": 0.0004997168200327378,
+    "climbing_image": 17,
+    "climbing_max_gradient": 0.0004989682929590344,
+    "RMSD_from_refined_TS_bohr": 0.030623713164962565,
+    "negative_modes": 1,
+    "seconds": 520.6985186804086
+  }
+}

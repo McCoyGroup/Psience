@@ -1,82 +1,218 @@
 {
   "id": "readout",
-  "title": "Normal and bond-localized water coordinates",
+  "title": "Normal and bond-localized water stretches",
   "data": {
-    "normal_frequencies": {
-      "index": [
-        0,
-        1,
-        2
+    "measured_localized_motion": {
+      "target_bond": [
+        "O–H1",
+        "O–H2"
       ],
-      "frequency": [
-        1622.303033456664,
-        3803.2995742231087,
-        3937.524633535315
+      "O–H1_peak_to_peak_A": [
+        0.223879063056183,
+        0.0018438356689615132
+      ],
+      "O–H2_peak_to_peak_A": [
+        0.0018438356689615132,
+        0.223879063056183
+      ],
+      "spectator_amplitude_percent": [
+        0.8235855750829179,
+        0.8235855750829179
+      ],
+      "HOH_angle_peak_to_peak_degrees": [
+        0.13461135602464935,
+        0.13461135602464935
       ]
     },
-    "selected_local_coordinates": {
-      "index": [
-        0,
-        1
+    "bond_response_0": {
+      "x": [
+        -0.2,
+        -0.17500000000000002,
+        -0.15000000000000002,
+        -0.125,
+        -0.1,
+        -0.07500000000000001,
+        -0.04999999999999999,
+        -0.024999999999999994,
+        0.0,
+        0.024999999999999994,
+        0.04999999999999999,
+        0.07500000000000001,
+        0.10000000000000003,
+        0.125,
+        0.15000000000000002,
+        0.175,
+        0.2
       ],
-      "local_diagonal": [
-        1631.3530214859024,
-        3869.6320888897144
+      "O–H1": [
+        0.11194688509007356,
+        0.09795287883707005,
+        0.08395904229422024,
+        0.06996538233933891,
+        0.055971906226883084,
+        0.041978621614087164,
+        0.027985536589300475,
+        0.013992659702754762,
+        0.0,
+        -0.013992432941710486,
+        -0.027984628973781955,
+        -0.041976577333042386,
+        -0.05596826659451848,
+        -0.0699596846197943,
+        -0.08395081850045694,
+        -0.09794165449607872,
+        -0.11193217796610944
+      ],
+      "O–H2": [
+        -0.0009182553414514016,
+        -0.0008038747251696288,
+        -0.0006893793696398642,
+        -0.0005747693156882283,
+        -0.0004600446041614914,
+        -0.0003452052759286284,
+        -0.00023025137187937528,
+        -0.00011518293292578363,
+        0.0,
+        0.00011529738594406869,
+        0.00023070918393075512,
+        0.0003462353529649631,
+        0.0004618758520289479,
+        0.0005776306400848696,
+        0.0006934996760734613,
+        0.0008094829189154717,
+        0.0009255803275101115
+      ]
+    },
+    "bond_response_1": {
+      "x": [
+        -0.2,
+        -0.17500000000000002,
+        -0.15000000000000002,
+        -0.125,
+        -0.1,
+        -0.07500000000000001,
+        -0.04999999999999999,
+        -0.024999999999999994,
+        0.0,
+        0.024999999999999994,
+        0.04999999999999999,
+        0.07500000000000001,
+        0.10000000000000003,
+        0.125,
+        0.15000000000000002,
+        0.175,
+        0.2
+      ],
+      "O–H1": [
+        -0.0009182553414514016,
+        -0.0008038747251696288,
+        -0.0006893793696398642,
+        -0.0005747693156882283,
+        -0.0004600446041614914,
+        -0.0003452052759286284,
+        -0.00023025137187937528,
+        -0.00011518293292578363,
+        0.0,
+        0.00011529738594406869,
+        0.00023070918393097717,
+        0.0003462353529649631,
+        0.0004618758520289479,
+        0.0005776306400848696,
+        0.0006934996760734613,
+        0.0008094829189155828,
+        0.0009255803275101115
+      ],
+      "O–H2": [
+        0.11194688509007356,
+        0.09795287883707005,
+        0.08395904229422024,
+        0.06996538233933891,
+        0.055971906226883084,
+        0.041978621614087164,
+        0.027985536589300364,
+        0.013992659702754762,
+        0.0,
+        -0.013992432941710486,
+        -0.027984628973782066,
+        -0.041976577333042386,
+        -0.05596826659451848,
+        -0.0699596846197943,
+        -0.08395081850045694,
+        -0.09794165449607872,
+        -0.11193217796610944
       ]
     },
     "localization_map": [
       [
-        -0.9988297054461761,
-        -0.010849639039508575
+        -0.707106781186548,
+        -0.707106781186547
       ],
       [
-        -0.025307017940635498,
-        -0.7132231616242333
-      ],
-      [
-        -0.04121619052335302,
-        0.7008530566783918
+        -0.707106781186547,
+        0.707106781186548
       ]
     ],
     "local_force_matrix": [
       [
-        5.524935939443385e-05,
-        -3.2852867558485297e-06
+        14984593.945491545,
+        -519506.2942058685
       ],
       [
-        -3.2852867558485284e-06,
-        0.00031086418906945226
+        -519506.2942058686,
+        14984593.945491547
       ]
-    ]
+    ],
+    "normal_and_diagonal_local_frequencies": {
+      "index": [
+        0,
+        1
+      ],
+      "normal_frequency_cm-1": [
+        3803.2995742231087,
+        3937.524633535315
+      ],
+      "local_diagonal_frequency_cm-1": [
+        3870.9939221718696,
+        3870.993922171871
+      ]
+    }
   },
   "meta": {
-    "normal_frequencies/index": {
-      "label": "index"
+    "measured_localized_motion/target_bond": {
+      "label": "target bond"
     },
-    "normal_frequencies/frequency": {
-      "label": "frequency",
-      "unit": "Wavenumbers"
+    "measured_localized_motion/O–H1_peak_to_peak_A": {
+      "label": "O–H1 peak to peak A"
     },
-    "selected_local_coordinates/index": {
-      "label": "index"
+    "measured_localized_motion/O–H2_peak_to_peak_A": {
+      "label": "O–H2 peak to peak A"
     },
-    "selected_local_coordinates/local_diagonal": {
-      "label": "local diagonal",
-      "unit": "Wavenumbers"
+    "measured_localized_motion/spectator_amplitude_percent": {
+      "label": "spectator amplitude percent"
+    },
+    "measured_localized_motion/HOH_angle_peak_to_peak_degrees": {
+      "label": "HOH angle peak to peak degrees"
+    },
+    "bond_response_0/x": {
+      "label": "Normalized Cartesian displacement (bohr)"
+    },
+    "bond_response_0/O–H1": {
+      "label": "O–H1"
+    },
+    "bond_response_0/O–H2": {
+      "label": "O–H2"
+    },
+    "bond_response_1/x": {
+      "label": "Normalized Cartesian displacement (bohr)"
+    },
+    "bond_response_1/O–H1": {
+      "label": "O–H1"
+    },
+    "bond_response_1/O–H2": {
+      "label": "O–H2"
     },
     "localization_map": {
-      "label": "Normal → localized coordinate mixing",
-      "axes": [
-        "row",
-        "column"
-      ],
-      "shape": [
-        3,
-        2
-      ]
-    },
-    "local_force_matrix": {
-      "label": "Force matrix in the localized coordinate representation",
+      "label": "Normal stretch → localized stretch mixing",
       "axes": [
         "row",
         "column"
@@ -86,8 +222,28 @@
         2
       ]
     },
+    "local_force_matrix": {
+      "label": "Local force matrix (cm⁻²)",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "normal_and_diagonal_local_frequencies/index": {
+      "label": "index"
+    },
+    "normal_and_diagonal_local_frequencies/normal_frequency_cm-1": {
+      "label": "normal frequency cm-1"
+    },
+    "normal_and_diagonal_local_frequencies/local_diagonal_frequency_cm-1": {
+      "label": "local diagonal frequency cm-1"
+    },
     "": {
-      "title": "Normal and bond-localized water coordinates",
+      "title": "Normal and bond-localized water stretches",
       "units": {}
     }
   }

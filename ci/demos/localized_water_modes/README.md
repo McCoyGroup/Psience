@@ -1,8 +1,5 @@
-# Compare normal modes with a bond-localized coordinate
+# Normal and bond-localized water stretches
 
-Compare delocalized normal modes with bond-localized coordinates and inspect the resulting transformation.
+Localize the two water stretching modes onto individual O–H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.
 
-Run launch.sh (macOS/Linux) or launch.cmd (Windows), then run all notebook cells.
-Inputs are relative to this folder; bundled data: 84,690 bytes (<10 MB).
-The final cell saves ../readouts/localized_water_modes.html and numerical NPZ/JSON outside the bundle.
-Package versions use full Git commit SHAs in environment.yml. First launch needs Git/internet.
+Run `sh launch.sh` (macOS/Linux) or `launch.cmd` (Windows), then run all notebook cells. Outputs are written to the sibling `readouts` and `results` directories.
