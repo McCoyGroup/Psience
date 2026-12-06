@@ -1,0 +1,20 @@
+{
+  "topic": "P03",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 84690,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "MolecularTopology",
+    "Fragment mapping"
+  ],
+  "input_sha256": {
+    "data/HOH_freq.fchk": "20ff852ab20c392427bf43249f60a06b9a55a60457bd2cb162737e8b49a75f5b"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

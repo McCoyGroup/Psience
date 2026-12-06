@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Resume a staged molecular profile from its checkpoint",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

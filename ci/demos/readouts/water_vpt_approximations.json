@@ -1,0 +1,185 @@
+{
+  "id": "readout",
+  "title": "Water sensitivity to a Hamiltonian approximation",
+  "data": {
+    "relative_levels": {
+      "state": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "full": [
+        0.0,
+        3744.74223328803,
+        3621.9793080836557,
+        1572.7073648783598,
+        7391.416484837071,
+        7155.853956217976,
+        3117.390944142599,
+        7200.363362574425,
+        5294.378884563578,
+        5174.613607095428
+      ],
+      "without_Coriolis": [
+        0.0,
+        3731.452563883834,
+        3621.9784443491503,
+        1559.4185592086696,
+        7364.837146028681,
+        7155.852228748966,
+        3090.8133328032172,
+        7187.071101966714,
+        5241.222798150311,
+        5161.323937691233
+      ],
+      "difference": [
+        0.0,
+        -13.289669404196047,
+        -0.0008637345054012258,
+        -13.288805669690191,
+        -26.579338808390276,
+        -0.0017274690098929568,
+        -26.577611339381747,
+        -13.292260607710887,
+        -53.156086413267076,
+        -13.289669404194683
+      ]
+    },
+    "energy_corrections": {
+      "state": [
+        "()",
+        "1(1)",
+        "2(1)",
+        "3(1)",
+        "1(2)",
+        "2(2)",
+        "3(2)",
+        "1(1)2(1)",
+        "1(1)3(1)",
+        "2(1)3(1)"
+      ],
+      "order_0": [
+        0.021330773478609073,
+        0.03927145590176832,
+        0.038659881479574526,
+        0.028722530011702517,
+        0.05721213832492758,
+        0.05598898948053997,
+        0.03611428654479597,
+        0.056600563902733776,
+        0.04666321243486177,
+        0.04605163801266797
+      ],
+      "order_1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "order_2": [
+        -0.0003445071887624596,
+        -0.001222888561323009,
+        -0.0011706631829885047,
+        -0.0005704817127462796,
+        -0.0025481005362628477,
+        -0.002398253545287521,
+        -0.0009241419990437775,
+        -0.002807028190213251,
+        -0.0015539809910051585,
+        -0.0014880973246142789
+      ]
+    },
+    "approximation_shifts": {
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "y": [
+        0.0,
+        -13.289669404196047,
+        -0.0008637345054012258,
+        -13.288805669690191,
+        -26.579338808390276,
+        -0.0017274690098929568,
+        -26.577611339381747,
+        -13.292260607710887,
+        -53.156086413267076,
+        -13.289669404194683
+      ]
+    },
+    "approximation_impact": 53.156086413267076
+  },
+  "meta": {
+    "relative_levels/state": {
+      "label": "state"
+    },
+    "relative_levels/full": {
+      "label": "full",
+      "unit": "Wavenumbers"
+    },
+    "relative_levels/without_Coriolis": {
+      "label": "without Coriolis",
+      "unit": "Wavenumbers"
+    },
+    "relative_levels/difference": {
+      "label": "difference",
+      "unit": "Wavenumbers"
+    },
+    "energy_corrections/state": {
+      "label": "State"
+    },
+    "energy_corrections/order_0": {
+      "label": "Order 0",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy"
+    },
+    "energy_corrections/order_1": {
+      "label": "Order 1",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy"
+    },
+    "energy_corrections/order_2": {
+      "label": "Order 2",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy"
+    },
+    "approximation_shifts/x": {
+      "label": "VPT target-state index"
+    },
+    "approximation_shifts/y": {
+      "label": "Shift after removing Coriolis coupling",
+      "unit": "Wavenumbers"
+    },
+    "approximation_impact": {
+      "label": "maximum level shift cm-1"
+    },
+    "": {
+      "title": "Water sensitivity to a Hamiltonian approximation",
+      "units": {}
+    }
+  }
+}

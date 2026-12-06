@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Inspect redundant internal coordinates in a ring",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

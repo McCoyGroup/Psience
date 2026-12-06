@@ -1,0 +1,131 @@
+{
+  "id": "readout",
+  "title": "Quantum-chemical hydrogen exchange",
+  "data": {
+    "barrier": {
+      "x": [
+        -3.1,
+        -2.521106709836344,
+        -1.8533089821810007,
+        -1.1345210512968555,
+        4.0861998355845586e-05,
+        1.137565659463911,
+        1.8568496717990373,
+        2.523449697239575,
+        3.0999999999999996
+      ],
+      "y": [
+        0.0,
+        1.2143485819321345,
+        11.587621721141801,
+        39.79926541895771,
+        93.7007846300072,
+        39.63032476901548,
+        11.499600016828566,
+        1.1942934239172431,
+        -5.8297803017911e-13
+      ]
+    },
+    "path_result": {
+      "NEB_converged": false,
+      "iterations": "120",
+      "maximum_NEB_force_residual_Eh_per_bohr": 0.0013167102030433645,
+      "force_integration_scale": 0.5,
+      "barrier_kJ_per_mol": 93.7007846300072,
+      "endpoint_energy_difference_kJ_per_mol": -5.8297803017911e-13
+    },
+    "bond_exchange": {
+      "image": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "r_break": [
+        1.4,
+        1.3445190803267884,
+        1.3441552015046003,
+        1.3739222873724137,
+        1.7260418082308133,
+        2.511245731581555,
+        3.20099800015183,
+        3.8679732420376,
+        4.5
+      ],
+      "r_form": [
+        4.5,
+        3.8656257901631323,
+        3.197464183685601,
+        2.5084433386692693,
+        1.7260009462324575,
+        1.373680072117644,
+        1.3441483283527926,
+        1.344523544798025,
+        1.4000000000000004
+      ],
+      "relative_energy": [
+        0.0,
+        1.2143485819321345,
+        11.587621721141801,
+        39.79926541895771,
+        93.7007846300072,
+        39.63032476901548,
+        11.499600016828566,
+        1.1942934239172431,
+        -5.8297803017911e-13
+      ]
+    }
+  },
+  "meta": {
+    "barrier/x": {
+      "label": "r(breaking) − r(forming)",
+      "unit": "BohrRadius"
+    },
+    "barrier/y": {
+      "label": "Relative electronic energy",
+      "unit": "KilojoulesPerMole"
+    },
+    "path_result/NEB_converged": {
+      "label": "NEB converged"
+    },
+    "path_result/iterations": {
+      "label": "iterations"
+    },
+    "path_result/maximum_NEB_force_residual_Eh_per_bohr": {
+      "label": "maximum NEB force residual Eh per bohr"
+    },
+    "path_result/force_integration_scale": {
+      "label": "force integration scale"
+    },
+    "path_result/barrier_kJ_per_mol": {
+      "label": "barrier kJ per mol"
+    },
+    "path_result/endpoint_energy_difference_kJ_per_mol": {
+      "label": "endpoint energy difference kJ per mol"
+    },
+    "bond_exchange/image": {
+      "label": "image"
+    },
+    "bond_exchange/r_break": {
+      "label": "r break",
+      "unit": "BohrRadius"
+    },
+    "bond_exchange/r_form": {
+      "label": "r form",
+      "unit": "BohrRadius"
+    },
+    "bond_exchange/relative_energy": {
+      "label": "relative energy",
+      "unit": "KilojoulesPerMole"
+    },
+    "": {
+      "title": "Quantum-chemical hydrogen exchange",
+      "units": {}
+    }
+  }
+}

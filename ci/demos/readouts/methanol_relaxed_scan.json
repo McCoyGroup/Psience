@@ -1,0 +1,87 @@
+{
+  "id": "readout",
+  "title": "Relaxation changes the torsional path",
+  "data": {
+    "profiles": {
+      "x": [
+        0.0,
+        7.499999999999999,
+        14.999999999999998,
+        22.5,
+        29.999999999999996,
+        37.49999999999999,
+        45.0,
+        52.5,
+        59.99999999999999
+      ],
+      "Rigid": [
+        0.0018283907886584517,
+        0.0014777945283707637,
+        0.0012287686341181895,
+        0.001117974378269964,
+        0.00116163913445558,
+        0.0013534462404065477,
+        0.0016653827609667178,
+        0.002051477617764424,
+        0.002454137763269207
+      ],
+      "Relaxed": [
+        0.0006338435067351443,
+        0.00031045899986604543,
+        8.881220299925973e-05,
+        0.0,
+        5.6276426758422506e-05,
+        0.00024989009653777735,
+        0.0005538134687075988,
+        0.0009244532574094616,
+        0.0013066003797872854
+      ]
+    },
+    "scan_status": {
+      "angle_degrees": [
+        0.0,
+        7.499999999999999,
+        14.999999999999998,
+        22.5,
+        29.999999999999996,
+        37.49999999999999,
+        45.0,
+        52.5,
+        59.99999999999999
+      ],
+      "relaxed_converged": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "meta": {
+    "profiles/x": {
+      "label": "Torsion change",
+      "unit": "Degrees"
+    },
+    "profiles/Rigid": {
+      "label": "Rigid"
+    },
+    "profiles/Relaxed": {
+      "label": "Relaxed"
+    },
+    "scan_status/angle_degrees": {
+      "label": "angle degrees"
+    },
+    "scan_status/relaxed_converged": {
+      "label": "relaxed converged"
+    },
+    "": {
+      "title": "Relaxation changes the torsional path",
+      "units": {}
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "readout",
+  "title": "Water and HOD in the same electronic potential",
+  "data": {
+    "harmonic_bands": {
+      "mode": [
+        1,
+        2,
+        3
+      ],
+      "H2O": [
+        1622.303033456664,
+        3803.2995742231087,
+        3937.524633535315
+      ],
+      "HOD": [
+        1421.9464565490762,
+        2810.0302463210846,
+        3873.845148960782
+      ]
+    },
+    "normal_modes": {
+      "mode": [
+        1,
+        2,
+        3
+      ],
+      "frequency": [
+        1421.9464565490762,
+        2810.0302463210846,
+        3873.845148960782
+      ],
+      "intensity": [
+        57.65678507748684,
+        17.23526967622589,
+        40.024298703098545
+      ]
+    },
+    "isotope_overlay": {
+      "H2O_frequencies": [
+        1622.303033456664,
+        3803.2995742231087,
+        3937.524633535315
+      ],
+      "HOD_frequencies": [
+        1421.9464565490762,
+        2810.0302463210846,
+        3873.845148960782
+      ],
+      "H2O_intensities": [
+        67.45626070172315,
+        4.142827163810994,
+        67.02051265912273
+      ],
+      "HOD_intensities": [
+        57.65678507748684,
+        17.23526967622589,
+        40.024298703098545
+      ]
+    }
+  },
+  "meta": {
+    "harmonic_bands/mode": {
+      "label": "mode"
+    },
+    "harmonic_bands/H2O": {
+      "label": "H2O",
+      "unit": "Wavenumbers"
+    },
+    "harmonic_bands/HOD": {
+      "label": "HOD",
+      "unit": "Wavenumbers"
+    },
+    "normal_modes/mode": {
+      "label": "Mode",
+      "quantity": "index"
+    },
+    "normal_modes/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "source_unit": "Hartrees",
+      "quantity": "frequency"
+    },
+    "normal_modes/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "source_unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "isotope_overlay/H2O_frequencies": {
+      "label": "H2o frequencies"
+    },
+    "isotope_overlay/HOD_frequencies": {
+      "label": "Hod frequencies"
+    },
+    "isotope_overlay/H2O_intensities": {
+      "label": "H2o intensities"
+    },
+    "isotope_overlay/HOD_intensities": {
+      "label": "Hod intensities"
+    },
+    "": {
+      "title": "Water and HOD in the same electronic potential",
+      "units": {}
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "cpmo3",
+  "source": "chatgpt_drafts/demos/cpmo3m_opt_dist_eq.fchk",
+  "source_sha256": "10d783edc3c6e8b91febe4631ddc8a3572b5f2d5c2ab9a71d793a1faffd55d0e",
+  "original_bytes": 8419575,
+  "extracted_bytes": 46283,
+  "extracted_sha256": "e90faf09b547b4770a3fba51450f5a193e2088244baa68f9d5780634392acb50",
+  "header": "Sandwich comple                                                         \nFreq      RDSDPBEP86-FC                                               GenECP              \nNumber of atoms",
+  "fields": [
+    "atoms/isotope masses",
+    "Cartesian coordinates (bohr)",
+    "Cartesian Hessian (atomic units)",
+    "dipole and first dipole derivatives (atomic units)",
+    "charge/spin"
+  ],
+  "omitted": [
+    "basis/orbitals/density matrices",
+    "cubic/quartic force field",
+    "higher dipole derivatives"
+  ],
+  "scope": "Harmonic mode/IR analysis only; not an anharmonic reproduction"
+}

@@ -1,0 +1,384 @@
+[
+  {
+    "topic": "P01",
+    "slug": "structure_sources",
+    "package": "Psience",
+    "path": "ci/demos/structure_sources",
+    "data_bytes": 0,
+    "objects": [
+      "Molecule"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Start from a chemical string, generate a molecular geometry, and explore its structure through a native molecular Readout."
+  },
+  {
+    "topic": "P07",
+    "slug": "water_isotope_shift",
+    "package": "Psience",
+    "path": "ci/demos/water_isotope_shift",
+    "data_bytes": 84690,
+    "objects": [
+      "Molecule",
+      "NormalModes",
+      "HarmonicSpectrum"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Replace a hydrogen mass with deuterium and inspect how the vibrational frequencies and mode mixtures change."
+  },
+  {
+    "topic": "P12",
+    "slug": "dvr_dimensions",
+    "package": "Psience",
+    "path": "ci/demos/dvr_dimensions",
+    "data_bytes": 0,
+    "objects": [
+      "DVRResults",
+      "DVRWavefunctions"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare DVR energies and wavefunctions as coordinates and an explicit coupling model are added."
+  },
+  {
+    "topic": "P14",
+    "slug": "periodic_kinetic_energy",
+    "package": "Psience",
+    "path": "ci/demos/periodic_kinetic_energy",
+    "data_bytes": 0,
+    "objects": [
+      "DVRResults",
+      "Coordinate-dependent kinetic model"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Solve a hindered-rotor model with periodic coordinates and a coordinate-dependent kinetic-energy operator."
+  },
+  {
+    "topic": "P19",
+    "slug": "water_anharmonic",
+    "package": "Psience",
+    "path": "ci/demos/water_anharmonic",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Use a quartic water force field to predict anharmonic transition frequencies and weak overtone bands."
+  },
+  {
+    "topic": "P23",
+    "slug": "ammonia_franck_condon",
+    "package": "Psience",
+    "path": "ci/demos/ammonia_franck_condon",
+    "data_bytes": 505587,
+    "objects": [
+      "FranckCondonModel",
+      "DiscreteSpectrum"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Connect ground- and excited-state geometries, umbrella motion, and Duschinsky mixing to distinct vibronic envelopes."
+  },
+  {
+    "topic": "P02",
+    "slug": "butane_conformers",
+    "package": "Psience",
+    "path": "ci/demos/butane_conformers",
+    "data_bytes": 0,
+    "objects": [
+      "RDMolecule conformer ensemble",
+      "Conformer library"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Generate and rank butane conformers, then select an energy-table entry to inspect its molecular structure."
+  },
+  {
+    "topic": "P03",
+    "slug": "fragment_bookkeeping",
+    "package": "Psience",
+    "path": "ci/demos/fragment_bookkeeping",
+    "data_bytes": 84690,
+    "objects": [
+      "MolecularTopology",
+      "Fragment mapping"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Split a molecule into fragments while preserving atom identities and the correspondence needed to recombine results."
+  },
+  {
+    "topic": "P04",
+    "slug": "benzene_internals",
+    "package": "Psience",
+    "path": "ci/demos/benzene_internals",
+    "data_bytes": 2404,
+    "objects": [
+      "Internal coordinate representation"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Explore redundant internal coordinates in benzene and inspect the transformations and subspace they define."
+  },
+  {
+    "topic": "P05",
+    "slug": "eckart_alignment",
+    "package": "Psience",
+    "path": "ci/demos/eckart_alignment",
+    "data_bytes": 84690,
+    "objects": [
+      "Molecular embedding/alignment result"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Remove rigid molecular motion and recover a shared frame for comparing geometries and vibrational data."
+  },
+  {
+    "topic": "P08",
+    "slug": "localized_water_modes",
+    "package": "Psience",
+    "path": "ci/demos/localized_water_modes",
+    "data_bytes": 84690,
+    "objects": [
+      "NormalModes / localized modes"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare delocalized normal modes with bond-localized coordinates and inspect the resulting transformation."
+  },
+  {
+    "topic": "P09",
+    "slug": "methanol_relaxed_scan",
+    "package": "Psience",
+    "path": "ci/demos/methanol_relaxed_scan",
+    "data_bytes": 0,
+    "objects": [
+      "Relaxed-scan result",
+      "Optimization result"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare rigid and relaxed methanol torsion scans to see how structural relaxation changes the energy profile."
+  },
+  {
+    "topic": "P10",
+    "slug": "pyscf_energy_gradient",
+    "package": "Psience",
+    "path": "ci/demos/pyscf_energy_gradient",
+    "data_bytes": 84690,
+    "objects": [
+      "Energy/gradient evaluation result"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Evaluate a molecular electronic energy and Cartesian gradient through Psience’s native PySCF interface."
+  },
+  {
+    "topic": "P11",
+    "slug": "analytic_water_model",
+    "package": "Psience",
+    "path": "ci/demos/analytic_water_model",
+    "data_bytes": 84690,
+    "objects": [
+      "AnalyticModel"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Construct a coupled stretch–bend model with explicit potential parameters, coordinate conventions, and molecular context."
+  },
+  {
+    "topic": "P15",
+    "slug": "dgb_harmonic_benchmark",
+    "package": "Psience",
+    "path": "ci/demos/dgb_harmonic_benchmark",
+    "data_bytes": 0,
+    "objects": [
+      "DGB",
+      "DGBWavefunctions"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Benchmark a distributed Gaussian vibrational basis against a harmonic reference and inspect its numerical accuracy."
+  },
+  {
+    "topic": "P17",
+    "slug": "trajectory_sampling",
+    "package": "Psience",
+    "path": "ci/demos/trajectory_sampling",
+    "data_bytes": 84690,
+    "objects": [
+      "AIMDSimulator",
+      "Trajectory",
+      "Plotly frame integration"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Animate vibrational trajectories over a potential surface and inspect how dynamics samples coordinate space."
+  },
+  {
+    "topic": "P25",
+    "slug": "pyrene_archived_modes",
+    "package": "Psience",
+    "path": "ci/demos/pyrene_archived_modes",
+    "data_bytes": 117493,
+    "objects": [
+      "VPTAnalyzer",
+      "Reduced vibrational Hamiltonian",
+      "Molecule"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Use an original pyrene-anion force field in a three-mode VPT2 calculation of a coupled overtone–C–H stretch manifold."
+  },
+  {
+    "topic": "P25",
+    "slug": "diiron_archived_modes",
+    "package": "Psience",
+    "path": "ci/demos/diiron_archived_modes",
+    "data_bytes": 1692437,
+    "objects": [
+      "CubePropEvaluator (existing Readout)",
+      "Molecule",
+      "Spin density"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Locate signed spin polarization in a di-iron nitrosyl complex using molecular isosurfaces, integrated projections, and a conservation check."
+  },
+  {
+    "topic": "P25",
+    "slug": "cpmo3_archived_modes",
+    "package": "Psience",
+    "path": "ci/demos/cpmo3_archived_modes",
+    "data_bytes": 47196,
+    "objects": [
+      "NormalModes",
+      "HarmonicSpectrum",
+      "Molecule"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Assign coupled CO stretches in a metal carbonyl by comparing the original force field with carbon-isotope substitutions."
+  },
+  {
+    "topic": "P16",
+    "slug": "water_gaussian_modes",
+    "package": "Psience",
+    "path": "ci/demos/water_gaussian_modes",
+    "data_bytes": 84690,
+    "objects": [
+      "DGB",
+      "NormalModes",
+      "DGBWavefunctions"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Build a Gaussian basis for water vibrations and visualize the projected nuclear probability density in the molecular plane."
+  },
+  {
+    "topic": "P18",
+    "slug": "gaussian_basis_convergence",
+    "package": "Psience",
+    "path": "ci/demos/gaussian_basis_convergence",
+    "data_bytes": 0,
+    "objects": [
+      "DGB convergence study"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare Gaussian-basis energy accuracy, numerical conditioning, and computational cost as the basis changes."
+  },
+  {
+    "topic": "P20",
+    "slug": "water_hot_bands",
+    "package": "Psience",
+    "path": "ci/demos/water_hot_bands",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing Readout)",
+      "Operator matrix elements"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare ground-state and hot-band intensities, then combine them using the room-temperature Boltzmann populations."
+  },
+  {
+    "topic": "P21",
+    "slug": "water_fermi_block",
+    "package": "Psience",
+    "path": "ci/demos/water_fermi_block",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing resonance Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Inspect overtone–stretch mixing through an explicit VPT interaction block, eigenstate contributions, and labeled molecular motions."
+  },
+  {
+    "topic": "P22",
+    "slug": "water_vpt_approximations",
+    "package": "Psience",
+    "path": "ci/demos/water_vpt_approximations",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing correction Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Compare VPT Hamiltonian approximations and quantify their effects on a water vibrational calculation."
+  },
+  {
+    "topic": "P24",
+    "slug": "resumable_molecular_profile",
+    "package": "Psience",
+    "path": "ci/demos/resumable_molecular_profile",
+    "data_bytes": 0,
+    "objects": [
+      "CompositeProfileGenerator",
+      "Profile diagnostics",
+      "Checkpointer (existing Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Resume a staged molecular calculation from its checkpoint and inspect the preserved results and provenance."
+  },
+  {
+    "topic": "P26",
+    "slug": "hydrogen_exchange_reaction",
+    "package": "Psience",
+    "path": "ci/demos/hydrogen_exchange_reaction",
+    "data_bytes": 0,
+    "objects": [
+      "Reaction profile",
+      "NEB diagnostics",
+      "Molecule"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Follow forming and breaking H–H bonds along an approximate electronic-structure path, with forces and convergence reported explicitly."
+  },
+  {
+    "topic": "P27",
+    "slug": "water_two_dimensional_ir",
+    "package": "Psience",
+    "path": "ci/demos/water_two_dimensional_ir",
+    "data_bytes": 84690,
+    "objects": [
+      "NonlinearResponseFunction",
+      "TwoDimensionalSpectrum",
+      "VPT transition network"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Explore stretch-selective 2D IR first, then compare whole-molecule excitation to understand extra coherence pathways and spectral wings."
+  },
+  {
+    "topic": "P28",
+    "slug": "vibronic_intensity_borrowing",
+    "package": "Psience",
+    "path": "ci/demos/vibronic_intensity_borrowing",
+    "data_bytes": 0,
+    "objects": [
+      "Coupled electronic/vibrational DVR",
+      "DiscreteSpectrum",
+      "Channel-resolved wavefunction"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "Couple bright and dark electronic channels and connect avoided crossings and wavefunction mixing to borrowed absorption intensity."
+  },
+  {
+    "topic": "P06",
+    "slug": "water_ir",
+    "package": "Psience",
+    "path": "ci/demos/water_ir",
+    "data_bytes": 85002,
+    "status": "executed and validated on both platforms",
+    "description": "Connect water’s molecular geometry and normal-mode motions to its calculated infrared spectrum."
+  },
+  {
+    "topic": "P13",
+    "slug": "proton_transfer",
+    "package": "Psience",
+    "path": "ci/demos/proton_transfer",
+    "data_bytes": 0,
+    "status": "executed and validated on both platforms",
+    "description": "Compare hydrogen and deuterium tunneling in a proton-transfer model using DVR energies and wavefunctions."
+  }
+]

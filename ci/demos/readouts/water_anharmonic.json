@@ -1,0 +1,200 @@
+{
+  "id": "readout",
+  "title": "Water anharmonic transitions",
+  "data": {
+    "spectrum": {
+      "lines": {
+        "line": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "state": [
+          "1(1)",
+          "2(1)",
+          "3(1)",
+          "1(2)",
+          "2(2)",
+          "3(2)",
+          "1(1)2(1)",
+          "1(1)3(1)",
+          "2(1)3(1)"
+        ],
+        "frequency": [
+          3744.7422332880305,
+          3621.9793080836553,
+          1572.7073648783598,
+          7391.416484837071,
+          7155.853956217976,
+          3117.3909441425985,
+          7200.363362574424,
+          5294.378884563579,
+          5174.613607095427
+        ],
+        "intensity": [
+          64.17199924514497,
+          3.113993127241718,
+          68.32327401886084,
+          0.01483167013156777,
+          0.3149577886150541,
+          0.5547308310368654,
+          2.209590592460688,
+          3.762809390686879,
+          0.062399206273555295
+        ]
+      },
+      "stick": {
+        "frequency": [
+          3744.7422332880305,
+          3621.9793080836553,
+          1572.7073648783598,
+          7391.416484837071,
+          7155.853956217976,
+          3117.3909441425985,
+          7200.363362574424,
+          5294.378884563579,
+          5174.613607095427
+        ],
+        "intensity": [
+          64.17199924514497,
+          3.113993127241718,
+          68.32327401886084,
+          0.01483167013156777,
+          0.3149577886150541,
+          0.5547308310368654,
+          2.209590592460688,
+          3.762809390686879,
+          0.062399206273555295
+        ]
+      }
+    },
+    "harmonic_comparison": {
+      "Harmonic_frequencies": [
+        3937.524661227055,
+        3803.2995903649116,
+        1622.3030402271834,
+        7875.049322454113,
+        7606.5991807298215,
+        3244.6060804543677,
+        7740.8242515919665,
+        5559.827701454238,
+        5425.602630592095
+      ],
+      "VPT2_frequencies": [
+        3744.7422332880305,
+        3621.9793080836553,
+        1572.7073648783598,
+        7391.416484837071,
+        7155.853956217976,
+        3117.3909441425985,
+        7200.363362574424,
+        5294.378884563579,
+        5174.613607095427
+      ],
+      "Harmonic_intensities": [
+        67.02051317372114,
+        4.142827181175175,
+        67.45626141817762,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "VPT2_intensities": [
+        64.17199924514497,
+        3.113993127241718,
+        68.32327401886084,
+        0.01483167013156777,
+        0.3149577886150541,
+        0.5547308310368654,
+        2.209590592460688,
+        3.762809390686879,
+        0.062399206273555295
+      ]
+    },
+    "fundamental_shifts_by_mode": {
+      "mode": [
+        "Bend",
+        "Symmetric stretch",
+        "Antisymmetric stretch"
+      ],
+      "harmonic_cm-1": [
+        1622.303033456664,
+        3803.2995742231087,
+        3937.524633535315
+      ],
+      "VPT2_cm-1": [
+        1572.7073648783598,
+        3621.9793080836557,
+        3744.74223328803
+      ]
+    }
+  },
+  "meta": {
+    "spectrum/lines/line": {
+      "label": "Line",
+      "quantity": "index"
+    },
+    "spectrum/lines/state": {
+      "label": "State"
+    },
+    "spectrum/lines/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "source_unit": "Wavenumbers",
+      "quantity": "frequency"
+    },
+    "spectrum/lines/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "source_unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "spectrum/lines": {
+      "title": "Lines"
+    },
+    "spectrum/stick/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "quantity": "frequency"
+    },
+    "spectrum/stick/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "harmonic_comparison/Harmonic_frequencies": {
+      "label": "Harmonic frequencies"
+    },
+    "harmonic_comparison/VPT2_frequencies": {
+      "label": "Vpt2 frequencies"
+    },
+    "harmonic_comparison/Harmonic_intensities": {
+      "label": "Harmonic intensities"
+    },
+    "harmonic_comparison/VPT2_intensities": {
+      "label": "Vpt2 intensities"
+    },
+    "fundamental_shifts_by_mode/mode": {
+      "label": "mode"
+    },
+    "fundamental_shifts_by_mode/harmonic_cm-1": {
+      "label": "harmonic cm-1"
+    },
+    "fundamental_shifts_by_mode/VPT2_cm-1": {
+      "label": "VPT2 cm-1"
+    },
+    "": {
+      "title": "Water anharmonic transitions",
+      "units": {}
+    }
+  }
+}

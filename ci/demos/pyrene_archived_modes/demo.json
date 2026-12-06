@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Pyrene anion: reduced-mode anharmonic C\u2013H spectroscopy",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

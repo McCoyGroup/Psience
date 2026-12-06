@@ -1,0 +1,22 @@
+{
+  "name": "diiron",
+  "source": "chatgpt_drafts/demos/freq_anion.fchk",
+  "source_sha256": "d146cf9a0cb545d4ce9be0b326ac73f951fec290502dae07c12a88e00f21ee1f",
+  "original_bytes": 28194898,
+  "extracted_bytes": 219233,
+  "extracted_sha256": "1865b60f37010013ccd4e7d013f59c8398c708845ec7a4a9fe164fb9b779c398",
+  "header": "fe2_no3_anion_triplet                                                   \nFreq      UBP86                                                       GenECP              \nNumber of atoms",
+  "fields": [
+    "atoms/isotope masses",
+    "Cartesian coordinates (bohr)",
+    "Cartesian Hessian (atomic units)",
+    "dipole and first dipole derivatives (atomic units)",
+    "charge/spin"
+  ],
+  "omitted": [
+    "basis/orbitals/density matrices",
+    "cubic/quartic force field",
+    "higher dipole derivatives"
+  ],
+  "scope": "Harmonic mode/IR analysis only; not an anharmonic reproduction"
+}

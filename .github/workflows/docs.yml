@@ -63,6 +63,8 @@ jobs:
       - name: Preserve standalone demo pages
         shell: bash
         run: |
+          # The Jekyll Docker action writes root-owned output files.
+          sudo chown -R "$(id -u):$(id -g)" _site
           python - <<'PY'
           from pathlib import Path
           from shutil import copytree

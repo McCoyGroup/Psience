@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "From a one-mode DVR to a coupled coordinate grid",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

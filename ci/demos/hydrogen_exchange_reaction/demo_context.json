@@ -1,0 +1,3 @@
+{
+  "model": "An explicitly mapped H + H\u2082 \u2192 H\u2082 + H benchmark is evaluated on the doublet UHF/STO-3G electronic surface. Native McUtils NEB uses Psience electronic energies and gradients to relax a nine-image path with fixed endpoints and an explicit force-integration scale. This small basis/method is a workflow demonstration; its barrier is not a quantitative reference for the exact H\u2083 surface."
+}

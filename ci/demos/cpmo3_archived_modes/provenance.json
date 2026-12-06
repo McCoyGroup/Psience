@@ -1,0 +1,22 @@
+{
+  "topic": "P25",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 47196,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "NormalModes",
+    "HarmonicSpectrum",
+    "Molecule"
+  ],
+  "input_sha256": {
+    "data/cpmo3.json": "e90faf09b547b4770a3fba51450f5a193e2088244baa68f9d5780634392acb50",
+    "data/cpmo3_provenance.json": "5a3e95185ee3b348c0dcf66e37b6afd06a16c16c9c339fb7437b7fdf674ad2e6"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

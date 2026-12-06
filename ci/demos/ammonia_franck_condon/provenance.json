@@ -1,0 +1,21 @@
+{
+  "topic": "P23",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 505587,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "FranckCondonModel",
+    "DiscreteSpectrum"
+  ],
+  "input_sha256": {
+    "data/nh3_s0.fchk": "23c179e1c2c734249ff233a147bfad4f6864178ca6cb23c9b9901c87f6a590a0",
+    "data/nh3_s1.fchk": "2d5c5879bb919ef1a998df03ba3ef44a27a344637e0dfe4d27b06379b9d8105f"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

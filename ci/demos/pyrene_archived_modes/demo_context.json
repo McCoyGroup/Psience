@@ -1,0 +1,3 @@
+{
+  "model": "The archived UB3LYP/6-311+G(d,p) pyrene anion calculation supplies cubic/quartic potential terms, Coriolis terms and dipole derivatives for three selected normal modes: a ring vibration near 1583 cm\u207b\u00b9 and C\u2013H stretches near 3143 and 3152 cm\u207b\u00b9. VPT2 is rerun in this three-mode space; omitted modes do not participate in virtual-state sums. The explicit three-state polyad is a diagnostic choice."
+}

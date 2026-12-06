@@ -1,0 +1,71 @@
+{
+  "id": "readout",
+  "title": "A resumable native molecular profile",
+  "data": {
+    "pipeline": {
+      "completed": true,
+      "failed_stage": "None"
+    },
+    "stages": {
+      "name": [
+        "seed",
+        "refine"
+      ],
+      "converged": [
+        "True",
+        "True"
+      ],
+      "checkpoint_reused": [
+        true,
+        false
+      ]
+    },
+    "profile": {
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "y": [
+        0.0006312355418652421,
+        0.0004063705246681159,
+        0.00022076701680811325,
+        8.620423812914324e-05,
+        1.107165864418203e-05,
+        0.0,
+        5.3668461888375625e-05
+      ]
+    }
+  },
+  "meta": {
+    "pipeline/completed": {
+      "label": "completed"
+    },
+    "pipeline/failed_stage": {
+      "label": "failed stage"
+    },
+    "stages/name": {
+      "label": "name"
+    },
+    "stages/converged": {
+      "label": "converged"
+    },
+    "stages/checkpoint_reused": {
+      "label": "checkpoint reused"
+    },
+    "profile/x": {
+      "label": "Image"
+    },
+    "profile/y": {
+      "label": "Relative MMFF energy"
+    },
+    "": {
+      "title": "A resumable native molecular profile",
+      "units": {}
+    }
+  }
+}

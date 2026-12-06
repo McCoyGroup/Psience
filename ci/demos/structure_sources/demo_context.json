@@ -1,0 +1,3 @@
+{
+  "model": "Ethanol is built using the native RDKit-backed constructor. The generated coordinates are a model geometry, not a new ab initio optimization."
+}

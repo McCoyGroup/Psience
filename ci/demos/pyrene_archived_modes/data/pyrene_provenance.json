@@ -1,0 +1,22 @@
+{
+  "name": "pyrene",
+  "source": "chatgpt_drafts/demos/pyrene_try3.fchk",
+  "source_sha256": "ea97a8bc9e3d78f52ebf462353c54e8a6240c5e56e7a15f13df2fea17e051574",
+  "original_bytes": 24305893,
+  "extracted_bytes": 105380,
+  "extracted_sha256": "74042fdd9b755ed938ebfcdb46a47c63307377a92ba9f701c7576b4b7b85b7cd",
+  "header": "pyrenen                                                                 \nFreq      UB3LYP                                                      6-311+G(d,p)        \nNumber of atoms",
+  "fields": [
+    "atoms/isotope masses",
+    "Cartesian coordinates (bohr)",
+    "Cartesian Hessian (atomic units)",
+    "dipole and first dipole derivatives (atomic units)",
+    "charge/spin"
+  ],
+  "omitted": [
+    "basis/orbitals/density matrices",
+    "cubic/quartic force field",
+    "higher dipole derivatives"
+  ],
+  "scope": "Harmonic mode/IR analysis only; not an anharmonic reproduction"
+}

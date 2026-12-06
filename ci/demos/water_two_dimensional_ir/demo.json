@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Resolve water stretch cross peaks and excited-state absorption in 2D IR",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

@@ -1,0 +1,5 @@
+Source: McCoyGroup/Psience, commit f5dffd6f6c525bebe65eca55d1179bd5057490aa
+Path: ci/tests/TestData/HOH_freq.fchk
+Header: Water freq / Freq RMP2-FC Aug-CC-pVDZ
+The file is redistributed unchanged. Calculation date/author are not inferred.
+SHA256: 20ff852ab20c392427bf43249f60a06b9a55a60457bd2cb162737e8b49a75f5b

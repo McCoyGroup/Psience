@@ -1,0 +1,481 @@
+{
+  "id": "readout",
+  "title": "A declared water overtone–stretch interaction block",
+  "data": {
+    "resonances": {
+      "group_0": {
+        "energy_reference": "absolute",
+        "states": {
+          "index": [
+            0,
+            1
+          ],
+          "state": [
+            "2(1)",
+            "3(2)"
+          ]
+        },
+        "hamiltonian": [
+          [
+            0.03744573981800219,
+            0.00033268392635485184
+          ],
+          [
+            0.00033268392635485184,
+            0.035233623024336025
+          ]
+        ],
+        "rotations": [
+          [
+            -0.9893481641815368,
+            0.14556857501062131
+          ],
+          [
+            -0.14556857501062131,
+            -0.9893481641815368
+          ]
+        ],
+        "hamiltonian_plot": [
+          [
+            0.03744573981800219,
+            0.00033268392635485184
+          ],
+          [
+            0.00033268392635485184,
+            0.035233623024336025
+          ]
+        ]
+      },
+      "group_1": {
+        "energy_reference": "absolute",
+        "states": {
+          "index": [
+            0,
+            1,
+            2
+          ],
+          "state": [
+            "2(2)",
+            "2(1)3(2)",
+            "3(4)"
+          ]
+        },
+        "hamiltonian": [
+          [
+            0.05350377897808478,
+            0.0004704861206345634,
+            4.235164736271502e-22
+          ],
+          [
+            0.0004704861206345634,
+            0.05133626340287236,
+            0.0008149058651950435
+          ],
+          [
+            4.235164736271502e-22,
+            0.0008149058651950435,
+            0.04914415062390604
+          ]
+        ],
+        "rotations": [
+          [
+            -0.9755523439320313,
+            -0.217366290570362,
+            0.032396295658623196
+          ],
+          [
+            -0.21619425112849391,
+            0.9227342086570196,
+            -0.3190950108558477
+          ],
+          [
+            -0.039467328611266506,
+            0.3182977786566925,
+            0.9471688624920613
+          ]
+        ],
+        "hamiltonian_plot": [
+          [
+            0.05350377897808478,
+            0.0004704861206345634,
+            4.235164736271502e-22
+          ],
+          [
+            0.0004704861206345634,
+            0.05133626340287236,
+            0.0008149058651950435
+          ],
+          [
+            4.235164736271502e-22,
+            0.0008149058651950435,
+            0.04914415062390604
+          ]
+        ]
+      },
+      "group_2": {
+        "energy_reference": "absolute",
+        "states": {
+          "index": [
+            0,
+            1
+          ],
+          "state": [
+            "1(1)2(1)",
+            "1(1)3(2)"
+          ]
+        },
+        "hamiltonian": [
+          [
+            0.05375005723393669,
+            0.00033268392635485184
+          ],
+          [
+            0.00033268392635485184,
+            0.05208568826353806
+          ]
+        ],
+        "rotations": [
+          [
+            -0.9819749808502259,
+            0.18901094408578112
+          ],
+          [
+            -0.18901094408578112,
+            -0.9819749808502259
+          ]
+        ],
+        "hamiltonian_plot": [
+          [
+            0.05375005723393669,
+            0.00033268392635485184
+          ],
+          [
+            0.00033268392635485184,
+            0.05208568826353806
+          ]
+        ]
+      },
+      "group_3": {
+        "energy_reference": "absolute",
+        "states": {
+          "index": [
+            0,
+            1
+          ],
+          "state": [
+            "2(1)3(1)",
+            "3(3)"
+          ]
+        },
+        "hamiltonian": [
+          [
+            0.044433105252302194,
+            0.0005762254633081059
+          ],
+          [
+            0.0005762254633081059,
+            0.042230990465985954
+          ]
+        ],
+        "rotations": [
+          [
+            -0.9710826680812601,
+            0.23874348525599912
+          ],
+          [
+            -0.23874348525599912,
+            -0.9710826680812601
+          ]
+        ],
+        "hamiltonian_plot": [
+          [
+            0.044433105252302194,
+            0.0005762254633081059
+          ],
+          [
+            0.0005762254633081059,
+            0.042230990465985954
+          ]
+        ]
+      }
+    },
+    "spectrum": {
+      "line": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "state": [
+        "1(1)",
+        "2(1)",
+        "3(1)",
+        "1(2)",
+        "2(2)",
+        "3(2)",
+        "1(1)2(1)",
+        "1(1)3(1)",
+        "2(1)3(1)",
+        "2(1)3(2)",
+        "3(4)",
+        "1(1)3(2)",
+        "3(3)"
+      ],
+      "frequency": [
+        3744.7422332880305,
+        3623.180108877197,
+        1572.7073648783598,
+        7391.416484837071,
+        7159.652729137168,
+        3116.1901433490584,
+        7204.875027730479,
+        5294.378884563579,
+        5177.078584312047,
+        6698.424599742837,
+        6119.687493659752,
+        6811.480085068948,
+        4631.585760576094
+      ],
+      "intensity": [
+        64.17199924514497,
+        3.0768255544099072,
+        68.32327401886084,
+        0.014831670131567989,
+        0.3045954611135633,
+        0.5604839920339838,
+        2.0118600808761866,
+        3.762809390686879,
+        0.05818099499615683,
+        0.010083166788283523,
+        0.00012083750627155115,
+        0.23433072814807904,
+        0.003832226306557268
+      ]
+    }
+  },
+  "meta": {
+    "resonances/group_0/energy_reference": {
+      "label": "Energy reference"
+    },
+    "resonances/group_0/states/index": {
+      "label": "Index",
+      "quantity": "index"
+    },
+    "resonances/group_0/states/state": {
+      "label": "State"
+    },
+    "resonances/group_0/hamiltonian": {
+      "label": "Hamiltonian",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy",
+      "axes": [
+        "basis_row",
+        "basis_column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_0/rotations": {
+      "label": "Signed rotations",
+      "axes": [
+        "basis_state",
+        "mixed_state"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_0/hamiltonian_plot": {
+      "label": "value",
+      "unit": "Hartrees",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_1/energy_reference": {
+      "label": "Energy reference"
+    },
+    "resonances/group_1/states/index": {
+      "label": "Index",
+      "quantity": "index"
+    },
+    "resonances/group_1/states/state": {
+      "label": "State"
+    },
+    "resonances/group_1/hamiltonian": {
+      "label": "Hamiltonian",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy",
+      "axes": [
+        "basis_row",
+        "basis_column"
+      ],
+      "shape": [
+        3,
+        3
+      ]
+    },
+    "resonances/group_1/rotations": {
+      "label": "Signed rotations",
+      "axes": [
+        "basis_state",
+        "mixed_state"
+      ],
+      "shape": [
+        3,
+        3
+      ]
+    },
+    "resonances/group_1/hamiltonian_plot": {
+      "label": "value",
+      "unit": "Hartrees",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        3,
+        3
+      ]
+    },
+    "resonances/group_2/energy_reference": {
+      "label": "Energy reference"
+    },
+    "resonances/group_2/states/index": {
+      "label": "Index",
+      "quantity": "index"
+    },
+    "resonances/group_2/states/state": {
+      "label": "State"
+    },
+    "resonances/group_2/hamiltonian": {
+      "label": "Hamiltonian",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy",
+      "axes": [
+        "basis_row",
+        "basis_column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_2/rotations": {
+      "label": "Signed rotations",
+      "axes": [
+        "basis_state",
+        "mixed_state"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_2/hamiltonian_plot": {
+      "label": "value",
+      "unit": "Hartrees",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_3/energy_reference": {
+      "label": "Energy reference"
+    },
+    "resonances/group_3/states/index": {
+      "label": "Index",
+      "quantity": "index"
+    },
+    "resonances/group_3/states/state": {
+      "label": "State"
+    },
+    "resonances/group_3/hamiltonian": {
+      "label": "Hamiltonian",
+      "unit": "Hartrees",
+      "source_unit": "Hartrees",
+      "quantity": "energy",
+      "axes": [
+        "basis_row",
+        "basis_column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_3/rotations": {
+      "label": "Signed rotations",
+      "axes": [
+        "basis_state",
+        "mixed_state"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "resonances/group_3/hamiltonian_plot": {
+      "label": "value",
+      "unit": "Hartrees",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "spectrum/line": {
+      "label": "Line",
+      "quantity": "index"
+    },
+    "spectrum/state": {
+      "label": "State"
+    },
+    "spectrum/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "source_unit": "Wavenumbers",
+      "quantity": "frequency"
+    },
+    "spectrum/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "source_unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "spectrum": {
+      "title": "Lines"
+    },
+    "": {
+      "title": "A declared water overtone–stretch interaction block",
+      "units": {}
+    }
+  }
+}

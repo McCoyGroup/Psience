@@ -1,0 +1,94 @@
+{
+  "id": "readout",
+  "title": "Normal and bond-localized water coordinates",
+  "data": {
+    "normal_frequencies": {
+      "index": [
+        0,
+        1,
+        2
+      ],
+      "frequency": [
+        1622.303033456664,
+        3803.2995742231087,
+        3937.524633535315
+      ]
+    },
+    "selected_local_coordinates": {
+      "index": [
+        0,
+        1
+      ],
+      "local_diagonal": [
+        1631.3530214859024,
+        3869.6320888897144
+      ]
+    },
+    "localization_map": [
+      [
+        -0.9988297054461761,
+        -0.010849639039508575
+      ],
+      [
+        -0.025307017940635498,
+        -0.7132231616242333
+      ],
+      [
+        -0.04121619052335302,
+        0.7008530566783918
+      ]
+    ],
+    "local_force_matrix": [
+      [
+        5.524935939443385e-05,
+        -3.2852867558485297e-06
+      ],
+      [
+        -3.2852867558485284e-06,
+        0.00031086418906945226
+      ]
+    ]
+  },
+  "meta": {
+    "normal_frequencies/index": {
+      "label": "index"
+    },
+    "normal_frequencies/frequency": {
+      "label": "frequency",
+      "unit": "Wavenumbers"
+    },
+    "selected_local_coordinates/index": {
+      "label": "index"
+    },
+    "selected_local_coordinates/local_diagonal": {
+      "label": "local diagonal",
+      "unit": "Wavenumbers"
+    },
+    "localization_map": {
+      "label": "Normal → localized coordinate mixing",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        3,
+        2
+      ]
+    },
+    "local_force_matrix": {
+      "label": "Force matrix in the localized coordinate representation",
+      "axes": [
+        "row",
+        "column"
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    "": {
+      "title": "Normal and bond-localized water coordinates",
+      "units": {}
+    }
+  }
+}

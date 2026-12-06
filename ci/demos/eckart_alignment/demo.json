@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Recover a shared molecular frame after rigid motion",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

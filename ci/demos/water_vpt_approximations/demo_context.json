@@ -1,0 +1,3 @@
+{
+  "model": "Two calculations use the same input, state space and perturbation order. Only inclusion of Coriolis coupling changes; this is a sensitivity study, not validation against experiment."
+}

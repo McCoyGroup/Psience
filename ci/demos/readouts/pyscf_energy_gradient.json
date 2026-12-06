@@ -1,0 +1,70 @@
+{
+  "id": "readout",
+  "title": "A small native HF energy/gradient calculation",
+  "data": {
+    "calculation": {
+      "method": "HF/STO-3G",
+      "energy_hartree": -74.9641918613807,
+      "net_gradient_residual": 8.675155596265598e-15
+    },
+    "cartesian_gradient": {
+      "atom": [
+        "O",
+        "H",
+        "H"
+      ],
+      "gx": [
+        -1.7983742162417813e-17,
+        -7.565559705481294e-17,
+        9.363933921723102e-17
+      ],
+      "gy": [
+        -1.4970771391051706e-16,
+        -0.015714375327789742,
+        0.01571437532779041
+      ],
+      "gz": [
+        -0.04690210005344175,
+        0.02345105002671688,
+        0.023451050026716214
+      ]
+    },
+    "geometry_relaxation_diagnostic": {
+      "largest_atomic_force_Eh_per_bohr": 0.04690210005344175,
+      "interpretation": "The reference geometry belongs to a different electronic model, so these forces indicate how the HF model would relax it."
+    }
+  },
+  "meta": {
+    "calculation/method": {
+      "label": "method"
+    },
+    "calculation/energy_hartree": {
+      "label": "energy hartree"
+    },
+    "calculation/net_gradient_residual": {
+      "label": "net gradient residual"
+    },
+    "cartesian_gradient/atom": {
+      "label": "atom"
+    },
+    "cartesian_gradient/gx": {
+      "label": "gx"
+    },
+    "cartesian_gradient/gy": {
+      "label": "gy"
+    },
+    "cartesian_gradient/gz": {
+      "label": "gz"
+    },
+    "geometry_relaxation_diagnostic/largest_atomic_force_Eh_per_bohr": {
+      "label": "largest atomic force Eh per bohr"
+    },
+    "geometry_relaxation_diagnostic/interpretation": {
+      "label": "interpretation"
+    },
+    "": {
+      "title": "A small native HF energy/gradient calculation",
+      "units": {}
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "readout",
+  "title": "Molecular fragments retain atom identity",
+  "data": {
+    "fragments": {
+      "fragment": [
+        0,
+        1
+      ],
+      "original_atom_indices": [
+        "[np.int64(0), np.int64(1)]",
+        "[np.int64(2)]"
+      ],
+      "atoms": [
+        "('O', 'H')",
+        "('H',)"
+      ],
+      "mass": [
+        17.002739639999998,
+        1.00782504
+      ]
+    },
+    "coordinate_template": {
+      "rows": 6,
+      "ordering": "[[0, -1, -2, -3], [1, 0, -1, -2], [2, 1, 0, -1], [3, 2, 1, 0], [4, 2, 3, 1], [5, 2, 3, 4]]"
+    }
+  },
+  "meta": {
+    "fragments/fragment": {
+      "label": "fragment"
+    },
+    "fragments/original_atom_indices": {
+      "label": "original atom indices"
+    },
+    "fragments/atoms": {
+      "label": "atoms"
+    },
+    "fragments/mass": {
+      "label": "mass",
+      "unit": "AtomicMassUnits"
+    },
+    "coordinate_template/rows": {
+      "label": "rows"
+    },
+    "coordinate_template/ordering": {
+      "label": "ordering"
+    },
+    "": {
+      "title": "Molecular fragments retain atom identity",
+      "units": {}
+    }
+  }
+}

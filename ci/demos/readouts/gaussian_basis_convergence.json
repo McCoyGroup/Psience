@@ -1,0 +1,114 @@
+{
+  "id": "readout",
+  "title": "Gaussian basis convergence and cost",
+  "data": {
+    "convergence_study": {
+      "centers": [
+        15,
+        15,
+        25,
+        25,
+        35,
+        35
+      ],
+      "alpha": [
+        0.7,
+        1.3,
+        0.7,
+        1.3,
+        0.7,
+        1.3
+      ],
+      "max_first_four_energy_error": [
+        1.3411916155448012e-06,
+        1.1254978549146699e-07,
+        1.0086279484067262e-05,
+        4.851852253295874e-11,
+        1.3648043228897677e-07,
+        1.2605916310803877e-11
+      ],
+      "elapsed_seconds": [
+        0.001970082987099886,
+        0.0010011671110987663,
+        0.0007621250115334988,
+        0.0006534173153340816,
+        0.0008686669170856476,
+        0.0008474579080939293
+      ]
+    },
+    "basis_accuracy": {
+      "x": [
+        15,
+        25,
+        35
+      ],
+      "α = 0.7": [
+        -5.87250917022533,
+        -4.996269002000154,
+        -6.86492961058731
+      ],
+      "α = 1.3": [
+        -6.9486553283841275,
+        -10.314092432569538,
+        -10.899425580430831
+      ]
+    },
+    "basis_cost": {
+      "x": [
+        15,
+        25,
+        35
+      ],
+      "α = 0.7": [
+        0.001970082987099886,
+        0.0007621250115334988,
+        0.0008686669170856476
+      ],
+      "α = 1.3": [
+        0.0010011671110987663,
+        0.0006534173153340816,
+        0.0008474579080939293
+      ]
+    },
+    "basis_choice": "Choose the least expensive basis that meets the required level accuracy; center count alone does not establish convergence."
+  },
+  "meta": {
+    "convergence_study/centers": {
+      "label": "centers"
+    },
+    "convergence_study/alpha": {
+      "label": "alpha"
+    },
+    "convergence_study/max_first_four_energy_error": {
+      "label": "max first four energy error"
+    },
+    "convergence_study/elapsed_seconds": {
+      "label": "elapsed seconds"
+    },
+    "basis_accuracy/x": {
+      "label": "Gaussian centers"
+    },
+    "basis_accuracy/α = 0.7": {
+      "label": "α = 0.7"
+    },
+    "basis_accuracy/α = 1.3": {
+      "label": "α = 1.3"
+    },
+    "basis_cost/x": {
+      "label": "Gaussian centers"
+    },
+    "basis_cost/α = 0.7": {
+      "label": "α = 0.7"
+    },
+    "basis_cost/α = 1.3": {
+      "label": "α = 1.3"
+    },
+    "basis_choice": {
+      "label": "interpretation"
+    },
+    "": {
+      "title": "Gaussian basis convergence and cost",
+      "units": {}
+    }
+  }
+}

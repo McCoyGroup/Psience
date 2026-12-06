@@ -1,0 +1,28 @@
+{
+  "source": "chatgpt_drafts/demos/freq_anion.fchk",
+  "source_sha256": "d146cf9a0cb545d4ce9be0b326ac73f951fec290502dae07c12a88e00f21ee1f",
+  "gaussian_module": "gaussian/g16_C01",
+  "job": "182907",
+  "command": "cubegen 4 Spin=SCF freq_anion.fchk diiron_spin.cube -2 h",
+  "definition": "SCF alpha-minus-beta electron density; original UBP86/GenECP anion, triplet",
+  "n_alpha": 96,
+  "n_beta": 94,
+  "expected_spin_integral": 2.0,
+  "grid_integral": 1.997991051753099,
+  "grid_shape": [
+    78,
+    73,
+    68
+  ],
+  "spacing_bohr": [
+    0.333333,
+    0.333333,
+    0.333333
+  ],
+  "field_units": "electrons/bohr^3",
+  "coordinate_units": "BohrRadius",
+  "float32_max_error": 2.9388427691401375e-08,
+  "cube_sha256": "5dd49ebc5b3e4688d7056d2c0e094997fd660a692e7d8688ea5aa4607221eb54",
+  "extracted_bytes": 1472293,
+  "extracted_sha256": "5722c7d946518c99ab58b8016eae0887c8ef5f4c3bb7d66bc53408d40c22126c"
+}

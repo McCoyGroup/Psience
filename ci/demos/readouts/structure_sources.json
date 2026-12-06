@@ -1,0 +1,209 @@
+{
+  "id": "readout",
+  "title": "Ethanol from SMILES",
+  "data": {
+    "overview": {
+      "formula": "C2H6O",
+      "num_atoms": 9,
+      "charge": 0,
+      "mass": 46.04186481295
+    },
+    "cartesians": {
+      "index": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "atom": [
+        "C",
+        "C",
+        "O",
+        "H",
+        "H",
+        "H",
+        "H",
+        "H",
+        "H"
+      ],
+      "mass": [
+        12.0,
+        12.0,
+        15.99491461957,
+        1.00782503223,
+        1.00782503223,
+        1.00782503223,
+        1.00782503223,
+        1.00782503223,
+        1.00782503223
+      ],
+      "x": [
+        -0.9534551842756133,
+        0.4879186876831054,
+        1.2769775263468686,
+        -1.3570126123500195,
+        -1.5933209403261628,
+        -1.0710312763466432,
+        0.7874060542693258,
+        0.5900278787458194,
+        1.832489866253323
+      ],
+      "y": [
+        0.04780421609619042,
+        -0.3215393180742949,
+        0.32478367845118183,
+        0.7339751954162044,
+        -0.8625698312047155,
+        0.5964393608027792,
+        -0.14060868171000301,
+        -1.4261096608429216,
+        1.0478250410655792
+      ],
+      "z": [
+        0.04249937663912092,
+        -0.18904973635963296,
+        0.7376732425087259,
+        -0.7332225613847178,
+        0.02175947566572793,
+        1.0111627605054954,
+        -1.235774323901833,
+        -0.04403048576654089,
+        0.388982252093659
+      ]
+    },
+    "bonds": {
+      "atom_1": [
+        "C1",
+        "C2",
+        "C1",
+        "C1",
+        "C1",
+        "C2",
+        "C2",
+        "O3"
+      ],
+      "atom_2": [
+        "C2",
+        "O3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8",
+        "H9"
+      ],
+      "order": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "length": [
+        1.5058513461591496,
+        1.37810113789726,
+        1.1115006683517903,
+        1.1129417034407325,
+        1.119434415531955,
+        1.1036579814803704,
+        1.118719139045214,
+        0.9762008905119216
+      ]
+    },
+    "structure_integrity": {
+      "atom_labels_preserved": true,
+      "maximum_coordinate_difference_bohr": 9.398809814220588e-05,
+      "bonds_before": 8,
+      "bonds_after": 8
+    }
+  },
+  "meta": {
+    "overview/formula": {
+      "label": "Formula"
+    },
+    "overview/num_atoms": {
+      "label": "Atoms",
+      "quantity": "int"
+    },
+    "overview/charge": {
+      "label": "Charge",
+      "quantity": "charge"
+    },
+    "overview/mass": {
+      "label": "Total mass",
+      "unit": "AtomicMassUnits",
+      "source_unit": "AtomicMassUnits",
+      "quantity": "mass"
+    },
+    "cartesians/index": {
+      "label": "#",
+      "quantity": "index"
+    },
+    "cartesians/atom": {
+      "label": "Atom"
+    },
+    "cartesians/mass": {
+      "label": "Mass",
+      "unit": "AtomicMassUnits",
+      "source_unit": "AtomicMassUnits",
+      "quantity": "mass"
+    },
+    "cartesians/x": {
+      "label": "x",
+      "unit": "Angstroms",
+      "source_unit": "BohrRadius",
+      "quantity": "length"
+    },
+    "cartesians/y": {
+      "label": "y",
+      "unit": "Angstroms",
+      "source_unit": "BohrRadius",
+      "quantity": "length"
+    },
+    "cartesians/z": {
+      "label": "z",
+      "unit": "Angstroms",
+      "source_unit": "BohrRadius",
+      "quantity": "length"
+    },
+    "bonds/atom_1": {
+      "label": "Atom 1"
+    },
+    "bonds/atom_2": {
+      "label": "Atom 2"
+    },
+    "bonds/order": {
+      "label": "Order"
+    },
+    "bonds/length": {
+      "label": "Length",
+      "unit": "Angstroms",
+      "source_unit": "BohrRadius",
+      "quantity": "length"
+    },
+    "structure_integrity/atom_labels_preserved": {
+      "label": "atom labels preserved"
+    },
+    "structure_integrity/maximum_coordinate_difference_bohr": {
+      "label": "maximum coordinate difference bohr"
+    },
+    "structure_integrity/bonds_before": {
+      "label": "bonds before"
+    },
+    "structure_integrity/bonds_after": {
+      "label": "bonds after"
+    },
+    "": {
+      "title": "Ethanol from SMILES",
+      "units": {}
+    }
+  }
+}

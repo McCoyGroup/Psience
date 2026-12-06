@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Generate and rank a small conformer ensemble",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

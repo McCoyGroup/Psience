@@ -1,0 +1,3 @@
+{
+  "model": "Use a native RDKit/MMFF evaluator and an explicit mapped methanol SMILES. Energies are force-field predictions; constrained and rigid scans share the same evaluator."
+}

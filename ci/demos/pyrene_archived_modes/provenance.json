@@ -1,0 +1,24 @@
+{
+  "topic": "P25",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 117493,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "VPTAnalyzer",
+    "Reduced vibrational Hamiltonian",
+    "Molecule"
+  ],
+  "input_sha256": {
+    "data/pyrene.json": "74042fdd9b755ed938ebfcdb46a47c63307377a92ba9f701c7576b4b7b85b7cd",
+    "data/pyrene_provenance.json": "a95bf9760ae96711609e18688c24e893f55189d1b01a15c5950da6681a5fce33",
+    "data/pyrene_reduced_vpt.npz": "90690eae52e22768cb291885a1365366c5a01d48eb6c0081ba354a10fc72e4f5",
+    "data/pyrene_reduced_vpt_provenance.json": "d7872521fca8bd15814d136a1ea548c636f690928e0f0af88db8e11147e546eb"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

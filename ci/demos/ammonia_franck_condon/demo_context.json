@@ -1,0 +1,3 @@
+{
+  "model": "The bundled NH3 checkpoints identify ground-state PW91/6-311G(d,p) and excited-state TD-PW91/6-311G(d,p) frequency calculations. The Franck\u2013Condon model uses harmonic surfaces, displacement and Duschinsky mixing; frequencies are relative to the vibrational origin. J projects ground-state mass-weighted coordinates onto excited-state modes (rows excited, columns ground), and K uses \u221am\u2091 a\u2080. The native common-frame overlap embedding Lg is also shown."
+}

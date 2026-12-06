@@ -1,0 +1,19 @@
+{
+  "topic": "P04",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 2404,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "Internal coordinate representation"
+  ],
+  "input_sha256": {
+    "data/benzene.sdf": "625bb7a56a14c78a6c695bd6418cccaf2dee4943e87d2d973f665c4b4419ab69"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

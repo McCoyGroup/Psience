@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Construct a coupled stretch\u2013bend molecular model",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

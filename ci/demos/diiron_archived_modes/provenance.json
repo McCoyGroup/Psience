@@ -1,0 +1,23 @@
+{
+  "topic": "P25",
+  "package_commits": {
+    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+  },
+  "bundled_data_bytes": 1692437,
+  "data_limit_bytes": 10000000,
+  "readout_objects": [
+    "CubePropEvaluator (existing Readout)",
+    "Molecule",
+    "Spin density"
+  ],
+  "input_sha256": {
+    "data/diiron.json": "1865b60f37010013ccd4e7d013f59c8398c708845ec7a4a9fe164fb9b779c398",
+    "data/diiron_spin.npz": "5722c7d946518c99ab58b8016eae0887c8ef5f4c3bb7d66bc53408d40c22126c",
+    "data/diiron_spin_provenance.json": "04b2d580012a0fdecad018aa8154f9140c51333c57eb55a3f9c7300732b7365f"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "source": "chatgpt_drafts/demos/pyrene_try3.fchk",
+  "source_sha256": "ea97a8bc9e3d78f52ebf462353c54e8a6240c5e56e7a15f13df2fea17e051574",
+  "output_sha256": "90690eae52e22768cb291885a1365366c5a01d48eb6c0081ba354a10fc72e4f5",
+  "output_bytes": 9241,
+  "charge": -1,
+  "multiplicity": 2,
+  "method": "UB3LYP/6-311+G(d,p)",
+  "selected_zero_based_modes": [
+    60,
+    69,
+    70
+  ],
+  "harmonic_frequencies_cm1": [
+    1583.39591,
+    3143.13344,
+    3151.8302200000003
+  ],
+  "extraction": "Native VPTRunner.construct(..., mode_selection=selected), with V_terms/G_terms/Coriolis/pseudopotential and DipoleTerms.get_terms(order=2)",
+  "retained_fields": {
+    "potential_0": [
+      3,
+      3
+    ],
+    "potential_1": [
+      3,
+      3,
+      3
+    ],
+    "potential_2": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "kinetic_0": [
+      3,
+      3
+    ],
+    "kinetic_1": [],
+    "kinetic_2": [],
+    "coriolis_0": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "pseudopotential_0": [],
+    "selection": [
+      3
+    ],
+    "frequencies": [
+      3
+    ],
+    "mode_matrix": [
+      78,
+      3
+    ],
+    "mode_inverse": [
+      3,
+      78
+    ],
+    "dipole_0_0": [],
+    "dipole_0_1": [
+      3
+    ],
+    "dipole_0_2": [
+      3,
+      3
+    ],
+    "dipole_0_3": [
+      3,
+      3,
+      3
+    ],
+    "dipole_1_0": [],
+    "dipole_1_1": [
+      3
+    ],
+    "dipole_1_2": [
+      3,
+      3
+    ],
+    "dipole_1_3": [
+      3,
+      3,
+      3
+    ],
+    "dipole_2_0": [],
+    "dipole_2_1": [
+      3
+    ],
+    "dipole_2_2": [
+      3,
+      3
+    ],
+    "dipole_2_3": [
+      3,
+      3,
+      3
+    ]
+  },
+  "approximation": "Three-mode normal-coordinate VPT2; the original Gaussian semidiagonal quartic field is retained through the native transformer. Omitted modes do not enter virtual sums.",
+  "package_commits": {
+    "McUtils": "5ce5921d589e5e79cb4208464a9b6e4365d1692c",
+    "Psience": "f5dffd6f6c525bebe65eca55d1179bd5057490aa"
+  }
+}

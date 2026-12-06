@@ -1,0 +1,83 @@
+{
+  "id": "readout",
+  "title": "Isotope-edited carbonyl spectroscopy",
+  "data": {
+    "co_isotope": {
+      "Original CO_frequencies": [
+        1835.2445136224273,
+        1835.3298950380224,
+        1941.0407660924743
+      ],
+      "¹³CO labeled_frequencies": [
+        1791.5590480435467,
+        1791.6351153827402,
+        1894.0185507262938
+      ],
+      "Original CO_intensities": [
+        1464.4919540647563,
+        1499.4505214853336,
+        863.3550234344036
+      ],
+      "¹³CO labeled_intensities": [
+        1387.733462756162,
+        1420.412608399149,
+        824.6692589963417
+      ]
+    },
+    "carbonyl_mode_isotope_shifts": {
+      "mode": [
+        38,
+        39,
+        40
+      ],
+      "original": [
+        1835.2445136224273,
+        1835.3298950380224,
+        1941.0407660924743
+      ],
+      "13CO": [
+        1791.5590480435467,
+        1791.6351153827402,
+        1894.0185507262938
+      ],
+      "shift": [
+        -43.68546557888067,
+        -43.69477965528222,
+        -47.02221536618049
+      ]
+    }
+  },
+  "meta": {
+    "co_isotope/Original CO_frequencies": {
+      "label": "Original co frequencies"
+    },
+    "co_isotope/¹³CO labeled_frequencies": {
+      "label": "¹³co labeled frequencies"
+    },
+    "co_isotope/Original CO_intensities": {
+      "label": "Original co intensities"
+    },
+    "co_isotope/¹³CO labeled_intensities": {
+      "label": "¹³co labeled intensities"
+    },
+    "carbonyl_mode_isotope_shifts/mode": {
+      "label": "mode"
+    },
+    "carbonyl_mode_isotope_shifts/original": {
+      "label": "original",
+      "unit": "Wavenumbers"
+    },
+    "carbonyl_mode_isotope_shifts/13CO": {
+      "label": "13CO",
+      "unit": "Wavenumbers"
+    },
+    "carbonyl_mode_isotope_shifts/shift": {
+      "label": "shift",
+      "unit": "Wavenumbers"
+    },
+    "": {
+      "title": "Isotope-edited carbonyl spectroscopy",
+      "units": {}
+    }
+  }
+}

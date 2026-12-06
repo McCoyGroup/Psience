@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Preserve atom identities when splitting a molecule",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "Predict weak overtone bands with vibrational perturbation theory",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ]
+}

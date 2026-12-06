@@ -1,0 +1,3 @@
+{
+  "model": "A bundled benzene SDF provides fixed geometry and bond orders. Automatic primitive coordinates are retained before relocalization so their transformation is inspectable."
+}

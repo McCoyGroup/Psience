@@ -1,0 +1,3 @@
+{
+  "model": "The bundled quartic water force field supplies VPT2 energies and ground/fundamental/overtone transition dipoles. The main model retains only states with zero bend quanta, idealizing selective excitation of the O\u2013H stretch manifold while retaining the VPT2 energies and dipoles. A whole-molecule impulsive calculation is shown as a contrasting model: a plotted stretch window does not limit the bandwidth of its excitation. A uniform 3 cm\u207b\u00b9 band coherence width is chosen, not fitted to a liquid-water bath. Compare waiting times 0 and 0.2 ps."
+}

@@ -1,0 +1,254 @@
+{
+  "id": "readout",
+  "title": "Water transitions from a bend-excited initial state",
+  "data": {
+    "thermal_populations_at_298_15_k": {
+      "temperature_K": 298.15,
+      "ground_population": 0.9994941310294805,
+      "bend_excited_population": 0.0005055364036308634,
+      "bend_excited_percent": 0.05055364036308634,
+      "p1_over_p0": 0.0005057922682448972,
+      "partition_states": 10
+    },
+    "intrinsic": {
+      "Ground state_frequencies": [
+        3744.7422332880305,
+        3621.9793080836553,
+        1572.7073648783598,
+        7391.416484837071,
+        7155.853956217976,
+        3117.3909441425985,
+        7200.363362574424,
+        5294.378884563579,
+        5174.613607095427
+      ],
+      "Bend excited_frequencies": [
+        2172.0348684096707,
+        2049.2719432052954,
+        5818.709119958711,
+        5583.146591339616,
+        1544.6835792642387,
+        5627.655997696064,
+        3721.671519685219,
+        3601.9062422170673
+      ],
+      "Ground state_intensities": [
+        64.17199924514497,
+        3.113993127241718,
+        68.32327401886084,
+        0.014831670131567698,
+        0.31495778861505674,
+        0.5547308310368654,
+        2.209590592460688,
+        3.762809390686879,
+        0.06239920627355542
+      ],
+      "Bend excited_intensities": [
+        0.2892296970320607,
+        1.513628667763313,
+        0.023084381883643774,
+        0.008212948763342331,
+        140.47946139241657,
+        0.038603460571261516,
+        69.74836063957488,
+        2.313671769890342
+      ]
+    },
+    "thermal": {
+      "Ground state × p₀_frequencies": [
+        3744.7422332880305,
+        3621.9793080836553,
+        1572.7073648783598,
+        7391.416484837071,
+        7155.853956217976,
+        3117.3909441425985,
+        7200.363362574424,
+        5294.378884563579,
+        5174.613607095427
+      ],
+      "Bend excited × p₁_frequencies": [
+        2172.0348684096707,
+        2049.2719432052954,
+        5818.709119958711,
+        5583.146591339616,
+        1544.6835792642387,
+        5627.655997696064,
+        3721.671519685219,
+        3601.9062422170673
+      ],
+      "Ground state × p₀_intensities": [
+        64.13953662195065,
+        3.112417854744235,
+        68.2887113945704,
+        0.014824167249867156,
+        0.31479846124277294,
+        0.5544502099224533,
+        2.2084728291424103,
+        3.760905902174151,
+        0.06236764045131658
+      ],
+      "Bend excited × p₁_intensities": [
+        0.00014621614086083218,
+        0.0007651943931336403,
+        1.166999539749873e-05,
+        4.15194458102463e-06,
+        0.07101748169632299,
+        1.9515454624901383e-05,
+        0.03526033539687916,
+        0.001169645305732618
+      ]
+    },
+    "spectrum": {
+      "lines": {
+        "line": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "state": [
+          "()",
+          "1(1)",
+          "2(1)",
+          "1(2)",
+          "2(2)",
+          "3(2)",
+          "1(1)2(1)",
+          "1(1)3(1)",
+          "2(1)3(1)"
+        ],
+        "frequency": [
+          -1572.7073648783598,
+          2172.0348684096707,
+          2049.2719432052954,
+          5818.709119958711,
+          5583.146591339616,
+          1544.6835792642387,
+          5627.655997696064,
+          3721.671519685219,
+          3601.9062422170673
+        ],
+        "intensity": [
+          -68.32327401886084,
+          0.2892296970320607,
+          1.513628667763313,
+          0.023084381883643774,
+          0.008212948763342331,
+          140.47946139241657,
+          0.038603460571261516,
+          69.74836063957488,
+          2.313671769890342
+        ]
+      },
+      "stick": {
+        "frequency": [
+          -1572.7073648783598,
+          2172.0348684096707,
+          2049.2719432052954,
+          5818.709119958711,
+          5583.146591339616,
+          1544.6835792642387,
+          5627.655997696064,
+          3721.671519685219,
+          3601.9062422170673
+        ],
+        "intensity": [
+          -68.32327401886084,
+          0.2892296970320607,
+          1.513628667763313,
+          0.023084381883643774,
+          0.008212948763342331,
+          140.47946139241657,
+          0.038603460571261516,
+          69.74836063957488,
+          2.313671769890342
+        ]
+      }
+    }
+  },
+  "meta": {
+    "thermal_populations_at_298_15_k/temperature_K": {
+      "label": "temperature K"
+    },
+    "thermal_populations_at_298_15_k/ground_population": {
+      "label": "ground population"
+    },
+    "thermal_populations_at_298_15_k/bend_excited_population": {
+      "label": "bend excited population"
+    },
+    "thermal_populations_at_298_15_k/bend_excited_percent": {
+      "label": "bend excited percent"
+    },
+    "thermal_populations_at_298_15_k/p1_over_p0": {
+      "label": "p1 over p0"
+    },
+    "thermal_populations_at_298_15_k/partition_states": {
+      "label": "partition states"
+    },
+    "intrinsic/Ground state_frequencies": {
+      "label": "Ground state frequencies"
+    },
+    "intrinsic/Bend excited_frequencies": {
+      "label": "Bend excited frequencies"
+    },
+    "intrinsic/Ground state_intensities": {
+      "label": "Ground state intensities"
+    },
+    "intrinsic/Bend excited_intensities": {
+      "label": "Bend excited intensities"
+    },
+    "thermal/Ground state × p₀_frequencies": {
+      "label": "Ground state × p₀ frequencies"
+    },
+    "thermal/Bend excited × p₁_frequencies": {
+      "label": "Bend excited × p₁ frequencies"
+    },
+    "thermal/Ground state × p₀_intensities": {
+      "label": "Ground state × p₀ intensities"
+    },
+    "thermal/Bend excited × p₁_intensities": {
+      "label": "Bend excited × p₁ intensities"
+    },
+    "spectrum/lines/line": {
+      "label": "Line",
+      "quantity": "index"
+    },
+    "spectrum/lines/state": {
+      "label": "State"
+    },
+    "spectrum/lines/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "source_unit": "Wavenumbers",
+      "quantity": "frequency"
+    },
+    "spectrum/lines/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "source_unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "spectrum/lines": {
+      "title": "Lines"
+    },
+    "spectrum/stick/frequency": {
+      "label": "Frequency",
+      "unit": "Wavenumbers",
+      "quantity": "frequency"
+    },
+    "spectrum/stick/intensity": {
+      "label": "Intensity",
+      "unit": "KilometersPerMole",
+      "quantity": "intensity"
+    },
+    "": {
+      "title": "Water transitions from a bend-excited initial state",
+      "units": {}
+    }
+  }
+}
