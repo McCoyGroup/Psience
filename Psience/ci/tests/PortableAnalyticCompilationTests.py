@@ -1,5 +1,6 @@
 """Compiled artifacts must execute without expression planning or construction."""
 import json
+import inspect
 import pickle
 from pathlib import Path
 import shutil
@@ -11,9 +12,9 @@ import numpy as np
 import pytest
 from McUtils.Zachary import Symbols
 
-from Psience.VPT2 import Analytic as a
-from Psience.VPT2 import Evaluators as ce
-from Psience.VPT2 import AnalyticVPTRunner
+from Psience.VPT2 import AnalyticVPTRunner, PerturbationTheoryEvaluator, AnalyticExpressionStore
+a = inspect.getmodule(PerturbationTheoryEvaluator)
+ce = inspect.getmodule(AnalyticExpressionStore)
 
 
 def simple_run_inputs(nmodes=1, scale=1.):
@@ -79,7 +80,10 @@ from unittest import mock
 import numpy as np
 sys.path.insert(0, sys.argv[1])
 from PortableAnalyticCompilationTests import simple_run_inputs
-from Psience.VPT2 import AnalyticVPTRunner, Analytic as a, Evaluators as ce
+from Psience.VPT2 import AnalyticVPTRunner, PerturbationTheoryEvaluator, AnalyticExpressionStore
+import inspect
+a = inspect.getmodule(PerturbationTheoryEvaluator)
+ce = inspect.getmodule(AnalyticExpressionStore)
 system, states, options = simple_run_inputs(2, scale=.7)
 with mock.patch.object(a.PerturbationTheoryTerm, 'get_poly_terms', side_effect=AssertionError('rebuild')), \\
      mock.patch.object(a._CompiledPolynomial, 'compile', side_effect=AssertionError('compile')), \\
@@ -780,7 +784,10 @@ def test_fresh_process_compiles_transferred_ir_then_evaluates_without_source_ir(
     compile_code = '''
 import sys
 from unittest import mock
-from Psience.VPT2 import Analytic as a, Evaluators as ce
+from Psience.VPT2 import PerturbationTheoryEvaluator, AnalyticExpressionStore
+import inspect
+a = inspect.getmodule(PerturbationTheoryEvaluator)
+ce = inspect.getmodule(AnalyticExpressionStore)
 with mock.patch.object(a.AnalyticPerturbationTheorySolver, '__init__', side_effect=AssertionError('solver construction')):
     ce.AnalyticExpressionStore().compile_ir(sys.argv[1], sys.argv[2], storage_backend=sys.argv[3])
 '''
@@ -795,7 +802,10 @@ with mock.patch.object(a.AnalyticPerturbationTheorySolver, '__init__', side_effe
 import json, sys
 from unittest import mock
 import numpy as np
-from Psience.VPT2 import Analytic as a, Evaluators as ce
+from Psience.VPT2 import PerturbationTheoryEvaluator, AnalyticExpressionStore
+import inspect
+a = inspect.getmodule(PerturbationTheoryEvaluator)
+ce = inspect.getmodule(AnalyticExpressionStore)
 from McUtils.Zachary.Symbolic.ElementaryFunctions import Functionlike
 expected = json.loads(open(sys.argv[2]).read())
 def fail(*args, **kwargs): raise AssertionError('structural compiler called during evaluation')
@@ -931,6 +941,32 @@ def test_quartic_profile_and_explicit_overrides_across_factories(profile, overri
     for runner in runners:
         assert runner.evaluator_defaults == profile
         assert bool(runner.eval.expansions[2][0][0,1,2,3] == 0) == restricted
+
+
+@pytest.mark.parametrize('first', ['representations', 'coefficients'])
+def test_warm_hamiltonian_supports_matrix_and_analytic_consumers(first, tmp_path):
+    from Psience.VPT2 import VPTRunner
+    system, states, options = simple_run_inputs(2)
+    options.pop('clear_caches')
+    options.pop('force_return_on_crash')
+    classic, _ = VPTRunner.construct(system, states, **options)
+    ham = classic.hamiltonian
+    if first == 'coefficients':
+        coefficients = ham.get_perturbations(2, return_reps=False)
+        representations = ham.get_perturbations(2)
+    else:
+        representations = ham.get_perturbations(2)
+        coefficients = ham.get_perturbations(2, return_reps=False)
+    for actual, saved in zip(ham.get_perturbations(2), representations):
+        assert actual is saved
+    for actual, saved in zip(ham.get_perturbations(2, return_reps=False), coefficients):
+        assert actual is saved
+    assert isinstance(coefficients[0], list)
+    assert not isinstance(representations[0], list)
+    reference = classic.get_wavefunctions().corrs.energy_corrs
+    analytic = AnalyticVPTRunner.from_hamiltonian(ham, 2, logger=False)
+    actual = analytic.get_energy_corrections(states, order=2)
+    np.testing.assert_allclose(actual, np.asarray(reference)[:, ::2].T, atol=2e-13, rtol=2e-11)
 
 
 def test_free_index_reduction_distinguishes_one_shot_and_reusable_compilation(tmp_path):

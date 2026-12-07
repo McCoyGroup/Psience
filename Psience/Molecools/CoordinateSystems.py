@@ -672,7 +672,11 @@ class MolecularEmbedding:
             ics = self.internal_coordinates
         else:
             ccoords = type(self.coords)(coords, self.coords.system)
-            ics, _ = self.convert_to_internals(ccoords, self.masses, self.internals)
+            if self.constraint_chart is not None:
+                # Free labels and their tangent basis belong to the bound chart.
+                ics = ccoords.convert(self.internal_coordinates.system)
+            else:
+                ics, _ = self.convert_to_internals(ccoords, self.masses, self.internals)
         if ics is None:
             return None
         if strip_embedding:
@@ -777,7 +781,10 @@ class MolecularEmbedding:
         else:
             # intcds = self.internal_coordinates
             ccoords = type(self.coords)(coords, self.coords.system)
-            intcds, _ = self.convert_to_internals(ccoords, self.masses, self.internals)
+            if self.constraint_chart is not None:
+                intcds = ccoords.convert(self.internal_coordinates.system)
+            else:
+                intcds, _ = self.convert_to_internals(ccoords, self.masses, self.internals)
         # intcds = self.internal_coordinates
         # ccoords = self.coords
         carts = ccoords.system
@@ -981,6 +988,21 @@ class MolecularEmbedding:
 
         if isinstance(jacs, int):
             jacs = list(range(1, jacs + 1))
+
+        if zmatrix and strip_embedding and not all_numerical:
+            # Physical Z-matrix coordinates have analytic Cartesian jets. Avoid
+            # constructing dummy-frame angles, which can be singular and do not
+            # belong to the requested free-coordinate expansion.
+            orders = list(range(1, jacs + 1)) if isinstance(jacs, int) else list(jacs)
+            if not orders:
+                return []
+            if analytic_deriv_order is None or analytic_deriv_order < 0 or max(orders) <= analytic_deriv_order:
+                cache = self._jacobians.setdefault('cartesian-physical', []) if coords is None else []
+                if len(cache) < max(orders):
+                    specs = ZMatrixCoordinateConversion(self.internals['zmatrix']).input_coordinates
+                    jet = nput.internal_coordinate_tensors(np.asarray(ccoords), specs, order=max(orders))
+                    cache[:] = jet[1:]
+                return [cache[o-1] for o in orders]
 
         if coords is None:
             exist_jacs = self._jacobians['cartesian']
@@ -1230,6 +1252,8 @@ class MolecularEmbedding:
                         if order is not None else
                    self._jacobians['cartesian']
         )
+        if order is None and strip_embedding and self._jacobians.get('cartesian-physical'):
+            base = self._jacobians['cartesian-physical']
         if order is not None:
             if len(base) < order:
                 raise ValueError("insufficient {} (have {} but expected {})".format(
@@ -1250,7 +1274,7 @@ class MolecularEmbedding:
             _.append(b)
         base = _
 
-        if strip_embedding:
+        if strip_embedding and base:
             base = self.strip_embedding_coordinates(base)
         return base
 

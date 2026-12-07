@@ -16,7 +16,7 @@ import warnings
 import subprocess
 
 from McUtils.Data import AtomData, UnitsData
-from McUtils.Zachary import TensorDerivativeConverter, FiniteDifferenceDerivative, CoordinateFunction, MultipoleExpansion
+from McUtils.Zachary import FiniteDifferenceDerivative, CoordinateFunction, MultipoleExpansion
 import McUtils.Numputils as nput
 import McUtils.Devutils as dev
 import McUtils.Coordinerds as coordops
@@ -143,38 +143,16 @@ class MolecularEvaluator:
                 return func(coords).view(np.ndarray)
 
             terms = func(coords, order=order)
-            # raise Exception([t.shape for t in terms], coords.shape)
-            if strip_embedding:
-                embedding_coords = self.embedding.embedding_coords
-                if embedding_coords is not None:
-                    good_coords = np.setdiff1d(np.arange(3 * len(self.embedding.masses)), embedding_coords)
-
-                    const = terms[0]
-                    terms = terms[1:]
-                    new = []
-                    ncs = 3 * len(self.embedding.masses)
-                    if self.embedding.coords.ndim > 2:
-                        npts = len(coords)
-                    else:
-                        npts = 1
-                    for n, ders in enumerate(terms):
-                        dt = np.zeros((npts,) + (ncs,)*(n+1))
-                        idx_pos = (...,) + np.ix_(*[good_coords]*(n+1))
-                        dt[idx_pos] = ders.view(np.ndarray)
-                        if self.embedding.coords.ndim == 2:
-                            dt = dt[0]
-                        new.append(dt)
-                    terms = [const] + new
-
             const = terms[0]
-            jacs = self.embedding.get_internals_by_cartesians(order)
+            if order == 0:
+                return [const.view(np.ndarray)]
+            # Differentiate the actual free coordinates. Restoring zero-valued
+            # rigid-frame entries would force numerical differentiation of
+            # singular embedding angles, despite their zero contribution.
+            jacs = self.embedding.get_internals_by_cartesians(
+                order, strip_embedding=strip_embedding)
 
-            terms = TensorDerivativeConverter(
-                jacs,
-                terms[1:],
-                jacobians_name='dXdR',
-                values_name='f'
-            ).convert()  # , check_arrays=True)
+            terms = nput.tensor_reexpand(jacs, terms[1:], order=order)
 
             return [const.view(np.ndarray)] + [t.view(np.ndarray) for t in terms]
         else:

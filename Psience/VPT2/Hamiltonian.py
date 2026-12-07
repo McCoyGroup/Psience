@@ -276,6 +276,7 @@ class PerturbationTheoryHamiltonian:
         self._dipole_terms = dipole_terms
 
         self._expansions = []
+        self._coefficient_expansions = []
         self._local_coupling_expansion = None
         # self._h0 = self._h1 = self._h2 = None
         self._selection_rules = selection_rules
@@ -513,10 +514,14 @@ class PerturbationTheoryHamiltonian:
         # if local_mode_couplings:
         #     local_mode_couplings = list(local_mode_couplings)
 
-        if len(self._expansions) < o + 1:
-            self._expansions += [None] * (o + 1 - len(self._expansions))
+        # Coefficient tensors and basis representations have different consumers.
+        # In particular an analytic runner can reuse an already-solved Hamiltonian.
+        expansions = self._expansions if return_reps else self._coefficient_expansions
 
-        if self._expansions[o] is None:
+        if len(expansions) < o + 1:
+            expansions += [None] * (o + 1 - len(expansions))
+
+        if expansions[o] is None:
             if isinstance(self.basis, HarmonicOscillatorProductBasis):
                 iphase = 1
             else:
@@ -629,15 +634,15 @@ class PerturbationTheoryHamiltonian:
 
             if return_reps:
                 if T is None and V is None:
-                    self._expansions[o] = 0
+                    expansions[o] = 0
                 elif T is None:
-                    self._expansions[o] = V
+                    expansions[o] = V
                 elif V is None:
-                    self._expansions[o] = T
+                    expansions[o] = T
                 else:
-                    self._expansions[o] = T + V
+                    expansions[o] = T + V
             else:
-                self._expansions[o] = [x if x is not None else 0 for x in [V, T]]
+                expansions[o] = [x if x is not None else 0 for x in [V, T]]
 
             if o > 1:
                 oz = o - 2
@@ -661,19 +666,19 @@ class PerturbationTheoryHamiltonian:
                                                                    name='Coriolis({})'.format(oz),
                                                                    **self.operator_settings
                                                                    )
-                            if isinstance(self._expansions[o], int):
-                                self._expansions[o] = Z
+                            if isinstance(expansions[o], int):
+                                expansions[o] = Z
                             else:
-                               self._expansions[o] += Z
+                               expansions[o] += Z
 
                             self.logger.log_print("Z({o}) = {Z}", o=oz, Z=Z, log_level=self.logger.LogLevel.Never)
                         else:
                             Z = iphase / (math.factorial(oz)) * Z
-                            self._expansions[o].append(Z)
+                            expansions[o].append(Z)
                     elif not return_reps:
-                        self._expansions[o].append(0)
+                        expansions[o].append(0)
                 elif not return_reps:
-                    self._expansions[o].append(0)
+                    expansions[o].append(0)
 
                 if include_pseudopotential:
                     U = self.pseudopotential_term[oz]
@@ -690,28 +695,28 @@ class PerturbationTheoryHamiltonian:
                                                                      name="V'({})".format(oz),
                                                                      **self.operator_settings
                                                                      )
-                            if isinstance(self._expansions[o], int):
-                                self._expansions[o] = U
+                            if isinstance(expansions[o], int):
+                                expansions[o] = U
                             else:
-                                self._expansions[o] += U
+                                expansions[o] += U
 
                             self.logger.log_print("U({o}) = {U}", o=oz, U=U, log_level=self.logger.LogLevel.Never)
                         else:
                             U = 1 / (8 * math.factorial(oz)) * U
-                            self._expansions[o].append(U)
+                            expansions[o].append(U)
                     elif not return_reps:
-                        self._expansions[o].append(0)
+                        expansions[o].append(0)
                 elif not return_reps:
-                    self._expansions[o].append(0)
+                    expansions[o].append(0)
 
             if return_reps:
                 if self._selection_rules is not None and len(self._selection_rules) > o-1:
-                    self._expansions[o].selection_rules = self._selection_rules[o-1]
+                    expansions[o].selection_rules = self._selection_rules[o-1]
 
-                if not isinstance(self._expansions[o], int) and self._expansions[o] == 0:
-                    self._expansions[o].name = "H({})".format(o)
+                if not isinstance(expansions[o], int) and expansions[o] == 0:
+                    expansions[o].name = "H({})".format(o)
 
-        return self._expansions[o]
+        return expansions[o]
 
     def prep_operator_terms(self, coeffs, order):
         """

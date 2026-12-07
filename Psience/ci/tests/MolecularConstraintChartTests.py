@@ -3,7 +3,7 @@ import copy
 import unittest
 import numpy as np
 from McUtils import Coordinerds as co, Numputils as nput
-from McUtils.Zachary import CoordinateFunction, PolynomialFunction
+from McUtils.Zachary import CoordinateFunction, PolynomialFunction, FiniteDifferenceDerivative
 from Psience.Molecools import Molecule
 
 
@@ -94,6 +94,44 @@ class MolecularConstraintChartTests(unittest.TestCase):
         _=mol.internal_coordinates
         self.assertEqual(spec,before)
         self.assertIn('constraint_reference',mol.embedding.internals)
+
+    def test_alternate_queries_keep_the_original_chart(self):
+        mol=self.water();original=mol.internal_coordinates.system
+        displacements=np.array([[.03,-.02],[-.02,.035],[.01,.04],[-.04,-.015]])
+        xyz=mol.get_displaced_coordinates(displacements,use_internals='convert')
+        query=mol.embedding.get_internals(coords=xyz,strip_embedding=False)
+        self.assertIs(query.system,original)
+        np.testing.assert_allclose(query,displacements,atol=3.e-11)
+        np.testing.assert_allclose(mol.embedding.get_cartesians(coords=query),xyz,atol=3.e-11)
+
+    def test_alternate_jacobians_use_the_original_free_labels(self):
+        mol=self.water();original=mol.internal_coordinates.system
+        q=np.array([[.03,-.02],[-.02,.035],[.01,.04]])
+        xyz=mol.get_displaced_coordinates(q,use_internals='convert')
+        expected=co.CoordinateSet(q,original).jacobian(mol.coords.system,order=[1,2],allow_fd=False)
+        actual=mol.embedding.get_cartesians_by_internals(order=2,coords=xyz,
+            strip_embedding=True,reembed=False,allow_fd=False)
+        for i,(left,right) in enumerate(zip(actual,expected)):
+            right=right.reshape((len(q),)+(2,)*(i+1)+(9,))
+            np.testing.assert_allclose(left,right,atol=3.e-10)
+
+    def test_physical_zmatrix_cartesian_jets_match_energy_independent_differences(self):
+        mol=self.peroxide().modify(internals=co.chain_zmatrix(4))
+        coordinates=np.asarray(mol.coords)
+        function=lambda x:np.asarray(mol.embedding.get_internals(
+            coords=x.reshape(x.shape[:-1]+(4,3)),strip_embedding=True))
+        expected=FiniteDifferenceDerivative(function,function_shape=((12,),(6,)),
+            mesh_spacing=1.e-3,stencil=5).derivatives(coordinates.ravel()).derivative_tensor([1,2])
+        actual=mol.embedding.get_internals_by_cartesians(order=2,strip_embedding=True)
+        for left,right in zip(actual,expected):np.testing.assert_allclose(left,right,atol=2.e-6,rtol=2.e-5)
+
+    def test_physical_jets_remain_available_through_the_cache_api(self):
+        mol=self.water().modify(internals=co.chain_zmatrix(3))
+        self.assertEqual(mol.embedding.get_internals_by_cartesians(strip_embedding=True),[])
+        actual=mol.embedding.get_internals_by_cartesians(order=2,strip_embedding=True)
+        cached=mol.embedding.get_internals_by_cartesians(strip_embedding=True)
+        self.assertEqual(len(cached),2)
+        for left,right in zip(actual,cached):np.testing.assert_array_equal(left,right)
 
 
 if __name__=='__main__':unittest.main()

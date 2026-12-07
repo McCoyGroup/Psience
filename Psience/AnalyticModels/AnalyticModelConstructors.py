@@ -1447,7 +1447,7 @@ class MolecularModelFunction:
 
         ads = 1 if deriv_order is None else deriv_order + 1
         if derivs is None:
-            if len(self.derivs) < ads + 1:
+            if len(self.derivs) < ads:
                 self.derivs = self.deriv_evaluator(order=ads-1, evaluate='constants', lambdify=True)
             derivs = self.derivs
         elif len(derivs) < ads:
@@ -1469,15 +1469,15 @@ class MolecularModelFunction:
             )
 
         vals = self.mol.evaluate_at(
-            lambda c, deriv_order=None: (
+            lambda c, order=None: (
                 derivs[0](c, vector=True)
-                    if deriv_order is None else
+                    if order is None else
                 [
-                    df(c, vector=True) for df in derivs[:deriv_order + 1]
+                    df(c, vector=True) for df in derivs[:order + 1]
                 ]
             ),
             carts,
-            deriv_order=None if deriv_order is not None and deriv_order == 0 else deriv_order,
+            order=None if deriv_order is not None and deriv_order == 0 else deriv_order,
             use_internals=True,
             strip_embedding=True
         )
@@ -1519,7 +1519,15 @@ class MolecularModelFunction:
 
         return vals
 
-    def __call__(self, carts, deriv_order=None, internals=False, which=None, sel=None, axes=None):
+    def __call__(self, carts, deriv_order=None, internals=False, which=None, sel=None, axes=None, *, order=None):
+        """Evaluate the model, accepting the native energy-evaluator ``order`` keyword.
+
+        ``deriv_order`` remains available for existing analytic-model callers.
+        """
+        if order is not None:
+            if deriv_order is not None and deriv_order != order:
+                raise ValueError("order and deriv_order must agree when both are supplied")
+            deriv_order = order
         return self.evaluate(carts, deriv_order=deriv_order, internals=internals, which=which, sel=sel, axes=axes)
 
 class MolecularModelPotentialFunction(MolecularModelFunction):
@@ -1551,7 +1559,7 @@ class MolecularModelDipoleFunction(MolecularModelFunction):
         :rtype:
         """
         ads = 1 if deriv_order is None else deriv_order + 1
-        if len(self.derivs) < ads + 1:
+        if not self.derivs or any(len(axis) < ads for axis in self.derivs):
             self.derivs = self.deriv_evaluator(order=ads - 1, evaluate='constants', lambdify=True)
 
         vals = []
