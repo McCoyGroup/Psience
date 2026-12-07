@@ -1767,6 +1767,7 @@ class PropertyManager(metaclass=abc.ABCMeta):
         Entries start with the first derivative. Cartesian axes may be flattened
         or represented as repeated (atom, xyz) pairs. Trailing property axes,
         such as a dipole's three components, are handled by their own manager.
+        Derivative axes expressed in normal modes retain that coordinate basis.
         """
         if n_coords is None:
             n_coords = next(np.shape(d)[0] for d in derivs
@@ -1787,12 +1788,17 @@ class PropertyManager(metaclass=abc.ABCMeta):
             flat_shape = (n_coords,)*order
             atom_shape = (n_coords//3,3)*order
             if original_shape[shift_dim:shift_dim+order] == flat_shape:
-                pass
+                axes = range(shift_dim,shift_dim+order)
             elif original_shape[shift_dim:shift_dim+2*order] == atom_shape:
                 d = d.reshape(batch_shape+flat_shape+original_shape[shift_dim+2*order:])
+                axes = range(shift_dim,shift_dim+order)
             else:
-                raise ValueError('Cartesian derivative shape does not match the molecule')
-            for axis in range(shift_dim,shift_dim+order):
+                # Gaussian force fields can combine Cartesian low orders with
+                # normal-mode or mixed-basis higher derivatives. Rotate only
+                # Cartesian coordinate axes; property axes remain separate.
+                axes = [axis for axis in range(shift_dim,min(shift_dim+order,d.ndim))
+                        if original_shape[axis] == n_coords]
+            for axis in axes:
                 shape = d.shape
                 split = d.reshape(shape[:axis]+(n_coords//3,3)+shape[axis+1:])
                 split = (nput.vec_tensordot(tf,split,shared=shift_dim,axes=[[tf.ndim-1],[axis+1]])

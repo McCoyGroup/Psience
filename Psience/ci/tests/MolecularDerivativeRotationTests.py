@@ -4,6 +4,25 @@ import numpy as np
 from Psience.Molecools import Molecule
 
 class MolecularDerivativeRotationTests(unittest.TestCase):
+    def test_normal_mode_higher_derivatives_keep_their_coordinate_basis(self):
+        rng=np.random.default_rng(93);coords=rng.normal(size=(3,3))
+        gradient=rng.normal(size=(3,3));hessian=np.eye(9)
+        cubic=rng.normal(size=(3,3,3));quartic=rng.normal(size=(3,3,3,3))
+        rotation=np.array([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]])
+        molecule=Molecule(['O','H','H'],coords,potential_derivatives=[gradient,hessian,cubic,quartic])
+        changed=molecule.apply_rotation(rotation,load_properties=False,embed_properties=True)
+        np.testing.assert_allclose(changed.potential_derivatives[0],gradient@rotation.T,atol=1.e-13)
+        np.testing.assert_array_equal(changed.potential_derivatives[2],cubic)
+        np.testing.assert_array_equal(changed.potential_derivatives[3],quartic)
+
+    def test_mixed_mode_and_cartesian_derivative_axes_rotate_independently(self):
+        rng=np.random.default_rng(94);coords=rng.normal(size=(3,3));mixed=rng.normal(size=(9,3,9))
+        rotation=np.array([[0.,0.,1.],[1.,0.,0.],[0.,1.,0.]])
+        molecule=Molecule(['O','H','H'],coords,potential_derivatives=[np.zeros(9),np.eye(9),mixed])
+        changed=molecule.apply_rotation(rotation,load_properties=False,embed_properties=True)
+        block=np.kron(np.eye(3),rotation)
+        np.testing.assert_allclose(changed.potential_derivatives[2],np.einsum('ai,ijk,bk->ajb',block,mixed,block),atol=1.e-13)
+
     def test_atom_shaped_gradient_does_not_hide_flat_hessian_axes(self):
         rng=np.random.default_rng(43);coords=rng.normal(size=(3,3));gradient=rng.normal(size=(3,3))
         a=rng.normal(size=(9,9));hessian=a+a.T
