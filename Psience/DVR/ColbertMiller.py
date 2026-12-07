@@ -34,7 +34,7 @@ class CartesianDVR(BaseDVR):
         :rtype:
         """
 
-        return domain[0] + (domain[1] - domain[0]) * np.arange(1, divs) / (divs + 1)
+        return domain[0] + (domain[1] - domain[0]) * np.arange(1, divs) / divs
 
     def get_kinetic_energy(self, grid=None, mass=None, hb=1, **kwargs):
         """
@@ -213,8 +213,10 @@ class RingDVR(BaseDVR):
             col_inds = col_rng[i-1:-1]  # +(i-1)
             row_inds = row_rng[:-i]
             val = coeff * ( (-1)**i ) / np.sin(i * np.pi / divs)
-            p[row_inds, col_inds] = -val
-            p[col_inds, row_inds] =  val
+            # As for CartesianDVR, the physical momentum is i times
+            # this real matrix: P_real = -hbar * d/dq.
+            p[row_inds, col_inds] = val
+            p[col_inds, row_inds] = -val
 
         return p
 

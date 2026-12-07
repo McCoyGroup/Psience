@@ -239,7 +239,7 @@ class DirectProductDVR(BaseDVR):
                     else:
                         gd_vals = g_deriv[i](flat_grid)
 
-                    gd_vals = 1 / 4 * gd_vals
+                    gd_vals = (hb ** 2) / 4 * gd_vals
                     ke_contrib = sp.diags([gd_vals], [0])
                     ke += ke_contrib
 

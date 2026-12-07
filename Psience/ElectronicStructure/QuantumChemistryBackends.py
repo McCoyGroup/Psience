@@ -191,10 +191,16 @@ class PySCFBackend(ElectronicStructureBackend):
     :param max_memory: PySCF's memory limit in MB
     :param soscf_fallback: if the first-order SCF doesn't converge, continue with a second-order (Newton) SCF
     :param allow_unconverged: warn instead of raising when the SCF still hasn't converged
+    :param ghost_atoms: optional zero-based atom indices retaining basis functions without nuclear charge
     :param reuse_guess: start each SCF from the previous geometry's density (faster along scans and
         optimizations; fresh guesses are used if that fails)
     :param analytic_hessian: treat analytic Hessians as available (HF/DFT only)
     :param charge_model: ``'mulliken'`` (default) or ``'meta_lowdin'`` population charges
+    :param excited_state: optional one-based TDA/TDDFT root for energies and analytic gradients.
+        Hessians use the molecular evaluator's finite differences; SCF charge/response
+        properties remain unavailable on excited-state calculation objects.
+    :param excited_state_method: ``'tda'`` (default) or ``'tddft'``
+    :param excited_state_options: PySCF excited-state solver settings, including ``nstates``
     """
     distance_units = "BohrRadius"
     property_units = {
@@ -236,7 +242,11 @@ class PySCFBackend(ElectronicStructureBackend):
                  allow_unconverged=False,
                  reuse_guess=False,
                  analytic_hessian=False,
-                 charge_model='mulliken'):
+                 charge_model='mulliken',
+                 excited_state=None,
+                 excited_state_method='tda',
+                 excited_state_options=None,
+                 ghost_atoms=None):
         if basis_set is None:
             basis_set = basis
         elif basis is not None and basis != basis_set:
@@ -260,6 +270,15 @@ class PySCFBackend(ElectronicStructureBackend):
         self.molecule_options = molecule_options
 
         super().__init__(atoms, charge=charge, multiplicity=multiplicity, quiet=quiet)
+        ghost_indices = np.asarray([] if ghost_atoms is None else ghost_atoms)
+        if (ghost_indices.ndim != 1 or ghost_indices.dtype.kind == 'b'
+                or not np.all(np.isfinite(ghost_indices))
+                or np.any(ghost_indices != ghost_indices.astype(int))
+                or np.any(ghost_indices < 0) or np.any(ghost_indices >= len(self.atoms))):
+            raise ValueError("ghost_atoms must contain valid integer atom indices")
+        self.ghost_atoms = frozenset(ghost_indices.astype(int).tolist())
+        if self.ghost_atoms:
+            self.numbers[list(self.ghost_atoms)] = 0
         self.basis_set = basis_set
         self.level_of_theory = level_of_theory
         self.level_of_theory_options = dict(level_of_theory_options or {})
@@ -273,6 +292,16 @@ class PySCFBackend(ElectronicStructureBackend):
         self.allow_unconverged = allow_unconverged
         self.reuse_guess = reuse_guess
         self.charge_model = charge_model
+        if excited_state is not None and (isinstance(excited_state, bool)
+                or not isinstance(excited_state, (int, np.integer)) or excited_state < 1):
+            raise ValueError("excited_state must be a positive, one-based root index")
+        if excited_state_method.lower() not in {'tda', 'tddft'}:
+            raise ValueError("excited_state_method must be 'tda' or 'tddft'")
+        if excited_state is not None and analytic_hessian:
+            raise ValueError("excited-state Hessians require finite differences of analytic gradients")
+        self.excited_state = excited_state
+        self.excited_state_method = excited_state_method.lower()
+        self.excited_state_options = dict(excited_state_options or {})
         self._last_dm = None
         if analytic_hessian:
             self.analytic_derivative_orders = dict(self.analytic_derivative_orders, energy=2)
@@ -349,8 +378,8 @@ class PySCFBackend(ElectronicStructureBackend):
             **opts
         )
         molecule.atom = [
-            (a, crd)
-            for a,crd in zip(self.atoms, coords)
+            ('ghost-' + a if i in self.ghost_atoms else a, crd)
+            for i, (a, crd) in enumerate(zip(self.atoms, coords))
         ]
         molecule.build()
 
@@ -441,17 +470,33 @@ class PySCFBackend(ElectronicStructureBackend):
 
     def run_calculation(self, coords, charge=None, multiplicity=None, **opts):
         molecule = self.get_molecule(coords, charge=charge, multiplicity=multiplicity)
+        def calculate():
+            reference = self.caller(molecule, **(self.level_of_theory_options | opts))
+            if self.excited_state is None:
+                return reference
+            calculation = getattr(reference, self.excited_state_method.upper())()
+            settings = dict(self.excited_state_options)
+            settings['nstates'] = max(self.excited_state, settings.get('nstates', self.excited_state))
+            calculation.set(**settings)
+            calculation.kernel()
+            converged = np.asarray(calculation.converged).reshape(-1)
+            if (len(converged) < self.excited_state
+                    or not converged[self.excited_state-1]):
+                raise RuntimeError(f"PySCF excited state {self.excited_state} did not converge")
+            return calculation
         if self.threads is not None:
             lib = import_or_explain('pyscf.lib', 'pyscf')
             with lib.with_omp_threads(self.threads):
-                return self.caller(molecule, **(self.level_of_theory_options | opts))
-        return self.caller(molecule, **(self.level_of_theory_options | opts))
+                return calculate()
+        return calculate()
 
     # endregion
 
     # region results
 
     def get_energy_from_calc(self, calc) -> float:
+        if self.excited_state is not None:
+            return float(np.asarray(calc.e_tot)[self.excited_state-1])
         if hasattr(calc, 'e_tot'):
             return float(calc.e_tot)
         elif hasattr(calc, 'tot_energy'):
@@ -462,7 +507,8 @@ class PySCFBackend(ElectronicStructureBackend):
     def get_gradient_from_calc(self, calc):
         grad = calc.nuc_grad_method()
         grad.verbose = 0
-        return np.asanyarray(grad.kernel(), dtype=float)
+        options = {} if self.excited_state is None else {'state': self.excited_state}
+        return np.asanyarray(grad.kernel(**options), dtype=float)
 
     def get_hessian_from_calc(self, calc):
         if not hasattr(calc, 'Hessian'):

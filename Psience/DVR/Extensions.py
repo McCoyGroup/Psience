@@ -114,6 +114,10 @@ class SelfConsistentDVR(GridSCF):
         init = self.get_initial_point(pe)
         gp = grid[init]
         for i, d in enumerate(self.base_dvr.dvrs):
+            if d.opts.get('mass') is None:
+                mass = self.base_dvr.opts.get('mass')
+                if mass is not None:
+                    d.opts['mass'] = mass if np.ndim(mass) == 0 else mass[i]
             g = d.opts.get('g', None)
             if g is not None:
                 try:

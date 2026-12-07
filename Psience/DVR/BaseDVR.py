@@ -206,7 +206,7 @@ class BaseDVR(metaclass=abc.ABCMeta):
                         g_deriv_vals = np.asanyarray(g_deriv)
 
                 g_vals = 1 / 2 * (g_vals[:, np.newaxis] + g_vals[np.newaxis, :])
-                g_deriv_vals = (hb ** 2) / 2 * np.diag(g_deriv_vals)
+                g_deriv_vals = (hb ** 2) / 4 * np.diag(g_deriv_vals)
                 ke_1D = ke_1D * g_vals + g_deriv_vals
         return ke_1D
     def kinetic_energy(self, grid=None, mass=None, hb=1, g=None, g_deriv=None, **kwargs):

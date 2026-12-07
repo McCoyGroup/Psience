@@ -294,7 +294,10 @@ class DVRWavefunctions(Wavefunctions):
             raise ValueError("don't have non-multiplicative operators supported yet...")
         else:
             if not isinstance(op, np.ndarray):
-                op = op(self.grid.reshape((-1,) + self.grid.shape[2:]))
+                grid = self.grid
+                if grid.ndim > 1:
+                    grid = grid.reshape(-1, grid.shape[-1])
+                op = op(grid)
             wfs = self.wavefunctions
             for _ in range(op.ndim-1):
                 wfs = np.expand_dims(wfs, -1)

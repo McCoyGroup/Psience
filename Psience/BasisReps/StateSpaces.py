@@ -4673,7 +4673,9 @@ class BraKetSpace:
         if method != "memory":
             raise ValueError("unknown pair deduplication method: {}".format(method))
         if not assume_symmetric:
-            raise NotImplementedError("only symmetric stuff currently implemented")
+            pairs = np.column_stack([self.bras.indices, self.kets.indices])
+            _, indices = np.unique(pairs, axis=0, return_index=True)
+            return self.take_subspace(np.sort(indices))
         else:
             # reduce indices so we only have the upper triangle
             row_inds = self.bras.indices

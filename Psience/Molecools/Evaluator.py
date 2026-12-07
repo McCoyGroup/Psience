@@ -304,7 +304,8 @@ class MolecularEvaluator:
             ecs = self.embedding.embedding_coords
             if ecs is not None and len(ecs):
                 all_coords = np.arange(len(self.embedding.masses) * 3)
-                which = np.setdiff1d(all_coords, ecs)[which,]
+                remaining = np.setdiff1d(all_coords, ecs)
+                which = remaining if which is None else remaining[which,]
 
         if which is not None:
             if displacements.shape[-1] != len(which):  # displacements provided in atom coordinates

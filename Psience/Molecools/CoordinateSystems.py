@@ -556,7 +556,13 @@ class MolecularEmbedding:
                     for c in coords
                 ]
             else:
-                if coords.shape[-1] == nc - len(embedding_coords): return coords
+                structured_zmatrix = (
+                    isinstance(coords, CoordinateSet)
+                    and isinstance(coords.system, ZMatrixCoordinateSystem)
+                    and coords.shape[-2:] == (len(self.masses), 3)
+                )
+                if coords.shape[-1] == nc - len(embedding_coords) and not structured_zmatrix:
+                    return coords
                 good_coords = np.setdiff1d(np.arange(nc), embedding_coords)
                 coords = np.reshape(coords, coords.shape[:-2] + (-1,))
                 coords = coords[..., good_coords]

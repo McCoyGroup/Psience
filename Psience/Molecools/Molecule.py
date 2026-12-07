@@ -4090,7 +4090,8 @@ class Molecule(AbstractMolecule):
             coords,
             pot,
             dipole=dip,
-            values=vals
+            values=vals,
+            coordinate_indices=sorted(coord_indices)
         )
     def get_point_group(self, coords=None, masses=None, *, sel=None, verbose=False, return_identifier=False, **tols):
         """

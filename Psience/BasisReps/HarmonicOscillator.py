@@ -50,13 +50,13 @@ class HarmonicOscillatorBasis(RepresentationBasis):
         "I":[0]
     }
 
-    @functools.lru_cache(maxsize=128)
     def p(self, n):
         mat = self.pmatrix_ho(n)
         if not self.dimensionless:
             raise NotImplementedError
         return mat
     @staticmethod
+    @functools.lru_cache(maxsize=128)
     def pmatrix_ho(n):
         """
         There's one big subtlety to what we're doing here, which is that
@@ -78,10 +78,10 @@ class HarmonicOscillatorBasis(RepresentationBasis):
         ]
         return sp.csr_matrix(sp.diags([b[0] for b in bands], [b[1] for b in bands]))
 
-    @functools.lru_cache(maxsize=128)
     def x(self, n):
         return self.qmatrix_ho(n)
     @staticmethod
+    @functools.lru_cache(maxsize=128)
     def qmatrix_ho(n):
         """
 
@@ -188,7 +188,8 @@ class HarmonicOscillatorProductBasis(SimpleProductBasis):
     def from_state(cls, data, serializer=None):
         return cls(data['quanta'], indexer=serializer.deserialize(data['indexer']))
 
-    def operator(self, *terms, coeffs=None, axes=None, parallelizer=None, logger=None, chunk_size=None, **operator_settings):
+    def operator(self, *terms, coeffs=None, axes=None, parallelizer=None, logger=None, chunk_size=None,
+                 real_momentum=False, **operator_settings):
         """
         Builds an operator based on supplied terms, remapping names where possible.
         If `coeffs` are supplied, a `ContractedOperator` is built.
@@ -204,7 +205,7 @@ class HarmonicOscillatorProductBasis(SimpleProductBasis):
         """
 
         if all(isinstance(t, str) for t in terms):
-            computer = HarmonicProductOperatorTermEvaluator(terms)
+            computer = HarmonicProductOperatorTermEvaluator(terms, real_momentum=real_momentum)
 
             # determine the symmetries up front to make stuff faster
             ids = [hash(f) for f in terms]
@@ -756,8 +757,10 @@ class HarmonicProductOperatorTermEvaluator:
     Automatically dispatches to provide different permutations.
     """
 
-    def __init__(self, terms):
+    def __init__(self, terms, real_momentum=False):
         """
+        :param real_momentum: allow an odd number of p factors with its residual
+            imaginary unit omitted, matching HarmonicOscillatorBasis.p.
         :param terms: list of 'x' and 'p' terms
         :type terms:
         """
@@ -775,8 +778,8 @@ class HarmonicProductOperatorTermEvaluator:
         self.i_phase = (-1) ** (len(p_pos) // 2)  # the -1 terms coming from the complex part of the phase
         # the residual complex part, in general we need this to be zero
         self.is_complex = len(p_pos) % 2 == 1
-        if self.is_complex:
-            raise ValueError("For simplicity, complex-valued operators not supported right now")
+        if self.is_complex and not real_momentum:
+            raise ValueError("An odd momentum product needs real_momentum=True to omit its imaginary unit")
 
     _operator_cache = None
     _operator_cache_size = default_cache_size

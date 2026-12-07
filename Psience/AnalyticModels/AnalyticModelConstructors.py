@@ -695,8 +695,11 @@ class AnalyticModel:
             freqs, modes, mode_inv = self.normal_modes(dimensionless=dimensionless)
             new = copy.copy(self)
             new._base_g = new._g = new._u = None
-            new.rotation = modes
-            new.inverse = mode_inv
+            # Modes expose coordinate-to-mode columns and physical
+            # mode-to-coordinate rows. Analytic derivatives need the latter
+            # as columns; the inverse mass tensor needs the forward rows.
+            new.rotation = mode_inv.T
+            new.inverse = modes.T
             return new, freqs
 
     def get_VPT_expansions(self,
@@ -805,7 +808,7 @@ class AnalyticModel:
 
     def _get_rotated_coordinates(self):
         if self._rot_coords is None:
-            self._rot_coords = AnalyticModelBase.transform_coordinates(AnalyticModelBase.transpose(self.rotation))
+            self._rot_coords = AnalyticModelBase.transform_coordinates(self.rotation)
         return self._rot_coords
     def _get_inverse_coordinates(self):
         if self._inv_coords is None:
@@ -867,7 +870,9 @@ class AnalyticModel:
                     return vals
 
                 if vector is None:
-                    vector = grid.shape[-1] == ndim and grid.shape[0] != ndim
+                    # Match the coordinate-last convention even for square batches.
+                    # Coordinate-first callers can pass vector=False explicitly.
+                    vector = grid.shape[-1] == ndim
                 if vector:
                     grid = np.moveaxis(grid, -1, 0) #grid.transpose(np.roll(np.arange(grid.ndim), 1))
 
@@ -1335,9 +1340,16 @@ class AnalyticModel:
         return MolecularModelGMatrixFunction(self, mol)
 
 class MolecularModel(AnalyticModel):
-    def __init__(self, mol, coords, potential, dipole=None, values=None, rotation=None):
+    def __init__(self, mol, coords, potential, dipole=None, values=None, rotation=None, coordinate_indices=None):
         super().__init__(coords, potential, dipole=dipole, values=values, rotation=rotation)
         self.mol = mol
+        if coordinate_indices is not None:
+            if (len(coordinate_indices) != len(coords)
+                    or any(not nput.is_int(i) or i < 0 for i in coordinate_indices)
+                    or len(set(coordinate_indices)) != len(coordinate_indices)):
+                raise ValueError("coordinate_indices must give one distinct nonnegative integer per model coordinate")
+            coordinate_indices = tuple(coordinate_indices)
+        self.coordinate_indices = coordinate_indices
     @property
     def potential(self):
         return MolecularModelPotentialFunction(self, self.mol)
@@ -1437,8 +1449,9 @@ class MolecularModel(AnalyticModel):
 
 class MolecularModelFunction:
 
-    def __init__(self, deriv_evaluator, mol):
+    def __init__(self, deriv_evaluator, mol, coordinate_indices=None):
         self.mol = mol
+        self.coordinate_indices = coordinate_indices
         self.deriv_evaluator = deriv_evaluator
         self.derivs = []
 
@@ -1468,14 +1481,22 @@ class MolecularModelFunction:
                 shift=False
             )
 
+        def evaluate_internals(c, order=None):
+            selected = c if self.coordinate_indices is None else c[..., self.coordinate_indices]
+            if order is None:
+                return derivs[0](selected, vector=True)
+            values = [df(selected, vector=True) for df in derivs[:order + 1]]
+            if self.coordinate_indices is not None and order > 0:
+                # Restore omitted internal derivative axes before the molecule's
+                # existing Cartesian chain rule. Inactive potential coordinates
+                # have zero derivatives; no geometric derivatives are dropped.
+                jacobian = np.zeros(c.shape[:-1] + (c.shape[-1], len(self.coordinate_indices)))
+                jacobian[..., self.coordinate_indices, np.arange(len(self.coordinate_indices))] = 1.
+                values = values[:1] + nput.tensor_reexpand([jacobian], values[1:], order=order)
+            return values
+
         vals = self.mol.evaluate_at(
-            lambda c, order=None: (
-                derivs[0](c, vector=True)
-                    if order is None else
-                [
-                    df(c, vector=True) for df in derivs[:order + 1]
-                ]
-            ),
+            evaluate_internals,
             carts,
             order=None if deriv_order is not None and deriv_order == 0 else deriv_order,
             use_internals=True,
@@ -1515,7 +1536,7 @@ class MolecularModelFunction:
             ]
 
         else:
-            vals = vals.reshape(base_shape)
+            vals = vals.reshape(base_shape + vals.shape[1:])
 
         return vals
 
@@ -1532,11 +1553,11 @@ class MolecularModelFunction:
 
 class MolecularModelPotentialFunction(MolecularModelFunction):
     def __init__(self, model, mol):
-        super().__init__(model.v, mol)
+        super().__init__(model.v, mol, coordinate_indices=model.coordinate_indices)
 
 class MolecularModelDipoleFunction(MolecularModelFunction):
     def __init__(self, model, mol):
-        super().__init__(model.mu, mol)
+        super().__init__(model.mu, mol, coordinate_indices=model.coordinate_indices)
         self._subfuncs = []
 
     def evaluate(self, carts, deriv_order=None, internals=False, which=None, sel=None, axes=None):
@@ -1584,8 +1605,8 @@ class MolecularModelDipoleFunction(MolecularModelFunction):
 
 class MolecularModelGMatrixFunction(MolecularModelFunction):
     def __init__(self, model, mol):
-        super().__init__(model.g, mol)
+        super().__init__(model.g, mol, coordinate_indices=model.coordinate_indices)
 
 class MolecularModelVPrimeFunction(MolecularModelFunction):
     def __init__(self, model, mol):
-        super().__init__(model.vp, mol)
+        super().__init__(model.vp, mol, coordinate_indices=model.coordinate_indices)

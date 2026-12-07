@@ -957,7 +957,10 @@ class FranckCondonModel:
         emb_ax = 0
         cart_ax = 1
         mat = es_nms.matrix.reshape(emb_coords.shape + (-1,))
-        rot = embedding.coord_data.axes[0].T
+        # Coordinates first enter their own principal frame, then rotate into
+        # the reference principal frame. Apply that same composed rotation to
+        # their mode vectors; transposing the principal axes alone mixes frames.
+        rot = embedding.coord_data.axes[0] @ embedding.rotations[0].T
         emb_mat = np.moveaxis(
             np.tensordot(rot, mat, axes=[emb_ax, cart_ax]),
             0, cart_ax

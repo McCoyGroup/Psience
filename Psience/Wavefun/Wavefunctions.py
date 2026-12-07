@@ -804,6 +804,74 @@ class MatrixWavefunctions(Wavefunctions):
                          **ops
                          )
 
+    def propagate(self, coefficients, times, *, hbar=1., energy_shift=0., method="spectral"):
+        """Propagate basis coefficients with the stored stationary eigenpairs.
+
+        ``coefficients`` has shape ``(..., nbasis)`` and ``times`` is a scalar
+        or a one-dimensional array. The result has shape
+        ``times.shape + coefficients.shape``. Energies, times, and ``hbar``
+        must use compatible units; atomic units use ``hbar=1``.
+
+        The basis and stored eigenvectors must be orthonormal. With a partial
+        eigenspectrum, propagation retains only the represented projection of
+        the initial state; it never renormalizes that projection. The result at
+        zero time therefore also reports the retained initial-state component.
+        ``energy_shift`` changes only a global phase. ``method="hamiltonian"``
+        instead applies SciPy's sparse matrix-exponential action to the stored
+        Hamiltonian, retaining the entire basis independently of how many
+        stationary eigenpairs were stored.
+        """
+        vectors = np.asarray(self.wavefunctions)
+        energies = np.asarray(self.energies)
+        coefficients = np.asarray(coefficients)
+        times = np.asarray(times, dtype=float)
+        if (vectors.ndim != 2 or energies.shape != (vectors.shape[1],)
+                or coefficients.ndim < 1 or coefficients.shape[-1] != vectors.shape[0]):
+            raise ValueError("coefficients and eigenpairs must use the same basis dimension")
+        if times.ndim > 1 or not np.all(np.isfinite(times)):
+            raise ValueError("times must be a finite scalar or one-dimensional array")
+        if not np.isfinite(hbar) or hbar <= 0 or not np.isfinite(energy_shift):
+            raise ValueError("hbar must be positive and energy_shift must be finite")
+        if not (np.all(np.isfinite(coefficients)) and np.all(np.isfinite(vectors))
+                and np.all(np.isfinite(energies))):
+            raise ValueError("coefficients and eigenpairs must be finite")
+        if method == "hamiltonian":
+            import scipy.sparse as sparse
+            from scipy.sparse.linalg import expm_multiply
+            hamiltonian = self.hamiltonian
+            size = vectors.shape[0]
+            if hamiltonian is None or hamiltonian.shape != (size, size):
+                raise ValueError("a Hamiltonian in the same orthonormal basis is required")
+            if sparse.issparse(hamiltonian):
+                difference = hamiltonian - hamiltonian.conj().T
+                finite = np.all(np.isfinite(hamiltonian.data))
+                hermitian = not difference.nnz or np.max(abs(difference.data)) < 1.e-12
+                identity = sparse.eye(size, format='csr')
+            else:
+                hamiltonian = np.asarray(hamiltonian)
+                finite = np.all(np.isfinite(hamiltonian))
+                hermitian = np.allclose(hamiltonian, hamiltonian.conj().T, rtol=0., atol=1.e-12)
+                identity = np.eye(size)
+            if not finite or not hermitian:
+                raise ValueError("the Hamiltonian must be finite and Hermitian")
+            generator = -1j * (hamiltonian - energy_shift * identity) / hbar
+            initial = coefficients.reshape(-1, size).T
+            flat_times = times.reshape(-1)
+            if len(flat_times) > 1 and flat_times[-1] > flat_times[0] and np.allclose(
+                    flat_times, np.linspace(flat_times[0], flat_times[-1], len(flat_times)),
+                    rtol=1.e-12, atol=1.e-14):
+                result = expm_multiply(generator, initial, start=flat_times[0],
+                                       stop=flat_times[-1], num=len(flat_times), endpoint=True)
+            else:
+                result = np.asarray([expm_multiply(generator * t, initial) for t in flat_times])
+            return np.moveaxis(result, 1, -1).reshape(times.shape + coefficients.shape)
+        if method != "spectral":
+            raise ValueError("method must be 'spectral' or 'hamiltonian'")
+        amplitudes = coefficients @ vectors.conj()
+        phases = np.exp(-1j * times[..., None] * (energies - energy_shift) / hbar)
+        return np.einsum('...k,tk,bk->t...b', amplitudes, phases.reshape(-1, len(energies)),
+                         vectors).reshape(times.shape + coefficients.shape)
+
     def _get_dipoles(self, _):
         """
         **LLM Docstring**

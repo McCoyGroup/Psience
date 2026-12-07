@@ -59,6 +59,8 @@ class ContractedBasisHarmonicRepresentation:
                  state_space=None,
                  basis_potential_coupling=None,
                  basis_kinetic_coupling=None,
+                 basis_operator_coupling=None,
+                 operator_couplings=None,
                  operator_settings=None
                  ):
         """
@@ -77,6 +79,9 @@ class ContractedBasisHarmonicRepresentation:
         :param basis_kinetic_coupling: callable (n, m) -> coupling_expansion
             (list of arrays, order 0..k) for kinetic-like
             ('p' + 'x'*o + 'p') terms
+        :param basis_operator_coupling: optional callable (n, m) returning an
+            additional H.O. Representation, for example a mixed contracted/bath
+            momentum term. It follows the native real-momentum convention.
         :param operator_settings: extra kwargs forwarded to
             `basis.representation(...)`
         """
@@ -94,6 +99,9 @@ class ContractedBasisHarmonicRepresentation:
         self.n_states = n_states
         self.basis_potential_coupling = basis_potential_coupling
         self.basis_kinetic_coupling = basis_kinetic_coupling
+        self.basis_operator_coupling = basis_operator_coupling
+        self.operator_couplings = tuple(operator_couplings or ())
+        self._operator_matrices = None
         self.operator_settings = {} if operator_settings is None else operator_settings
 
         self._coupled_space = None
@@ -182,6 +190,11 @@ class ContractedBasisHarmonicRepresentation:
                     pieces.append(t_rep)
                 scalar_shift += t_shift  # kinetic order 0 is ['p','p'], always a real rep, so this stays 0
 
+        if self.basis_operator_coupling is not None:
+            extra = self.basis_operator_coupling(n, m)
+            if extra is not None:
+                pieces.append(extra)
+
         rep = None
         if len(pieces) > 0:
             rep = pieces[0]
@@ -192,15 +205,32 @@ class ContractedBasisHarmonicRepresentation:
 
     # -- realizing blocks and the total matrix ------------------------------
 
-    def _matrix_from_representation(self, rep):
-        if self._coupled_space is None:
-            self._coupled_space = rep.get_transformed_space(
-                self.state_space, filter_space=self.state_space
-            )[0]
+    def _matrix_from_representation(self, rep, assume_symmetric=None):
+        # Different terms can have different selection rules. A space cached
+        # from the first block can silently omit later odd/even couplings.
+        coupled_space = rep.get_transformed_space(
+            self.state_space, filter_space=self.state_space
+        )[0]
+        if assume_symmetric is None:
+            assume_symmetric = self.basis_operator_coupling is None
         mat = rep.get_representation_matrix(
-            self._coupled_space, self.state_space, zero_element_warning=False
+            coupled_space, self.state_space, zero_element_warning=False,
+            assume_symmetric=assume_symmetric
         )
         return mat.asarray()
+
+    def _get_operator_matrices(self):
+        """Realize separable external-matrix/H.O.-Representation couplings once."""
+        if self._operator_matrices is None:
+            matrices = []
+            for external, operator in self.operator_couplings:
+                external = sp.csr_matrix(external)
+                if external.shape != (self.n_states, self.n_states):
+                    raise ValueError("operator coupling matrix must use the contracted-state dimension")
+                matrices.append((external, sp.csr_matrix(
+                    self._matrix_from_representation(operator, assume_symmetric=False))))
+            self._operator_matrices = matrices
+        return self._operator_matrices
 
     def get_block(self, n, m):
         """
@@ -217,7 +247,10 @@ class ContractedBasisHarmonicRepresentation:
                 mat = self._matrix_from_representation(rep)
             if scalar_shift != 0.0:
                 mat = mat + scalar_shift * np.eye(n_ho_states)
-            self._block_cache[key] = sp.csr_matrix(mat)
+            mat = sp.csr_matrix(mat)
+            for external, operator in self._get_operator_matrices():
+                mat = mat + external[n, m] * operator
+            self._block_cache[key] = mat
         return self._block_cache[key]
 
     def build_total_matrix(self):
@@ -236,6 +269,29 @@ class ContractedBasisHarmonicRepresentation:
                 if n != m:
                     blocks[m][n] = block.T
         return sp.bmat(blocks, format='csr')
+
+
+    def build_hamiltonian(self, contracted_energies, harmonic_frequencies):
+        """Add the uncoupled DVR/external and oscillator energies to the coupling.
+
+        Both inputs use the same energy units as the coupling coefficients.
+        The state ordering is contracted-state major, then ``state_space``.
+        This leaves ``build_total_matrix`` as the interaction-only operator.
+        """
+        energies = np.asarray(contracted_energies, dtype=float)
+        frequencies = np.asarray(harmonic_frequencies, dtype=float)
+        occupations = np.asarray(self.state_space.excitations)
+        if energies.shape != (self.n_states,):
+            raise ValueError("contracted_energies must contain one energy per contracted state")
+        if frequencies.shape != (occupations.shape[-1],):
+            raise ValueError("harmonic_frequencies must contain one frequency per oscillator")
+        if not np.all(np.isfinite(energies)) or not np.all(np.isfinite(frequencies)):
+            raise ValueError("reference energies and frequencies must be finite")
+        if np.any(frequencies <= 0):
+            raise ValueError("harmonic frequencies must be positive")
+        bath = (occupations + .5) @ frequencies
+        reference = (energies[:, np.newaxis] + bath[np.newaxis, :]).ravel()
+        return self.build_total_matrix() + sp.diags(reference, format='csr')
 
 
 # ===========================================================================
@@ -366,6 +422,8 @@ class ContractedDVRHarmonicRepresentation(ContractedBasisHarmonicRepresentation)
                  max_quanta=2,
                  coupling_potential=None,
                  coupling_kinetic=None,
+                 basis_operator_coupling=None,
+                 operator_couplings=None,
                  operator_settings=None
                  ):
         """
@@ -408,8 +466,52 @@ class ContractedDVRHarmonicRepresentation(ContractedBasisHarmonicRepresentation)
             basis_kinetic_coupling=(
                 self._basis_kinetic_coupling if coupling_kinetic is not None else None
             ),
+            basis_operator_coupling=basis_operator_coupling,
+            operator_couplings=operator_couplings,
             operator_settings=operator_settings
         )
+
+    def build_total_matrix(self):
+        """Assemble averaged tensors as sparse Kronecker products.
+
+        Each H.O. monomial is realized once, rather than once per external
+        state pair. This is the same contraction as ``get_block``. An arbitrary
+        ``basis_operator_coupling`` callback retains the general block path;
+        separable terms should use ``operator_couplings=[(matrix, rep), ...]``.
+        """
+        if self.basis_operator_coupling is not None:
+            return super().build_total_matrix()
+        n_ho_states = len(self.state_space.indices)
+        dimension = self.n_states * n_ho_states
+        matrix = sp.csr_matrix((dimension, dimension))
+        sources = []
+        if self.coupling_potential is not None:
+            sources.append(('potential', self._get_potential_matrix_elements()))
+        if self.coupling_kinetic is not None:
+            sources.append(('kinetic', self._get_kinetic_matrix_elements()))
+        for kind, expansion in sources:
+            for order, tensor in enumerate(expansion):
+                if tensor is None:
+                    continue
+                tensor = np.asarray(tensor)
+                component_shape = tensor.shape[2:]
+                for indices in np.ndindex(component_shape):
+                    external = tensor[(slice(None), slice(None)) + indices]
+                    if not np.any(external):
+                        continue
+                    if kind == 'potential' and order == 0:
+                        operator = sp.eye(n_ho_states, format='csr')
+                    else:
+                        coefficient = np.zeros(component_shape)
+                        coefficient[indices] = 1.
+                        rep = (self._potential_term_representation(order, coefficient)
+                               if kind == 'potential' else
+                               self._kinetic_term_representation(order, coefficient))
+                        operator = sp.csr_matrix(self._matrix_from_representation(rep))
+                    matrix = matrix + sp.kron(sp.csr_matrix(external), operator, format='csr')
+        for external, operator in self._get_operator_matrices():
+            matrix = matrix + sp.kron(external, operator, format='csr')
+        return matrix
 
     def _infer_n_ho(self):
         for coupling, extra in ((self.coupling_potential, 0), (self.coupling_kinetic, 2)):

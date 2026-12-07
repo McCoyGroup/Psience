@@ -814,8 +814,10 @@ class Representation:
         :rtype:
         """
 
-        if not assume_symmetric:
-            raise NotImplementedError("don't have non-symmetric representations implemented")
+        if not assume_symmetric and (
+                (evaluation_mode is not None and evaluation_mode != 'stored')
+                or hasattr(total_space, 'store')):
+            raise NotImplementedError("directed representations currently require resident stored evaluation")
         if evaluation_mode is not None and evaluation_mode != 'stored':
             result = self.get_evaluated_representation(coupled_space, total_space,
                 evaluation_mode=evaluation_mode, diagonal=diagonal, filter_space=filter_space,
@@ -843,6 +845,8 @@ class Representation:
         else:
             m_pairs = coupled_space
 
+        if not assume_symmetric and not isinstance(coupled_space, BraKetSpace) and not diagonal:
+            m_pairs = m_pairs.concatenate(BraKetSpace(m_pairs.kets, m_pairs.bras))
         if remove_duplicates and not (diagonal and coupled_space is total_space):
             m_pairs = m_pairs.remove_duplicates(assume_symmetric=assume_symmetric,
                                                method=deduplication_method,
@@ -889,7 +893,13 @@ class Representation:
             else:
                 # we assume duplicates were removed earlier
 
-                utri, full_inds = self._pull_rep_mat_inds(logger, total_space, m_pairs)
+                if assume_symmetric:
+                    utri, full_inds = self._pull_rep_mat_inds(logger, total_space, m_pairs)
+                else:
+                    rows = total_space.find(m_pairs.bras)
+                    columns = total_space.find(m_pairs.kets)
+                    full_inds = np.column_stack([rows, columns])
+                    utri = np.array([], dtype=int)
 
                 logger.log_print("getting vals array...", log_level=logger.LogLevel.Debug)
                 if len(sub) != len(m_pairs): # happens when multioperator asks for just one state

@@ -1761,71 +1761,45 @@ class PropertyManager(metaclass=abc.ABCMeta):
         raise NotImplementedError("abstract base class")
 
     @staticmethod
-    def _transform_derivatives(derivs, transf):
-        """
-        Handles the transformation of derivative tensors
-        across coordinate systems
+    def _transform_derivatives(derivs, transf, n_coords=None):
+        """Rotate Cartesian derivative axes, preserving property axes and layout.
 
-        :param derivs: derivative tensors starting at order 0
-        :type derivs: tuple[np.ndarray]
-        :param transf:
-        :type transf: MolecularTransformation
-        :return:
-        :rtype: tuple[np.ndarray]
+        Entries start with the first derivative. Cartesian axes may be flattened
+        or represented as repeated (atom, xyz) pairs. Trailing property axes,
+        such as a dipole's three components, are handled by their own manager.
         """
-        # if isinstance(derivs[0], (int, float, np.integer, np.floating)):
-        #     base_shape = 0
-        # else:
-        #     base_shape = derivs[0].shape
-        n_coords = None
-        for d in derivs:
-            if not nput.is_numeric(d):
-                d = np.asanyarray(d)
-                n_coords = d.shape[-1]
-                break
+        if n_coords is None:
+            n_coords = next(np.shape(d)[0] for d in derivs
+                            if d is not None and np.ndim(d) > 0)
         is_numeric = nput.is_numeric_array_like(transf)
-        if is_numeric or transf.is_affine: # most relevant subcase
-            # take inverse?
-            if is_numeric:
-                tf = np.asanyarray(transf)
-            else:
-                tf = transf.transformation_function.transform #type: np.ndarray
-            new_derivs = []
-            for i, d in enumerate(derivs):
-                if d is None or nput.is_numeric(d):
-                    new_derivs.append(d)
-                elif isinstance(d, (int, float, np.integer, np.floating)):
-                    new_derivs.append(d)
-                else:
-                    d = np.asanyarray(d)
-                    shift_dim = tf.ndim - 2
-                    shp = d.shape
-
-                    # print(">>", shp)
-                    for j in range(shift_dim, d.ndim):
-                        # print(j, d.shape[j], shift_dim)
-                        if d.shape[j] == n_coords:
-                            target_shape = (
-                                    d.shape[:j] +
-                                    (
-                                        d.shape[j] // 3,
-                                        3
-                                    ) +
-                                    d.shape[j + 1:]
-                            )
-                            reshape_d = np.reshape(d, target_shape)
-                            reshape_d = (
-                                nput.vec_tensordot(tf, reshape_d, shared=shift_dim, axes=[[tf.ndim-1], [j+1]])
-                                    if tf.ndim > 2 else
-                                np.tensordot(tf, reshape_d, axes=[[tf.ndim-1], [j+1]])
-                            )
-                            # print(tf.shape, shp, reshape_d.shape)
-                            reshape_d = np.moveaxis(reshape_d, tf.ndim - 2, j+1)
-                            d = reshape_d.reshape(shp)
-                    new_derivs.append(d)
-            return tuple(new_derivs)
-        else:
+        if not is_numeric and not transf.is_affine:
             raise NotImplementedError('not sure how to transform in non-affine manner')
+        tf = np.asarray(transf if is_numeric else transf.transformation_function.transform)
+        shift_dim = tf.ndim-2
+        transformed = []
+        for order, derivative in enumerate(derivs, 1):
+            if derivative is None or nput.is_numeric(derivative):
+                transformed.append(derivative)
+                continue
+            d = np.asarray(derivative)
+            original_shape = d.shape
+            batch_shape = original_shape[:shift_dim]
+            flat_shape = (n_coords,)*order
+            atom_shape = (n_coords//3,3)*order
+            if original_shape[shift_dim:shift_dim+order] == flat_shape:
+                pass
+            elif original_shape[shift_dim:shift_dim+2*order] == atom_shape:
+                d = d.reshape(batch_shape+flat_shape+original_shape[shift_dim+2*order:])
+            else:
+                raise ValueError('Cartesian derivative shape does not match the molecule')
+            for axis in range(shift_dim,shift_dim+order):
+                shape = d.shape
+                split = d.reshape(shape[:axis]+(n_coords//3,3)+shape[axis+1:])
+                split = (nput.vec_tensordot(tf,split,shared=shift_dim,axes=[[tf.ndim-1],[axis+1]])
+                         if shift_dim else np.tensordot(tf,split,axes=[[-1],[axis+1]]))
+                d = np.moveaxis(split,tf.ndim-2,axis+1).reshape(shape)
+            transformed.append(d.reshape(original_shape))
+        return tuple(transformed)
     def __repr__(self):
         """
         **LLM Docstring**
@@ -2338,7 +2312,7 @@ class DipoleSurfaceManager(PropertyManager):
             new._surf = new._surf.transform(transf)
         if new._derivs is not None:
             if hasattr(transf, 'transformation_function') or (
-                    isinstance(transf, np.ndarray) and transf.shape == [3, 3]
+                    isinstance(transf, np.ndarray) and transf.shape == (3, 3)
             ):
                 if hasattr(transf, 'transformation_function'):
                     tf = transf.transformation_function.transform
@@ -2346,7 +2320,7 @@ class DipoleSurfaceManager(PropertyManager):
                     tf = transf
                 base_derivs = (
                         (new._derivs[0],) +
-                        tuple(new._transform_derivatives(new._derivs[1:], transf))
+                        tuple(new._transform_derivatives(new._derivs[1:], transf, n_coords=3*len(self.mol.atoms)))
                 )
                 new._derivs = tuple(np.tensordot(d, tf, axes=[-1, -1]) for d in base_derivs)
             else:
@@ -2734,9 +2708,9 @@ class PotentialSurfaceManager(PropertyManager):
             # raise Exception(new._derivs)
             # print([x.shape for x in new._derivs])
             if hasattr(transf, 'transformation_function') or (
-                    isinstance(transf, np.ndarray) and transf.shape == [3, 3]
+                    isinstance(transf, np.ndarray) and transf.shape == (3, 3)
             ):
-                new._derivs = new._transform_derivatives(new._derivs, transf)
+                new._derivs = new._transform_derivatives(new._derivs, transf, n_coords=3*len(self.mol.atoms))
             else:
                 new._derivs = TensorDerivativeConverter(
                     transf,

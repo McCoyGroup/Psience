@@ -1416,6 +1416,13 @@ class PerturbationTheoryHamiltonian:
 
         expansion_options = self.expansion_options.copy()
         expansion_options['expansion_order'] = expansion_order
+        # Explicit normal-coordinate dipole expansions belong to the returned
+        # wavefunctions, which must not try to reload Cartesian derivatives.
+        if self._include_dipole and self._dipole_terms is not None:
+            dipole_terms = self._dipole_terms
+            if isinstance(dipole_terms, DipoleTerms):
+                dipole_terms = dipole_terms.get_terms()
+            expansion_options['dipole_terms'] = dipole_terms
 
         operator_settings = self.operator_settings.copy()
         operator_settings['memory_constrained'] = memory_constrained
