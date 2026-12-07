@@ -1,0 +1,6 @@
+# Optional dependencies for the MACE scan and force-field regeneration.
+torch==2.14.1; sys_platform != "darwin"
+torch==2.11.0; sys_platform == "darwin"
+mace-torch==0.3.16
+ase==3.29.0
+h5py==3.16.0

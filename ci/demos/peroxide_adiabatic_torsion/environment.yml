@@ -1,0 +1,29 @@
+{
+  "dependencies": [
+    "python=3.11",
+    {
+      "pip": [
+        "numpy>=2.2,<3",
+        "scipy>=1.16,<2",
+        "matplotlib>=3.10,<4",
+        "numba>=0.62",
+        "nbclient==0.10.4",
+        "nbformat==5.10.4",
+        "ipywidgets>=8.1,<9",
+        "rdkit==2026.9.1",
+        "sympy==1.14.0",
+        "jupyterlab",
+        "ipykernel",
+        "PyYAML",
+        "packaging",
+        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+        "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+      ]
+    },
+    "pip"
+  ],
+  "name": "tert-Butyl-hydroperoxide--vibrationally-adiabatic-torsion",
+  "channels": [
+    "conda-forge"
+  ]
+}

@@ -1,0 +1,854 @@
+{
+  "id": "readout",
+  "title": "tert-Butyl hydroperoxide: zero-point corrections along a relaxed torsion",
+  "data": {
+    "rigid_and_relaxed_electronic_scans": {
+      "electronic_profiles": {
+        "x": [
+          -68.45156168510611,
+          -57.04296807092176,
+          -45.634374456737405,
+          -34.22578084255307,
+          -22.817187228368713,
+          -11.408593614184356,
+          0.0,
+          11.408593614184356,
+          22.817187228368713,
+          34.22578084255307,
+          45.634374456737405,
+          57.04296807092176,
+          68.45156168510611
+        ],
+        "Rigid scan": [
+          0.0,
+          0.09521635217398167,
+          0.3326544420291579,
+          0.6331414717119827,
+          0.9191751140651444,
+          1.1271800235793783,
+          1.213895454697432,
+          1.1271800235793783,
+          0.9191751140651444,
+          0.6331414717119827,
+          0.3326544420291579,
+          0.09521635217398167,
+          0.0
+        ],
+        "Relaxed scan": [
+          0.0,
+          0.07675507165214554,
+          0.2650764874138329,
+          0.5004343492528041,
+          0.7219349172507936,
+          0.8790105938524598,
+          0.9358700607402001,
+          0.8790105938524598,
+          0.7219349172507936,
+          0.5004343492528041,
+          0.2650764874138329,
+          0.07675507165214554,
+          0.0
+        ]
+      },
+      "grid_2": {
+        "relaxed_bond_lengths": {
+          "x": [
+            -111.54843831489389,
+            -122.95703192907824,
+            -134.3656255432626,
+            -145.77421915744694,
+            -157.1828127716313,
+            -168.59140638581565,
+            -180.0
+          ],
+          "O–O": [
+            1.4320840886395152,
+            1.4350252109139234,
+            1.4380061704010803,
+            1.4406865883885163,
+            1.442743776390804,
+            1.4440269363839282,
+            1.4444692621211894
+          ],
+          "C–O": [
+            1.443619373806549,
+            1.4424198233709453,
+            1.4409890897893576,
+            1.4395622663840415,
+            1.43838148518759,
+            1.4376108570736756,
+            1.437309823175967
+          ]
+        },
+        "relaxed_bond_angles": {
+          "x": [
+            -111.54843831489389,
+            -122.95703192907824,
+            -134.3656255432626,
+            -145.77421915744694,
+            -157.1828127716313,
+            -168.59140638581565,
+            -180.0
+          ],
+          "O–O–H": [
+            101.00286701143774,
+            100.47161674014644,
+            99.9791485353929,
+            99.55731968141227,
+            99.24002918707397,
+            99.03905632850353,
+            98.97236712745156
+          ],
+          "C–O–O": [
+            108.98448934238874,
+            108.52141544177323,
+            108.07975823672213,
+            107.69989778568397,
+            107.41336226141316,
+            107.23740732772788,
+            107.18024636135502
+          ]
+        }
+      }
+    },
+    "harmonic_and_vpt2_adiabatic_potentials": {
+      "adiabatic_profiles": {
+        "x": [
+          -68.45156168510611,
+          -57.04296807092176,
+          -45.634374456737405,
+          -34.22578084255307,
+          -22.817187228368713,
+          -11.408593614184356,
+          0.0,
+          11.408593614184356,
+          22.817187228368713,
+          34.22578084255307,
+          45.634374456737405,
+          57.04296807092176,
+          68.45156168510611
+        ],
+        "Electronic": [
+          0.0,
+          0.07675507165214554,
+          0.2650764874138329,
+          0.5004343492528041,
+          0.7219349172507936,
+          0.8790105938524598,
+          0.9358700607402001,
+          0.8790105938524598,
+          0.7219349172507936,
+          0.5004343492528041,
+          0.2650764874138329,
+          0.07675507165214554,
+          0.0
+        ],
+        "Harmonic adiabatic": [
+          0.0,
+          0.09694572570410834,
+          0.30668301014676325,
+          0.5606846108000579,
+          0.7970707572091823,
+          0.9637110654535002,
+          1.0238132612998585,
+          0.9637110654535002,
+          0.7970707572091823,
+          0.5606846108000579,
+          0.30668301014676325,
+          0.09694572570410834,
+          0.0
+        ],
+        "VPT2 adiabatic": [
+          0.0,
+          0.07011229347291807,
+          0.2805517031897773,
+          0.5381285411764893,
+          0.7802615444146663,
+          0.9496586901045464,
+          1.0110356110603307,
+          0.9496586901045464,
+          0.7802615444146663,
+          0.5381285411764893,
+          0.2805517031897773,
+          0.07011229347291807,
+          0.0
+        ]
+      },
+      "zpe_response": {
+        "x": [
+          -68.45156168510611,
+          -57.04296807092176,
+          -45.634374456737405,
+          -34.22578084255307,
+          -22.817187228368713,
+          -11.408593614184356,
+          0.0,
+          11.408593614184356,
+          22.817187228368713,
+          34.22578084255307,
+          45.634374456737405,
+          57.04296807092176,
+          68.45156168510611
+        ],
+        "Harmonic": [
+          0.0,
+          0.02019065402785783,
+          0.04160652271936261,
+          0.06025026153048139,
+          0.07513583992543596,
+          0.08470047158357119,
+          0.08794320054011674,
+          0.08470047158357119,
+          0.07513583992543596,
+          0.06025026153048139,
+          0.04160652271936261,
+          0.02019065402785783,
+          0.0
+        ],
+        "VPT2": [
+          0.0,
+          -0.0066427781870650624,
+          0.015475215786864793,
+          0.03769419191952266,
+          0.05832662714502761,
+          0.07064809624127076,
+          0.0751655503272368,
+          0.07064809624127076,
+          0.05832662714502761,
+          0.03769419191952266,
+          0.015475215786864793,
+          -0.0066427781870650624,
+          0.0
+        ]
+      },
+      "absolute_bath_zpe": {
+        "x": [
+          -68.45156168510611,
+          -57.04296807092176,
+          -45.634374456737405,
+          -34.22578084255307,
+          -22.817187228368713,
+          -11.408593614184356,
+          0.0,
+          11.408593614184356,
+          22.817187228368713,
+          34.22578084255307,
+          45.634374456737405,
+          57.04296807092176,
+          68.45156168510611
+        ],
+        "Harmonic": [
+          30399.03504830252,
+          30406.096832280145,
+          30413.587141320353,
+          30420.10788383012,
+          30425.31419061256,
+          30428.65946920047,
+          30429.79363015224,
+          30428.65946920047,
+          30425.31419061256,
+          30420.10788383012,
+          30413.587141320353,
+          30406.096832280145,
+          30399.03504830252
+        ],
+        "VPT2": [
+          30037.31021226707,
+          30034.98686679725,
+          30042.72274772745,
+          30050.493947681465,
+          30057.710246880775,
+          30062.019743389636,
+          30063.59974594131,
+          30062.019743389636,
+          30057.710246880775,
+          30050.493947681465,
+          30042.72274772745,
+          30034.98686679725,
+          30037.31021226707
+        ]
+      }
+    },
+    "o_h_stretch_along_the_reaction_path": {
+      "oh_stretch_frequency_shifts": {
+        "x": [
+          -68.45156168510611,
+          -57.04296807092176,
+          -45.634374456737405,
+          -34.22578084255307,
+          -22.817187228368713,
+          -11.408593614184356,
+          0.0,
+          11.408593614184356,
+          22.817187228368713,
+          34.22578084255307,
+          45.634374456737405,
+          57.04296807092176,
+          68.45156168510611
+        ],
+        "Harmonic": [
+          0.0,
+          10.158736229258011,
+          19.018106244602677,
+          25.917514190278325,
+          30.64064887906352,
+          33.386401186778585,
+          34.30129991018839,
+          33.386401186778585,
+          30.64064887906352,
+          25.917514190278325,
+          19.018106244602677,
+          10.158736229258011,
+          0.0
+        ],
+        "VPT2 fundamental": [
+          0.0,
+          12.588591410697063,
+          23.645615556963094,
+          32.92904254230052,
+          40.24422841605565,
+          45.11402693349601,
+          46.862822616346875,
+          45.11402693349601,
+          40.24422841605565,
+          32.92904254230052,
+          23.645615556963094,
+          12.588591410697063,
+          0.0
+        ]
+      },
+      "seven_independent_o_h_frequency_shifts": {
+        "torsion": [
+          -111.54843831489389,
+          -122.95703192907824,
+          -134.3656255432626,
+          -145.77421915744694,
+          -157.1828127716313,
+          -168.59140638581565,
+          -180.0
+        ],
+        "mode_number": [
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41
+        ],
+        "O_H_bond_response_percent": [
+          99.96365752803838,
+          99.97196980556424,
+          99.97836791593473,
+          99.98152328856469,
+          99.98181402405457,
+          99.98087350728115,
+          99.98033957472977
+        ],
+        "harmonic_shift": [
+          0.0,
+          10.158736229258011,
+          19.018106244602677,
+          25.917514190278325,
+          30.64064887906352,
+          33.386401186778585,
+          34.30129991018839
+        ],
+        "VPT2_fundamental_shift": [
+          0.0,
+          12.588591410697063,
+          23.645615556963094,
+          32.92904254230052,
+          40.24422841605565,
+          45.11402693349601,
+          46.862822616346875
+        ]
+      }
+    },
+    "trans_barrier_heights": {
+      "treatment": [
+        "Rigid electronic",
+        "Relaxed electronic",
+        "Harmonic adiabatic",
+        "VPT2 adiabatic"
+      ],
+      "barrier": [
+        1.213895454697432,
+        0.9358700607402001,
+        1.0238132612998585,
+        1.0110356110603307
+      ]
+    },
+    "the_transverse_vibrational_response": {
+      "bath_frequencies": {
+        "x": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41
+        ],
+        "Gauche minimum": [
+          134.13288124156915,
+          198.21331380727855,
+          247.31185836449214,
+          252.1098526429569,
+          272.57412611497693,
+          340.24658758636747,
+          359.7796992365383,
+          404.1654028936815,
+          459.3565492078809,
+          537.8566517052775,
+          765.4699169774142,
+          889.6615224098541,
+          925.932798283395,
+          932.1480568959155,
+          957.1660243856295,
+          1008.2573782434797,
+          1036.2628143142567,
+          1048.3733651510347,
+          1230.0711095362087,
+          1268.4099227262802,
+          1292.2848370655306,
+          1380.7487278113967,
+          1391.0265880222773,
+          1396.8798410418415,
+          1412.8914562424104,
+          1457.8132817666278,
+          1475.2604063237568,
+          1476.0166490126203,
+          1486.2178380357948,
+          1488.6346923037684,
+          1511.4595832539728,
+          3054.573852128095,
+          3058.029509816522,
+          3063.058934675696,
+          3123.3351358443956,
+          3127.840158543431,
+          3133.4618135094497,
+          3134.331502048228,
+          3137.2100192626867,
+          3144.982560198968,
+          3784.5128779730867
+        ],
+        "φ = -145.77°": [
+          130.0124371084072,
+          198.1924495503814,
+          245.36375862849917,
+          249.24860669204458,
+          269.90063482961006,
+          341.5053221654548,
+          358.67636113340063,
+          404.9292224964996,
+          462.4312853616333,
+          532.4788991274719,
+          762.8486184502011,
+          888.0805210946946,
+          925.7508898443668,
+          933.4052483603308,
+          958.660363664345,
+          1010.8216077709209,
+          1038.5903071621526,
+          1048.0982122933267,
+          1233.3160456346757,
+          1269.8989306439548,
+          1283.7911138138647,
+          1384.4865966296852,
+          1392.4406955304305,
+          1405.5098005494372,
+          1415.453616826409,
+          1457.6500433599576,
+          1474.9142336137397,
+          1475.976230404471,
+          1486.3059922697166,
+          1487.5505182809086,
+          1510.9840799670333,
+          3057.169781011417,
+          3058.167815260338,
+          3063.9994911441727,
+          3124.6614790867884,
+          3128.3997725586382,
+          3133.9251713789913,
+          3136.430687720877,
+          3143.1453956674823,
+          3146.6131384101486,
+          3810.430392163365
+        ],
+        "Trans barrier": [
+          123.00561418363934,
+          197.6135527024607,
+          243.76917115551083,
+          248.3793198138809,
+          269.07666754753797,
+          342.3848937098095,
+          358.0397306691726,
+          405.3191344249188,
+          464.36542733490256,
+          529.2063606658998,
+          761.1313906359727,
+          887.0284167655993,
+          925.3636755787786,
+          934.3090162890688,
+          959.3852228452872,
+          1014.4366209699609,
+          1039.425239994689,
+          1047.7904228141401,
+          1235.4318433351273,
+          1270.451495165778,
+          1280.634824867629,
+          1386.9474138253413,
+          1393.5804910528511,
+          1410.774846379442,
+          1420.6206189161137,
+          1457.6931442391472,
+          1474.7198218475842,
+          1475.797135776076,
+          1486.3893957215078,
+          1487.5769736306015,
+          1510.5682466399076,
+          3057.924057585183,
+          3058.4421752544117,
+          3064.558487558643,
+          3125.9855742001073,
+          3128.333772303808,
+          3134.3770246605945,
+          3136.489737240624,
+          3144.870229354027,
+          3148.5758947654667,
+          3818.814177883275
+        ]
+      },
+      "seven_independent_bath_calculations": {
+        "point": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "torsion": [
+          -111.54843831489389,
+          -122.95703192907824,
+          -134.3656255432626,
+          -145.77421915744694,
+          -157.1828127716313,
+          -168.59140638581565,
+          -180.0
+        ],
+        "lowest_frequency": [
+          134.13288124156915,
+          133.7943351173343,
+          132.45857604976723,
+          130.0124371084072,
+          126.94615506902797,
+          124.14864025100375,
+          123.00561418363934
+        ],
+        "harmonic_ZPE": [
+          30399.03504830252,
+          30406.096832280145,
+          30413.587141320353,
+          30420.10788383012,
+          30425.31419061256,
+          30428.65946920047,
+          30429.79363015224
+        ],
+        "VPT2_ZPE": [
+          30037.31021226707,
+          30034.98686679725,
+          30042.72274772745,
+          30050.493947681465,
+          30057.710246880775,
+          30062.019743389636,
+          30063.59974594131
+        ],
+        "second_order_correction": [
+          -361.7248362961675,
+          -371.1099658969966,
+          -370.86439411947254,
+          -369.61393659070995,
+          -367.60394395398765,
+          -366.6397259003172,
+          -366.19388437839666
+        ]
+      }
+    },
+    "numerical_convergence_and_compact_data": {
+      "endpoint_step_comparison": {
+        "geometry": [
+          "Gauche minimum",
+          "Trans barrier"
+        ],
+        "VPT2_ZPE_h0_4_cm_1": [
+          30037.31021226707,
+          30063.59974594131
+        ],
+        "VPT2_ZPE_h0_3_cm_1": [
+          30039.89558924257,
+          30067.938187418076
+        ],
+        "difference_cm_1": [
+          2.5853769754952745,
+          4.338441476768329
+        ]
+      },
+      "numerical_checks": {
+        "VPT2_barrier_h0_4_kcal_mol": 1.0110356110603307,
+        "VPT2_barrier_h0_3_kcal_mol": 1.0160478741083168,
+        "barrier_step_change_kcal_mol": 0.005012263047986076,
+        "maximum_torsion_constraint_error_radians": 1.133107779529596e-15,
+        "maximum_compact_full_energy_difference_hartree": 0.0,
+        "finite_difference_spacing": 0.4,
+        "transverse_coordinates": 41,
+        "independent_geometries": 7,
+        "OH_shift_h0_4_cm_1": 46.862822616346875,
+        "OH_shift_h0_3_cm_1": 49.81231961391131,
+        "OH_shift_step_change_cm_1": 2.949496997564438,
+        "maximum_OH_compact_full_frequency_error_cm_1": 0.0
+      }
+    }
+  },
+  "meta": {
+    "rigid_and_relaxed_electronic_scans/electronic_profiles/x": {
+      "label": "Displacement from trans α",
+      "unit": "Degrees"
+    },
+    "rigid_and_relaxed_electronic_scans/electronic_profiles/Rigid scan": {
+      "label": "Rigid scan",
+      "unit": "Kilocalories/Mole"
+    },
+    "rigid_and_relaxed_electronic_scans/electronic_profiles/Relaxed scan": {
+      "label": "Relaxed scan",
+      "unit": "Kilocalories/Mole"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_lengths/x": {
+      "label": "Computed peroxide torsion φ",
+      "unit": "Degrees"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_lengths/O–O": {
+      "label": "O–O",
+      "unit": "Angstroms"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_lengths/C–O": {
+      "label": "C–O",
+      "unit": "Angstroms"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_angles/x": {
+      "label": "Computed peroxide torsion φ",
+      "unit": "Degrees"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_angles/O–O–H": {
+      "label": "O–O–H",
+      "unit": "Degrees"
+    },
+    "rigid_and_relaxed_electronic_scans/grid_2/relaxed_bond_angles/C–O–O": {
+      "label": "C–O–O",
+      "unit": "Degrees"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/adiabatic_profiles/x": {
+      "label": "Displacement from trans α",
+      "unit": "Degrees"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/adiabatic_profiles/Electronic": {
+      "label": "Electronic",
+      "unit": "Kilocalories/Mole"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/adiabatic_profiles/Harmonic adiabatic": {
+      "label": "Harmonic adiabatic",
+      "unit": "Kilocalories/Mole"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/adiabatic_profiles/VPT2 adiabatic": {
+      "label": "VPT2 adiabatic",
+      "unit": "Kilocalories/Mole"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/zpe_response/x": {
+      "label": "Displacement from trans α",
+      "unit": "Degrees"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/zpe_response/Harmonic": {
+      "label": "Harmonic",
+      "unit": "Kilocalories/Mole"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/zpe_response/VPT2": {
+      "label": "VPT2",
+      "unit": "Kilocalories/Mole"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/absolute_bath_zpe/x": {
+      "label": "Displacement from trans α",
+      "unit": "Degrees"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/absolute_bath_zpe/Harmonic": {
+      "label": "Harmonic",
+      "unit": "Wavenumbers"
+    },
+    "harmonic_and_vpt2_adiabatic_potentials/absolute_bath_zpe/VPT2": {
+      "label": "VPT2",
+      "unit": "Wavenumbers"
+    },
+    "o_h_stretch_along_the_reaction_path/oh_stretch_frequency_shifts/x": {
+      "label": "Displacement from trans α",
+      "unit": "Degrees"
+    },
+    "o_h_stretch_along_the_reaction_path/oh_stretch_frequency_shifts/Harmonic": {
+      "label": "Harmonic",
+      "unit": "Wavenumbers"
+    },
+    "o_h_stretch_along_the_reaction_path/oh_stretch_frequency_shifts/VPT2 fundamental": {
+      "label": "VPT2 fundamental",
+      "unit": "Wavenumbers"
+    },
+    "o_h_stretch_along_the_reaction_path/seven_independent_o_h_frequency_shifts/torsion": {
+      "label": "torsion",
+      "unit": "Degrees"
+    },
+    "o_h_stretch_along_the_reaction_path/seven_independent_o_h_frequency_shifts/mode_number": {
+      "label": "mode number"
+    },
+    "o_h_stretch_along_the_reaction_path/seven_independent_o_h_frequency_shifts/O_H_bond_response_percent": {
+      "label": "O H bond response percent"
+    },
+    "o_h_stretch_along_the_reaction_path/seven_independent_o_h_frequency_shifts/harmonic_shift": {
+      "label": "harmonic shift",
+      "unit": "Wavenumbers"
+    },
+    "o_h_stretch_along_the_reaction_path/seven_independent_o_h_frequency_shifts/VPT2_fundamental_shift": {
+      "label": "VPT2 fundamental shift",
+      "unit": "Wavenumbers"
+    },
+    "trans_barrier_heights/treatment": {
+      "label": "treatment"
+    },
+    "trans_barrier_heights/barrier": {
+      "label": "barrier",
+      "unit": "Kilocalories/Mole"
+    },
+    "the_transverse_vibrational_response/bath_frequencies/x": {
+      "label": "Ordered transverse mode"
+    },
+    "the_transverse_vibrational_response/bath_frequencies/Gauche minimum": {
+      "label": "Gauche minimum",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/bath_frequencies/φ = -145.77°": {
+      "label": "φ = -145.77°",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/bath_frequencies/Trans barrier": {
+      "label": "Trans barrier",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/point": {
+      "label": "point"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/torsion": {
+      "label": "torsion",
+      "unit": "Degrees"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/lowest_frequency": {
+      "label": "lowest frequency",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/harmonic_ZPE": {
+      "label": "harmonic ZPE",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/VPT2_ZPE": {
+      "label": "VPT2 ZPE",
+      "unit": "Wavenumbers"
+    },
+    "the_transverse_vibrational_response/seven_independent_bath_calculations/second_order_correction": {
+      "label": "second order correction",
+      "unit": "Wavenumbers"
+    },
+    "numerical_convergence_and_compact_data/endpoint_step_comparison/geometry": {
+      "label": "geometry"
+    },
+    "numerical_convergence_and_compact_data/endpoint_step_comparison/VPT2_ZPE_h0_4_cm_1": {
+      "label": "VPT2 ZPE h0 4 cm 1"
+    },
+    "numerical_convergence_and_compact_data/endpoint_step_comparison/VPT2_ZPE_h0_3_cm_1": {
+      "label": "VPT2 ZPE h0 3 cm 1"
+    },
+    "numerical_convergence_and_compact_data/endpoint_step_comparison/difference_cm_1": {
+      "label": "difference cm 1"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/VPT2_barrier_h0_4_kcal_mol": {
+      "label": "VPT2 barrier h0 4 kcal mol"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/VPT2_barrier_h0_3_kcal_mol": {
+      "label": "VPT2 barrier h0 3 kcal mol"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/barrier_step_change_kcal_mol": {
+      "label": "barrier step change kcal mol"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/maximum_torsion_constraint_error_radians": {
+      "label": "maximum torsion constraint error radians"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/maximum_compact_full_energy_difference_hartree": {
+      "label": "maximum compact full energy difference hartree"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/finite_difference_spacing": {
+      "label": "finite difference spacing"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/transverse_coordinates": {
+      "label": "transverse coordinates"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/independent_geometries": {
+      "label": "independent geometries"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/OH_shift_h0_4_cm_1": {
+      "label": "OH shift h0 4 cm 1"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/OH_shift_h0_3_cm_1": {
+      "label": "OH shift h0 3 cm 1"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/OH_shift_step_change_cm_1": {
+      "label": "OH shift step change cm 1"
+    },
+    "numerical_convergence_and_compact_data/numerical_checks/maximum_OH_compact_full_frequency_error_cm_1": {
+      "label": "maximum OH compact full frequency error cm 1"
+    },
+    "": {
+      "title": "tert-Butyl hydroperoxide: zero-point corrections along a relaxed torsion",
+      "units": {}
+    }
+  }
+}

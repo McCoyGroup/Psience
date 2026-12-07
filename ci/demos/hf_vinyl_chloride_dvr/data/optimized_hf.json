@@ -1,0 +1,44 @@
+{
+  "atoms": [
+    "F",
+    "H"
+  ],
+  "coords_bohr": [
+    [
+      -2.542167676123631e-15,
+      -1.527955700864077e-15,
+      -0.006962119411221423
+    ],
+    [
+      -4.829783082784171e-16,
+      -4.053326519831088e-16,
+      1.7369536103319299
+    ]
+  ],
+  "bonds": [
+    [
+      0,
+      1,
+      1
+    ]
+  ],
+  "energy_hartree": -100.32140715767409,
+  "gradient_norm_hartree_per_bohr": 2.0491550044586023e-06,
+  "optimized": true,
+  "seconds": 71.37811380065978,
+  "method": {
+    "method": "pyscf",
+    "basis_set": "def2-svp",
+    "level_of_theory": "wb97m-v",
+    "density_fit": true,
+    "grid_level": 3,
+    "threads": 4,
+    "max_memory": 5000,
+    "scf_options": {
+      "conv_tol": 1e-09,
+      "max_cycle": 100
+    },
+    "reuse_guess": true
+  },
+  "pyscf_version": "2.15.1"
+}

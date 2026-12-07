@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "Malonaldehyde: a two-dimensional proton-transfer DVR",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O\u2013H radius and angle with coordinate-dependent kinetic energy.",
+  "readout": "../readouts/malonaldehyde_proton_dvr.html"
+}

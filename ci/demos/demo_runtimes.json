@@ -363,5 +363,47 @@
       "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
+  },
+  "hf_vinyl_chloride_dvr": {
+    "expected_seconds": 780,
+    "expected_runtime": "about 13 minutes",
+    "measured_seconds": 761.0345159568824,
+    "cold_run_seconds": 761.0345159568824,
+    "cpu_cores": 1,
+    "numerical_threads": 1,
+    "status": "passed",
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "source_fingerprint": "66fe8aaa397386d2db020bef085219bfcdb3bcb04d3377f1438ecdbd55674e05"
+  },
+  "malonaldehyde_proton_dvr": {
+    "expected_seconds": 30,
+    "expected_runtime": "about 30 seconds",
+    "measured_seconds": 25.31077287066728,
+    "cold_run_seconds": 27.209129199385643,
+    "cpu_cores": 1,
+    "numerical_threads": 1,
+    "status": "passed",
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "source_fingerprint": "12671d45927a90d3857c29b036ead5c27c41f742274660a04947b5186ad5458e"
+  },
+  "peroxide_adiabatic_torsion": {
+    "expected_seconds": 240,
+    "expected_runtime": "about 4 minutes",
+    "measured_seconds": 193.83364785509184,
+    "cold_run_seconds": 193.83364785509184,
+    "cpu_cores": 1,
+    "numerical_threads": 1,
+    "status": "passed",
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "source_fingerprint": "97e210d8e689501358dbcc042038b776ad5c72e1abff1a3d265d43face02d26d"
   }
 }

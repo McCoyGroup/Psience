@@ -1,0 +1,22 @@
+{
+  "id": "x01_y16",
+  "xy_bohr": [
+    0.23621576557822127,
+    3.590479636788963
+  ],
+  "kind": "mesh",
+  "index": [
+    1,
+    16
+  ],
+  "energy_hartree": -266.60630296415604,
+  "seconds": 285.676267337054,
+  "threads": 8,
+  "scf_recovery_options": {
+    "conv_tol": 1e-09,
+    "max_cycle": 20,
+    "level_shift": 0.2,
+    "damp": 0.1,
+    "verbose": 4
+  }
+}

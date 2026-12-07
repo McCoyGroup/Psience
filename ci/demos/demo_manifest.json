@@ -1,89 +1,5 @@
 [
   {
-    "topic": "P01",
-    "slug": "structure_sources",
-    "package": "Psience",
-    "path": "ci/demos/structure_sources",
-    "data_bytes": 0,
-    "objects": [
-      "Molecule"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Start from a chemical string, generate a molecular geometry, and explore its structure through a native molecular Readout.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P07",
-    "slug": "water_isotope_shift",
-    "package": "Psience",
-    "path": "ci/demos/water_isotope_shift",
-    "data_bytes": 84690,
-    "objects": [
-      "Molecule",
-      "NormalModes",
-      "HarmonicSpectrum"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Replace a hydrogen mass with deuterium and inspect how the vibrational frequencies and mode mixtures change.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P12",
-    "slug": "dvr_dimensions",
-    "package": "Psience",
-    "path": "ci/demos/dvr_dimensions",
-    "data_bytes": 0,
-    "objects": [
-      "DVRResults",
-      "DVRWavefunctions"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Compare DVR energies and wavefunctions as coordinates and an explicit coupling model are added.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P14",
-    "slug": "periodic_kinetic_energy",
-    "package": "Psience",
-    "path": "ci/demos/periodic_kinetic_energy",
-    "data_bytes": 0,
-    "objects": [
-      "DVRResults",
-      "Coordinate-dependent kinetic model"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Solve a hindered-rotor model with periodic coordinates and a coordinate-dependent kinetic-energy operator.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P19",
-    "slug": "water_anharmonic",
-    "package": "Psience",
-    "path": "ci/demos/water_anharmonic",
-    "data_bytes": 84690,
-    "objects": [
-      "VPTAnalyzer (existing Readout)"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Use a quartic water force field to predict anharmonic transition frequencies and weak overtone bands.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
     "topic": "P23",
     "slug": "ammonia_franck_condon",
     "package": "Psience",
@@ -94,7 +10,39 @@
       "DiscreteSpectrum"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Connect ground- and excited-state geometries, umbrella motion, and Duschinsky mixing to distinct vibronic envelopes.",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P11",
+    "slug": "analytic_water_model",
+    "package": "Psience",
+    "path": "ci/demos/analytic_water_model",
+    "data_bytes": 84690,
+    "objects": [
+      "AnalyticModel"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P04",
+    "slug": "benzene_internals",
+    "package": "Psience",
+    "path": "ci/demos/benzene_internals",
+    "data_bytes": 2404,
+    "objects": [
+      "Internal coordinate representation"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -119,33 +67,83 @@
     }
   },
   {
-    "topic": "P03",
-    "slug": "fragment_bookkeeping",
+    "topic": "P25",
+    "slug": "cpmo3_archived_modes",
     "package": "Psience",
-    "path": "ci/demos/fragment_bookkeeping",
-    "data_bytes": 84690,
+    "path": "ci/demos/cpmo3_archived_modes",
+    "data_bytes": 47196,
     "objects": [
-      "MolecularTopology",
-      "Fragment mapping"
+      "NormalModes",
+      "HarmonicSpectrum",
+      "Molecule"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Split a molecule into fragments while preserving atom identities and the correspondence needed to recombine results.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P04",
-    "slug": "benzene_internals",
+    "topic": "P15",
+    "slug": "dgb_harmonic_benchmark",
     "package": "Psience",
-    "path": "ci/demos/benzene_internals",
-    "data_bytes": 2404,
+    "path": "ci/demos/dgb_harmonic_benchmark",
+    "data_bytes": 0,
     "objects": [
-      "Internal coordinate representation"
+      "DGB",
+      "DGBWavefunctions"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Explore redundant internal coordinates in benzene and inspect the transformations and subspace they define.",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "package": "Psience",
+    "slug": "diels_alder_mlip",
+    "title": "Endo and exo Diels–Alder pathways with two MLIPs",
+    "description": "Compare cyclopentadiene–maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.",
+    "path": "ci/demos/diels_alder_mlip",
+    "data_bytes": 943874,
+    "status": "executed and validated on both platforms",
+    "package_commits": {
+      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P25",
+    "slug": "diiron_archived_modes",
+    "package": "Psience",
+    "path": "ci/demos/diiron_archived_modes",
+    "data_bytes": 1693345,
+    "objects": [
+      "CubePropEvaluator (existing Readout)",
+      "Molecule",
+      "Spin density"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P12",
+    "slug": "dvr_dimensions",
+    "package": "Psience",
+    "path": "ci/demos/dvr_dimensions",
+    "data_bytes": 0,
+    "objects": [
+      "DVRResults",
+      "DVRWavefunctions"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -161,7 +159,77 @@
       "Molecular embedding/alignment result"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Remove rigid molecular motion and recover a shared frame for comparing geometries and vibrational data.",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P03",
+    "slug": "fragment_bookkeeping",
+    "package": "Psience",
+    "path": "ci/demos/fragment_bookkeeping",
+    "data_bytes": 84690,
+    "objects": [
+      "MolecularTopology",
+      "Fragment mapping"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P18",
+    "slug": "gaussian_basis_convergence",
+    "package": "Psience",
+    "path": "ci/demos/gaussian_basis_convergence",
+    "data_bytes": 0,
+    "objects": [
+      "DGB convergence study"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P_DVR_application",
+    "slug": "hf_vinyl_chloride_dvr",
+    "package": "Psience",
+    "path": "ci/demos/hf_vinyl_chloride_dvr",
+    "description": "Scan rigid HF around vinyl chloride at ωB97M-V/def2-SVP, then resolve coupled radial and angular bound states in its lowest sampled binding well with periodic interpolation and a coordinate-dependent moment of inertia.",
+    "data_bytes": 78505,
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "status": "executed and validated on both platforms",
+    "objects": [
+      "DVRResults",
+      "DVRWavefunctions",
+      "ProductGridInterpolator"
+    ],
+    "title": "HF–vinyl chloride: a coupled radial–angular DVR"
+  },
+  {
+    "topic": "P26",
+    "slug": "hydrogen_exchange_reaction",
+    "package": "Psience",
+    "path": "ci/demos/hydrogen_exchange_reaction",
+    "data_bytes": 0,
+    "objects": [
+      "Reaction profile",
+      "NEB diagnostics",
+      "Molecule"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -180,6 +248,25 @@
     }
   },
   {
+    "topic": "P_DVR_application",
+    "slug": "malonaldehyde_proton_dvr",
+    "package": "Psience",
+    "path": "ci/demos/malonaldehyde_proton_dvr",
+    "description": "Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O–H radius and angle with coordinate-dependent kinetic energy.",
+    "data_bytes": 49823,
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "status": "executed and validated on both platforms",
+    "objects": [
+      "DVRResults",
+      "DVRWavefunctions",
+      "ProductGridInterpolator"
+    ],
+    "title": "Malonaldehyde: a two-dimensional proton-transfer DVR"
+  },
+  {
     "topic": "P09",
     "slug": "methanol_relaxed_scan",
     "package": "Psience",
@@ -190,74 +277,59 @@
       "Optimization result"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Compare rigid and relaxed methanol torsion scans to see how structural relaxation changes the energy profile.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P10",
-    "slug": "pyscf_energy_gradient",
+    "topic": "P14",
+    "slug": "periodic_kinetic_energy",
     "package": "Psience",
-    "path": "ci/demos/pyscf_energy_gradient",
-    "data_bytes": 84690,
-    "objects": [
-      "Energy/gradient evaluation result"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Evaluate a molecular electronic energy and Cartesian gradient through Psience’s native PySCF interface.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P11",
-    "slug": "analytic_water_model",
-    "package": "Psience",
-    "path": "ci/demos/analytic_water_model",
-    "data_bytes": 84690,
-    "objects": [
-      "AnalyticModel"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Construct a coupled stretch–bend model with explicit potential parameters, coordinate conventions, and molecular context.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P15",
-    "slug": "dgb_harmonic_benchmark",
-    "package": "Psience",
-    "path": "ci/demos/dgb_harmonic_benchmark",
+    "path": "ci/demos/periodic_kinetic_energy",
     "data_bytes": 0,
     "objects": [
-      "DGB",
-      "DGBWavefunctions"
+      "DVRResults",
+      "Coordinate-dependent kinetic model"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Benchmark a distributed Gaussian vibrational basis against a harmonic reference and inspect its numerical accuracy.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P17",
-    "slug": "trajectory_sampling",
     "package": "Psience",
-    "path": "ci/demos/trajectory_sampling",
-    "data_bytes": 84690,
+    "slug": "peroxide_adiabatic_torsion",
+    "path": "ci/demos/peroxide_adiabatic_torsion",
+    "description": "",
+    "data_bytes": 8811080,
+    "package_commits": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "topic": "P-new",
     "objects": [
-      "AIMDSimulator",
-      "Trajectory",
-      "Plotly frame integration"
+      "Molecule",
+      "MolecularEmbedding",
+      "NormalModes",
+      "KineticTerms",
+      "VPTRunner",
+      "Checkpointer",
+      "NumpyTreeArchive"
     ],
+    "status": "executed and validated on both platforms"
+  },
+  {
+    "topic": "P13",
+    "slug": "proton_transfer",
+    "package": "Psience",
+    "path": "ci/demos/proton_transfer",
+    "data_bytes": 0,
     "status": "executed and validated on both platforms",
-    "description": "Animate vibrational trajectories over a potential surface and inspect how dynamics samples coordinate space.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -275,126 +347,23 @@
       "Molecule"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Use an original pyrene-anion force field in a three-mode VPT2 calculation of a coupled overtone–C–H stretch manifold.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P25",
-    "slug": "diiron_archived_modes",
+    "topic": "P10",
+    "slug": "pyscf_energy_gradient",
     "package": "Psience",
-    "path": "ci/demos/diiron_archived_modes",
-    "data_bytes": 1692437,
-    "objects": [
-      "CubePropEvaluator (existing Readout)",
-      "Molecule",
-      "Spin density"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Locate signed spin polarization in a di-iron nitrosyl complex using molecular isosurfaces, integrated projections, and a conservation check.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P25",
-    "slug": "cpmo3_archived_modes",
-    "package": "Psience",
-    "path": "ci/demos/cpmo3_archived_modes",
-    "data_bytes": 47196,
-    "objects": [
-      "NormalModes",
-      "HarmonicSpectrum",
-      "Molecule"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Assign coupled CO stretches in a metal carbonyl by comparing the original force field with carbon-isotope substitutions.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P16",
-    "slug": "water_gaussian_modes",
-    "package": "Psience",
-    "path": "ci/demos/water_gaussian_modes",
+    "path": "ci/demos/pyscf_energy_gradient",
     "data_bytes": 84690,
     "objects": [
-      "DGB",
-      "NormalModes",
-      "DGBWavefunctions"
+      "Energy/gradient evaluation result"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Build a Gaussian basis for water vibrations and visualize the projected nuclear probability density in the molecular plane.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P18",
-    "slug": "gaussian_basis_convergence",
-    "package": "Psience",
-    "path": "ci/demos/gaussian_basis_convergence",
-    "data_bytes": 0,
-    "objects": [
-      "DGB convergence study"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Compare Gaussian-basis energy accuracy, numerical conditioning, and computational cost as the basis changes.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P20",
-    "slug": "water_hot_bands",
-    "package": "Psience",
-    "path": "ci/demos/water_hot_bands",
-    "data_bytes": 84690,
-    "objects": [
-      "VPTAnalyzer (existing Readout)",
-      "Operator matrix elements"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Compare ground-state and hot-band intensities, then combine them using the room-temperature Boltzmann populations.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P21",
-    "slug": "water_fermi_block",
-    "package": "Psience",
-    "path": "ci/demos/water_fermi_block",
-    "data_bytes": 84690,
-    "objects": [
-      "VPTAnalyzer (existing resonance Readout)"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Inspect overtone–stretch mixing through an explicit VPT interaction block, eigenstate contributions, and labeled molecular motions.",
-    "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    }
-  },
-  {
-    "topic": "P22",
-    "slug": "water_vpt_approximations",
-    "package": "Psience",
-    "path": "ci/demos/water_vpt_approximations",
-    "data_bytes": 84690,
-    "objects": [
-      "VPTAnalyzer (existing correction Readout)"
-    ],
-    "status": "executed and validated on both platforms",
-    "description": "Compare VPT Hamiltonian approximations and quantify their effects on a water vibrational calculation.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -412,43 +381,41 @@
       "Checkpointer (existing Readout)"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Resume a staged molecular calculation from its checkpoint and inspect the preserved results and provenance.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P26",
-    "slug": "hydrogen_exchange_reaction",
+    "topic": "P01",
+    "slug": "structure_sources",
     "package": "Psience",
-    "path": "ci/demos/hydrogen_exchange_reaction",
+    "path": "ci/demos/structure_sources",
     "data_bytes": 0,
     "objects": [
-      "Reaction profile",
-      "NEB diagnostics",
       "Molecule"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Follow forming and breaking H–H bonds along an approximate electronic-structure path, with forces and convergence reported explicitly.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P27",
-    "slug": "water_two_dimensional_ir",
+    "topic": "P17",
+    "slug": "trajectory_sampling",
     "package": "Psience",
-    "path": "ci/demos/water_two_dimensional_ir",
+    "path": "ci/demos/trajectory_sampling",
     "data_bytes": 84690,
     "objects": [
-      "NonlinearResponseFunction",
-      "TwoDimensionalSpectrum",
-      "VPT transition network"
+      "AIMDSimulator",
+      "Trajectory",
+      "Plotly frame integration"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Explore stretch-selective 2D IR first, then compare whole-molecule excitation to understand extra coherence pathways and spectral wings.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -466,7 +433,74 @@
       "Channel-resolved wavefunction"
     ],
     "status": "executed and validated on both platforms",
-    "description": "Couple bright and dark electronic channels and connect avoided crossings and wavefunction mixing to borrowed absorption intensity.",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P19",
+    "slug": "water_anharmonic",
+    "package": "Psience",
+    "path": "ci/demos/water_anharmonic",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P21",
+    "slug": "water_fermi_block",
+    "package": "Psience",
+    "path": "ci/demos/water_fermi_block",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing resonance Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P16",
+    "slug": "water_gaussian_modes",
+    "package": "Psience",
+    "path": "ci/demos/water_gaussian_modes",
+    "data_bytes": 84690,
+    "objects": [
+      "DGB",
+      "NormalModes",
+      "DGBWavefunctions"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P20",
+    "slug": "water_hot_bands",
+    "package": "Psience",
+    "path": "ci/demos/water_hot_bands",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing Readout)",
+      "Operator matrix elements"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
@@ -479,35 +513,61 @@
     "path": "ci/demos/water_ir",
     "data_bytes": 85002,
     "status": "executed and validated on both platforms",
-    "description": "Connect water’s molecular geometry and normal-mode motions to its calculated infrared spectrum.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
-    "topic": "P13",
-    "slug": "proton_transfer",
+    "topic": "P07",
+    "slug": "water_isotope_shift",
     "package": "Psience",
-    "path": "ci/demos/proton_transfer",
-    "data_bytes": 0,
+    "path": "ci/demos/water_isotope_shift",
+    "data_bytes": 84690,
+    "objects": [
+      "Molecule",
+      "NormalModes",
+      "HarmonicSpectrum"
+    ],
     "status": "executed and validated on both platforms",
-    "description": "Compare hydrogen and deuterium tunneling in a proton-transfer model using DVR energies and wavefunctions.",
+    "description": "",
     "package_commits": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   },
   {
+    "topic": "P27",
+    "slug": "water_two_dimensional_ir",
     "package": "Psience",
-    "slug": "diels_alder_mlip",
-    "title": "Endo and exo Diels–Alder pathways with two MLIPs",
-    "description": "Compare cyclopentadiene–maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.",
-    "path": "ci/demos/diels_alder_mlip",
-    "data_bytes": 943874,
+    "path": "ci/demos/water_two_dimensional_ir",
+    "data_bytes": 84690,
+    "objects": [
+      "NonlinearResponseFunction",
+      "TwoDimensionalSpectrum",
+      "VPT transition network"
+    ],
     "status": "executed and validated on both platforms",
+    "description": "",
     "package_commits": {
-      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    }
+  },
+  {
+    "topic": "P22",
+    "slug": "water_vpt_approximations",
+    "package": "Psience",
+    "path": "ci/demos/water_vpt_approximations",
+    "data_bytes": 84690,
+    "objects": [
+      "VPTAnalyzer (existing correction Readout)"
+    ],
+    "status": "executed and validated on both platforms",
+    "description": "",
+    "package_commits": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   }

@@ -1,0 +1,804 @@
+{
+  "primary": [
+    {
+      "index": 0,
+      "spacing": 0.4,
+      "energy_hartree": -308.7939010973327,
+      "harmonic_zpe_hartree": 0.13850819504508852,
+      "vpt2_zpe_hartree": 0.13686005542280638,
+      "energy_corrections_hartree": [
+        [
+          0.13850819504627643,
+          0.0,
+          -0.0016481396234700537
+        ]
+      ],
+      "seconds": 3609.1280492320657,
+      "cpu_cores": 16
+    },
+    {
+      "index": 1,
+      "spacing": 0.4,
+      "energy_hartree": -308.7937787803402,
+      "harmonic_zpe_hartree": 0.13854037090037422,
+      "vpt2_zpe_hartree": 0.13684946948193755,
+      "energy_corrections_hartree": [
+        [
+          0.138540370902261,
+          0.0,
+          -0.0016909014203234582
+        ]
+      ],
+      "seconds": 2902.282502202317,
+      "cpu_cores": 16
+    },
+    {
+      "index": 2,
+      "spacing": 0.4,
+      "energy_hartree": -308.7934786710613,
+      "harmonic_zpe_hartree": 0.13857449925950932,
+      "vpt2_zpe_hartree": 0.13688471674893213,
+      "energy_corrections_hartree": [
+        [
+          0.13857449926190854,
+          0.0,
+          -0.001689782512976406
+        ]
+      ],
+      "seconds": 2908.580049023032,
+      "cpu_cores": 16
+    },
+    {
+      "index": 3,
+      "spacing": 0.4,
+      "energy_hartree": -308.7931036044343,
+      "harmonic_zpe_hartree": 0.13860420994848172,
+      "vpt2_zpe_hartree": 0.13692012494124003,
+      "energy_corrections_hartree": [
+        [
+          0.13860420995049588,
+          0.0,
+          -0.0016840850092558366
+        ]
+      ],
+      "seconds": 3678.610826468095,
+      "cpu_cores": 16
+    },
+    {
+      "index": 4,
+      "spacing": 0.4,
+      "energy_hartree": -308.7927506208107,
+      "harmonic_zpe_hartree": 0.13862793162761203,
+      "vpt2_zpe_hartree": 0.13695300481967743,
+      "energy_corrections_hartree": [
+        [
+          0.13862793162862447,
+          0.0,
+          -0.0016749268089470445
+        ]
+      ],
+      "seconds": 2887.189645577222,
+      "cpu_cores": 16
+    },
+    {
+      "index": 5,
+      "spacing": 0.4,
+      "energy_hartree": -308.79250030478664,
+      "harmonic_zpe_hartree": 0.13864317383837294,
+      "vpt2_zpe_hartree": 0.13697264033054304,
+      "energy_corrections_hartree": [
+        [
+          0.13864317383878066,
+          0.0,
+          -0.001670533508237611
+        ]
+      ],
+      "seconds": 2903.249663827941,
+      "cpu_cores": 16
+    },
+    {
+      "index": 6,
+      "spacing": 0.4,
+      "energy_hartree": -308.79240969345847,
+      "harmonic_zpe_hartree": 0.13864834145589996,
+      "vpt2_zpe_hartree": 0.13697983935186892,
+      "energy_corrections_hartree": [
+        [
+          0.138648341456663,
+          0.0,
+          -0.0016685021047940733
+        ]
+      ],
+      "seconds": 3642.6730374526232,
+      "cpu_cores": 16
+    }
+  ],
+  "finite_difference_controls": [
+    {
+      "index": 0,
+      "spacing": 0.3,
+      "energy_hartree": -308.7939010973327,
+      "harmonic_zpe_hartree": 0.13850819504508852,
+      "vpt2_zpe_hartree": 0.1368718352670619,
+      "energy_corrections_hartree": [
+        [
+          0.13850819504627643,
+          0.0,
+          -0.0016363597792145288
+        ]
+      ],
+      "seconds": 2767.539509098977,
+      "cpu_cores": 16
+    },
+    {
+      "index": 6,
+      "spacing": 0.3,
+      "energy_hartree": -308.79240969345847,
+      "harmonic_zpe_hartree": 0.13864834145589996,
+      "vpt2_zpe_hartree": 0.1369996067457122,
+      "energy_corrections_hartree": [
+        [
+          0.138648341456663,
+          0.0,
+          -0.0016487347109507928
+        ]
+      ],
+      "seconds": 2709.1399096678942,
+      "cpu_cores": 16
+    }
+  ],
+  "finite_difference_spacing": 0.4,
+  "control_spacing": 0.3,
+  "representation": "Dimensionless, mass-weighted native finite-constraint normal coordinates",
+  "quartic_storage": "All permutations with even multiplicities: iiii and iijj. Each G2 permutation is retained separately.",
+  "omitted_terms": "Only H2 coefficients with zero diagonal harmonic-product-state expectation by parity; all H1 terms retained.",
+  "source_fingerprints": {
+    "force_field_generation": "5f2ba2a84fe72aefa6c2d383a783e8e4b206a155c417d87fbb09ba757c89e1ee",
+    "final_source_validation": "a79687864b67e8557979bdc9e04c79851d8618bddc9cba2667ba1d29aebd3c9b"
+  },
+  "oh_stretch": {
+    "primary": [
+      {
+        "index": 0,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9996365752803839,
+        "harmonic_frequency_cm_1": 3784.5128779730867,
+        "vpt2_fundamental_cm_1": 3594.5198200248474,
+        "state_energies_hartree": [
+          0.13686005542280638,
+          0.15323789279607652
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13850819504627643,
+            0.0,
+            -0.0016481396234700537
+          ],
+          [
+            0.1557517044848048,
+            0.0,
+            -0.002513811688728283
+          ]
+        ],
+        "largest_first_order_coefficient": 0.39942784632154177,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7125171914484695,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 118.85812165075913
+      },
+      {
+        "index": 1,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9997196980556424,
+        "harmonic_frequency_cm_1": 3794.6716142023447,
+        "vpt2_fundamental_cm_1": 3607.1084114355444,
+        "state_energies_hartree": [
+          0.13684946948193755,
+          0.15328466469803675
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.138540370902261,
+            0.0,
+            -0.0016909014203234582
+          ],
+          [
+            0.15583016695105967,
+            0.0,
+            -0.0025455022530229254
+          ]
+        ],
+        "largest_first_order_coefficient": 0.404482214471004,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7117918707006967,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 116.2398583907634
+      },
+      {
+        "index": 2,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9997836791593473,
+        "harmonic_frequency_cm_1": 3803.5309842176894,
+        "vpt2_fundamental_cm_1": 3618.1654355818105,
+        "state_energies_hartree": [
+          0.13688471674893213,
+          0.15337029147394127
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13857449926190854,
+            0.0,
+            -0.001689782512976406
+          ],
+          [
+            0.15590466157257302,
+            0.0,
+            -0.002534370098631761
+          ]
+        ],
+        "largest_first_order_coefficient": 0.4072602039148982,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7119841653090547,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 113.00702336709946
+      },
+      {
+        "index": 3,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9998152328856469,
+        "harmonic_frequency_cm_1": 3810.430392163365,
+        "vpt2_fundamental_cm_1": 3627.448862567148,
+        "state_energies_hartree": [
+          0.13692012494124003,
+          0.1534479980718903
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13860420995049588,
+            0.0,
+            -0.0016840850092558366
+          ],
+          [
+            0.15596580827658565,
+            0.0,
+            -0.002517810204695362
+          ]
+        ],
+        "largest_first_order_coefficient": 0.4085251832763958,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7123331006197194,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 115.9916634792462
+      },
+      {
+        "index": 4,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9998181402405457,
+        "harmonic_frequency_cm_1": 3815.15352685215,
+        "vpt2_fundamental_cm_1": 3634.764048440903,
+        "state_energies_hartree": [
+          0.13695300481967743,
+          0.1535142083896059
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13862793162862447,
+            0.0,
+            -0.0016749268089470445
+          ],
+          [
+            0.15601105013785405,
+            0.0,
+            -0.0024968417482481623
+          ]
+        ],
+        "largest_first_order_coefficient": 0.40893438186639136,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7125283102334667,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 109.33134147897363
+      },
+      {
+        "index": 5,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9998087350728114,
+        "harmonic_frequency_cm_1": 3817.8992791598653,
+        "vpt2_fundamental_cm_1": 3639.6338469583434,
+        "state_energies_hartree": [
+          0.13697264033054304,
+          0.1535560323351311
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13864317383878066,
+            0.0,
+            -0.001670533508237611
+          ],
+          [
+            0.1560388029146998,
+            0.0,
+            -0.002482770579568681
+          ]
+        ],
+        "largest_first_order_coefficient": 0.4090285153318971,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7133619170371259,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 107.9270357247442
+      },
+      {
+        "index": 6,
+        "spacing": 0.4,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9998033957472977,
+        "harmonic_frequency_cm_1": 3818.814177883275,
+        "vpt2_fundamental_cm_1": 3641.3826426411943,
+        "state_energies_hartree": [
+          0.13697983935186892,
+          0.15357119945587688
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.138648341456663,
+            0.0,
+            -0.0016685021047940733
+          ],
+          [
+            0.15604813911872428,
+            0.0,
+            -0.002476939662847403
+          ]
+        ],
+        "largest_first_order_coefficient": 0.4090656465374117,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7313728767685823,
+        "maximum_compact_full_energy_error_hartree": 0.0,
+        "seconds": 107.92601474374533
+      }
+    ],
+    "finite_difference_controls": [
+      {
+        "index": 0,
+        "spacing": 0.3,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9996365752803839,
+        "harmonic_frequency_cm_1": 3784.5128779730867,
+        "vpt2_fundamental_cm_1": 3593.256302438163,
+        "state_energies_hartree": [
+          0.1368718352670619,
+          0.15324391563060916
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.13850819504627643,
+            0.0,
+            -0.0016363597792145288
+          ],
+          [
+            0.1557517044848048,
+            0.0,
+            -0.0025077888541956282
+          ]
+        ],
+        "largest_first_order_coefficient": 0.39907007128345384,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7114147100586693,
+        "seconds": 65.59602892398834
+      },
+      {
+        "index": 6,
+        "spacing": 0.3,
+        "mode_index": 40,
+        "oh_bond_response_share": 0.9998033957472977,
+        "harmonic_frequency_cm_1": 3818.814177883275,
+        "vpt2_fundamental_cm_1": 3643.0686220520743,
+        "state_energies_hartree": [
+          0.1369996067457122,
+          0.15359864873714565
+        ],
+        "energy_corrections_hartree": [
+          [
+            0.138648341456663,
+            0.0,
+            -0.0016487347109507928
+          ],
+          [
+            0.15604813911872428,
+            0.0,
+            -0.0024494903815786362
+          ]
+        ],
+        "largest_first_order_coefficient": 0.40871273850298073,
+        "largest_first_order_state": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "first_order_correction_norm": 0.7304352876805924,
+        "seconds": 60.81731460429728
+      }
+    ],
+    "method": "Native matrix VPT2 energies of the ground and O\u2013H one-quantum states; all 41 modes retained.",
+    "tracking": "Largest squared O\u2013H bond response in the archived dimensionless normal coordinates."
+  }
+}

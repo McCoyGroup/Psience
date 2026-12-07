@@ -1,0 +1,8 @@
+{
+  "points": 250,
+  "mesh_points": 222,
+  "validation_points": 28,
+  "total_point_wall_seconds": 36507.63732552342,
+  "allocated_cpu_hours": 40.5640414728038,
+  "surface_file_bytes": 12482
+}

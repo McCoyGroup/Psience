@@ -1,54 +1,6 @@
 {
   "by_demo": {
-    "structure_sources": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "water_isotope_shift": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "dvr_dimensions": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "periodic_kinetic_energy": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "water_anharmonic": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
     "ammonia_franck_condon": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "butane_conformers": {
-      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "fragment_bookkeeping": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "benzene_internals": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "eckart_alignment": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "localized_water_modes": {
-      "McUtils": "d635c6f3ff3312056917d16ec374da621d78d944",
-      "Psience": "5e0f40fd7ea150096f14735eedfa67dd93d40ab9"
-    },
-    "methanol_relaxed_scan": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "pyscf_energy_gradient": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
@@ -56,27 +8,39 @@
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "dgb_harmonic_benchmark": {
+    "benzene_internals": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "trajectory_sampling": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "pyrene_archived_modes": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
-    },
-    "diiron_archived_modes": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+    "butane_conformers": {
+      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
     "cpmo3_archived_modes": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "water_gaussian_modes": {
+    "dgb_harmonic_benchmark": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "diels_alder_mlip": {
+      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "diiron_archived_modes": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "dvr_dimensions": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "eckart_alignment": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "fragment_bookkeeping": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
@@ -84,15 +48,43 @@
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "water_hot_bands": {
+    "hf_vinyl_chloride_dvr": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "hydrogen_exchange_reaction": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "water_fermi_block": {
+    "localized_water_modes": {
+      "McUtils": "d635c6f3ff3312056917d16ec374da621d78d944",
+      "Psience": "5e0f40fd7ea150096f14735eedfa67dd93d40ab9"
+    },
+    "malonaldehyde_proton_dvr": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "methanol_relaxed_scan": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "water_vpt_approximations": {
+    "periodic_kinetic_energy": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "peroxide_adiabatic_torsion": {
+      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    },
+    "proton_transfer": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "pyrene_archived_modes": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "pyscf_energy_gradient": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
@@ -100,11 +92,11 @@
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "hydrogen_exchange_reaction": {
+    "structure_sources": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "water_two_dimensional_ir": {
+    "trajectory_sampling": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
@@ -112,16 +104,36 @@
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
+    "water_anharmonic": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "water_fermi_block": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "water_gaussian_modes": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "water_hot_bands": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
     "water_ir": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "proton_transfer": {
+    "water_isotope_shift": {
       "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     },
-    "diels_alder_mlip": {
-      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
+    "water_two_dimensional_ir": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
+      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    },
+    "water_vpt_approximations": {
+      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
       "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
     }
   }

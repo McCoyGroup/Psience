@@ -1,0 +1,16 @@
+{
+  "interpolation": "log-cubic",
+  "low_energy_validation_RMS_cm_1": {
+    "linear": 322.35145495239146,
+    "cubic": 1733.038172929966,
+    "log-cubic": 89.45039669131899
+  },
+  "cubic_below_lowest_sample_cm_1": 148474.40665523018,
+  "log_energy_floor_cm_1": -2327.577367547704,
+  "dense_interaction_minimum_cm_1": {
+    "linear": -1163.7886837738497,
+    "cubic": -149638.19533900404,
+    "log-cubic": -1390.1277084597943
+  },
+  "rule": "Among periodic linear, raw cubic, and log-cubic interpolants, reject dense minima more than 100 cm^-1 below the lowest independently observed energy, then select the smallest low-energy validation RMS. The log offset is twice the lowest grid interaction energy."
+}

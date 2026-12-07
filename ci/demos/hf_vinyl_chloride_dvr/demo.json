@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "HF\u2013vinyl chloride: a coupled radial\u2013angular DVR",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Scan rigid HF around vinyl chloride at \u03c9B97M-V/def2-SVP, then resolve coupled radial and angular bound states in its lowest sampled binding well with periodic interpolation and a coordinate-dependent moment of inertia.",
+  "readout": "../readouts/hf_vinyl_chloride_dvr.html",
+  "thumbnail": "thumbnail.png"
+}

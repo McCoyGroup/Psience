@@ -1,0 +1,30 @@
+{
+  "dependencies": [
+    "python=3.11",
+    {
+      "pip": [
+        "numpy==2.4.6",
+        "scipy==1.17.1",
+        "matplotlib==3.10.9",
+        "nbformat==5.10.4",
+        "nbclient==0.10.4",
+        "numba==0.68.0",
+        "sympy==1.14.0",
+        "plotly==7.2.0",
+        "rdkit==2026.9.1",
+        "PyYAML",
+        "packaging",
+        "ipywidgets>=8.1,<9",
+        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+        "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@c68b0566b253a42d7a4898e274b61c54d54b2bbe",
+        "jupyterlab",
+        "ipykernel"
+      ]
+    },
+    "pip"
+  ],
+  "name": "Malonaldehyde--a-two-dimensional-proton-transfer-DVR",
+  "channels": [
+    "conda-forge"
+  ]
+}

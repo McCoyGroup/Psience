@@ -1,0 +1,24 @@
+{
+  "slug": "peroxide_adiabatic_torsion",
+  "wall_seconds": 49.65944170812145,
+  "cpu_cores": 1,
+  "platform": "Darwin",
+  "machine": "arm64",
+  "python": "3.11.17",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "cells": 6,
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+  },
+  "package_commits": {
+    "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
+    "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+  },
+  "development_overlay": null,
+  "error_outputs": 0
+}

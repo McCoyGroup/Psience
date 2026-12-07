@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "name": "tert-Butyl hydroperoxide: vibrationally adiabatic torsion",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "thumbnail": "thumbnail.png"
+}

@@ -28,6 +28,7 @@ h2{font-size:26px;line-height:1.25;letter-spacing:-.025em;margin:0 0 12px}.launc
 .card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .demo-card{display:flex;flex-direction:column;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #1f4e7905;transition:box-shadow .15s,border-color .15s}
 .demo-card:hover{border-color:#9ab1c7;box-shadow:0 6px 20px #1f4e790d}.mcui-card-header,.mcui-card-body,.mcui-card-footer{display:block}
+.demo-thumbnail-link{display:block;margin:0 22px 20px}.demo-thumbnail{display:block;width:calc(100% - 44px);margin:0 22px 20px;aspect-ratio:16/9;object-fit:contain;background:var(--wash);border:1px solid var(--line);border-radius:6px}.demo-thumbnail-link .demo-thumbnail{width:100%;margin:0}
 .demo-card .mcui-card-header{padding:20px 22px 0}.badges{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .package-badge{color:var(--blue);background:#edf3f8;padding:4px 8px;border-radius:5px}.psience .package-badge{color:#225d56;background:#eaf3ef}.topic{color:#657385}
 .demo-card .mcui-card-body{padding:13px 22px 20px;flex:1}.demo-card h3{font-size:19px;line-height:1.35;letter-spacing:-.015em;margin:0 0 12px;font-weight:700}
@@ -54,7 +55,7 @@ h2{font-size:26px;line-height:1.25;letter-spacing:-.025em;margin:0 0 12px}.launc
       <p class="eyebrow">Scientific demo portfolio</p>
       <h1>Psience scientific demos</h1>
       <p class="lede"></p>
-      <div class="summary"><span>31 demos</span><span>Code + inputs in each ZIP</span><span>Portable native launchers</span></div>
+      <div class="summary"><span>34 demos</span><span>Code + inputs in each ZIP</span><span>Portable native launchers</span></div>
     </section>
     <section class="launch" id="launch" aria-labelledby="launch-heading">
       <h2 id="launch-heading">Run a demo</h2>
@@ -70,186 +71,238 @@ h2{font-size:26px;line-height:1.25;letter-spacing:-.025em;margin:0 0 12px}.launc
       <div class="card-grid"><mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-0">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-0"><a href="readouts/ammonia_franck_condon.html">Connect molecular geometry changes to a vibronic envelope</a></h3><p class="description">Connect ground- and excited-state geometries, umbrella motion, and Duschinsky mixing to distinct vibronic envelopes.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/ammonia_franck_condon.html" class="button primary">View readout</a><a href="downloads/ammonia_franck_condon/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-1">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-1"><a href="readouts/analytic_water_model.html">Construct a coupled stretch&#8211;bend molecular model</a></h3><p class="description">Construct a coupled stretch–bend model with explicit potential parameters, coordinate conventions, and molecular context.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/analytic_water_model.html" class="button primary">View readout</a><a href="downloads/analytic_water_model/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-2">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-2"><a href="readouts/benzene_internals.html">Inspect redundant internal coordinates in a ring</a></h3><p class="description">Explore redundant internal coordinates in benzene and inspect the transformations and subspace they define.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/benzene_internals.html" class="button primary">View readout</a><a href="downloads/benzene_internals/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-3">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-3"><a href="readouts/butane_conformers.html">Generate and rank a small conformer ensemble</a></h3><p class="description">Generate and rank butane conformers, then select an energy-table entry to inspect its molecular structure.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/butane_conformers.html" class="button primary">View readout</a><a href="downloads/butane_conformers/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-4">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-4"><a href="readouts/cpmo3_archived_modes.html">Metal carbonyls: assign coupled CO stretches by isotope substitution</a></h3><p class="description">Assign coupled CO stretches in a metal carbonyl by comparing the original force field with carbon-isotope substitutions.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/cpmo3_archived_modes.html" class="button primary">View readout</a><a href="downloads/cpmo3_archived_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-5">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-5"><a href="readouts/dgb_harmonic_benchmark.html">Benchmark a distributed Gaussian harmonic basis</a></h3><p class="description">Benchmark a distributed Gaussian vibrational basis against a harmonic reference and inspect its numerical accuracy.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/dgb_harmonic_benchmark.html" class="button primary">View readout</a><a href="downloads/dgb_harmonic_benchmark/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-6">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-6"><a href="readouts/diels_alder_mlip.html">Endo and exo Diels&#8211;Alder pathways with two MLIPs</a></h3><p class="description">Compare cyclopentadiene–maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.</p></mcui-panel-body>
+  <a href="readouts/diels_alder_mlip.html" class="demo-thumbnail-link"><img src="diels_alder_mlip/thumbnail.png" alt="Endo and exo Diels&#8211;Alder pathways with two MLIPs" loading="lazy" decoding="async" class="demo-thumbnail"></a>
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/diels_alder_mlip.html" class="button primary">View readout</a><a href="downloads/diels_alder_mlip/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-7">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-7"><a href="readouts/diiron_archived_modes.html">Di-iron nitrosyl: where are the unpaired electrons?</a></h3><p class="description">Locate signed spin polarization in a di-iron nitrosyl complex using molecular isosurfaces, integrated projections, and a conservation check.</p></mcui-panel-body>
+  <a href="readouts/diiron_archived_modes.html" class="demo-thumbnail-link"><img src="diiron_archived_modes/thumbnail.png" alt="Di-iron nitrosyl: where are the unpaired electrons?" loading="lazy" decoding="async" class="demo-thumbnail"></a>
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/diiron_archived_modes.html" class="button primary">View readout</a><a href="downloads/diiron_archived_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-8">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-8"><a href="readouts/dvr_dimensions.html">From a one-mode DVR to a coupled coordinate grid</a></h3><p class="description">Compare DVR energies and wavefunctions as coordinates and an explicit coupling model are added.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/dvr_dimensions.html" class="button primary">View readout</a><a href="downloads/dvr_dimensions/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-9">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-9"><a href="readouts/eckart_alignment.html">Recover a shared molecular frame after rigid motion</a></h3><p class="description">Remove rigid molecular motion and recover a shared frame for comparing geometries and vibrational data.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/eckart_alignment.html" class="button primary">View readout</a><a href="downloads/eckart_alignment/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-10">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-10"><a href="readouts/fragment_bookkeeping.html">Preserve atom identities when splitting a molecule</a></h3><p class="description">Split a molecule into fragments while preserving atom identities and the correspondence needed to recombine results.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/fragment_bookkeeping.html" class="button primary">View readout</a><a href="downloads/fragment_bookkeeping/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-11">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
   <mcui-panel-body class="mcui-card-body"><h3 id="demo-11"><a href="readouts/gaussian_basis_convergence.html">Measure Gaussian basis accuracy and cost together</a></h3><p class="description">Compare Gaussian-basis energy accuracy, numerical conditioning, and computational cost as the basis changes.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/gaussian_basis_convergence.html" class="button primary">View readout</a><a href="downloads/gaussian_basis_convergence/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-12">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-12"><a href="readouts/hydrogen_exchange_reaction.html">Follow bond exchange along an electronic-structure reaction path</a></h3><p class="description">Follow forming and breaking H–H bonds along an approximate electronic-structure path, with forces and convergence reported explicitly.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/hydrogen_exchange_reaction.html" class="button primary">View readout</a><a href="downloads/hydrogen_exchange_reaction/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-12"><a href="readouts/hf_vinyl_chloride_dvr.html">HF&#8211;vinyl chloride: a coupled radial&#8211;angular DVR</a></h3><p class="description">Scan rigid HF around vinyl chloride at ωB97M-V/def2-SVP, then resolve coupled radial and angular bound states in its lowest sampled binding well with periodic interpolation and a coordinate-dependent moment of inertia.</p></mcui-panel-body>
+  <a href="readouts/hf_vinyl_chloride_dvr.html" class="demo-thumbnail-link"><img src="hf_vinyl_chloride_dvr/thumbnail.png" alt="HF&#8211;vinyl chloride: a coupled radial&#8211;angular DVR" loading="lazy" decoding="async" class="demo-thumbnail"></a>
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/hf_vinyl_chloride_dvr.html" class="button primary">View readout</a><a href="downloads/hf_vinyl_chloride_dvr/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-13">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-13"><a href="readouts/localized_water_modes.html">Normal and bond-localized water stretches</a></h3><p class="description">Localize the two water stretching modes onto individual O–H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/localized_water_modes.html" class="button primary">View readout</a><a href="downloads/localized_water_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-13"><a href="readouts/hydrogen_exchange_reaction.html">Follow bond exchange along an electronic-structure reaction path</a></h3><p class="description">Follow forming and breaking H–H bonds along an approximate electronic-structure path, with forces and convergence reported explicitly.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/hydrogen_exchange_reaction.html" class="button primary">View readout</a><a href="downloads/hydrogen_exchange_reaction/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-14">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-14"><a href="readouts/methanol_relaxed_scan.html">Compare rigid and relaxed methanol torsion scans</a></h3><p class="description">Compare rigid and relaxed methanol torsion scans to see how structural relaxation changes the energy profile.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/methanol_relaxed_scan.html" class="button primary">View readout</a><a href="downloads/methanol_relaxed_scan/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-14"><a href="readouts/localized_water_modes.html">Normal and bond-localized water stretches</a></h3><p class="description">Localize the two water stretching modes onto individual O–H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/localized_water_modes.html" class="button primary">View readout</a><a href="downloads/localized_water_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-15">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-15"><a href="readouts/periodic_kinetic_energy.html">A hindered rotor with a coordinate-dependent mass</a></h3><p class="description">Solve a hindered-rotor model with periodic coordinates and a coordinate-dependent kinetic-energy operator.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/periodic_kinetic_energy.html" class="button primary">View readout</a><a href="downloads/periodic_kinetic_energy/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-15"><a href="readouts/malonaldehyde_proton_dvr.html">Malonaldehyde: a two-dimensional proton-transfer DVR</a></h3><p class="description">Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O–H radius and angle with coordinate-dependent kinetic energy.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/malonaldehyde_proton_dvr.html" class="button primary">View readout</a><a href="downloads/malonaldehyde_proton_dvr/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-16">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-16"><a href="readouts/proton_transfer.html">Isotope effects on proton-transfer tunneling</a></h3><p class="description">Compare hydrogen and deuterium tunneling in a proton-transfer model using DVR energies and wavefunctions.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/proton_transfer.html" class="button primary">View readout</a><a href="downloads/proton_transfer/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-16"><a href="readouts/methanol_relaxed_scan.html">Compare rigid and relaxed methanol torsion scans</a></h3><p class="description">Compare rigid and relaxed methanol torsion scans to see how structural relaxation changes the energy profile.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/methanol_relaxed_scan.html" class="button primary">View readout</a><a href="downloads/methanol_relaxed_scan/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-17">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-17"><a href="readouts/pyrene_archived_modes.html">Pyrene anion: reduced-mode anharmonic C&#8211;H spectroscopy</a></h3><p class="description">Use an original pyrene-anion force field in a three-mode VPT2 calculation of a coupled overtone–C–H stretch manifold.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/pyrene_archived_modes.html" class="button primary">View readout</a><a href="downloads/pyrene_archived_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-17"><a href="readouts/periodic_kinetic_energy.html">A hindered rotor with a coordinate-dependent mass</a></h3><p class="description">Solve a hindered-rotor model with periodic coordinates and a coordinate-dependent kinetic-energy operator.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/periodic_kinetic_energy.html" class="button primary">View readout</a><a href="downloads/periodic_kinetic_energy/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-18">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-18"><a href="readouts/pyscf_energy_gradient.html">Evaluate a molecule with a native electronic-structure backend</a></h3><p class="description">Evaluate a molecular electronic energy and Cartesian gradient through Psience’s native PySCF interface.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/pyscf_energy_gradient.html" class="button primary">View readout</a><a href="downloads/pyscf_energy_gradient/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-18"><a href="readouts/peroxide_adiabatic_torsion.html">tert-Butyl hydroperoxide: vibrationally adiabatic torsion</a></h3><p class="description">A relaxed MACE-OMol peroxide torsion scan with harmonic and VPT2 zero-point corrections from all 41 transverse vibrational coordinates. Track the harmonic and anharmonic O–H stretch frequency shifts along the path. Seven independent points on one side are compared with a rigid scan and reflected for the equivalent well.</p></mcui-panel-body>
+  <a href="readouts/peroxide_adiabatic_torsion.html" class="demo-thumbnail-link"><img src="peroxide_adiabatic_torsion/thumbnail.png" alt="tert-Butyl hydroperoxide: vibrationally adiabatic torsion" loading="lazy" decoding="async" class="demo-thumbnail"></a>
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/peroxide_adiabatic_torsion.html" class="button primary">View readout</a><a href="downloads/peroxide_adiabatic_torsion/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-19">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-19"><a href="readouts/resumable_molecular_profile.html">Resume a staged molecular profile from its checkpoint</a></h3><p class="description">Resume a staged molecular calculation from its checkpoint and inspect the preserved results and provenance.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/resumable_molecular_profile.html" class="button primary">View readout</a><a href="downloads/resumable_molecular_profile/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-19"><a href="readouts/proton_transfer.html">Isotope effects on proton-transfer tunneling</a></h3><p class="description">Compare hydrogen and deuterium tunneling in a proton-transfer model using DVR energies and wavefunctions.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/proton_transfer.html" class="button primary">View readout</a><a href="downloads/proton_transfer/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-20">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-20"><a href="readouts/structure_sources.html">From a chemical string to a molecular Readout</a></h3><p class="description">Start from a chemical string, generate a molecular geometry, and explore its structure through a native molecular Readout.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/structure_sources.html" class="button primary">View readout</a><a href="downloads/structure_sources/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-20"><a href="readouts/pyrene_archived_modes.html">Pyrene anion: reduced-mode anharmonic C&#8211;H spectroscopy</a></h3><p class="description">Use an original pyrene-anion force field in a three-mode VPT2 calculation of a coupled overtone–C–H stretch manifold.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/pyrene_archived_modes.html" class="button primary">View readout</a><a href="downloads/pyrene_archived_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-21">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-21"><a href="readouts/trajectory_sampling.html">Use dynamics to sample a vibrational coordinate space</a></h3><p class="description">Animate vibrational trajectories over a potential surface and inspect how dynamics samples coordinate space.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/trajectory_sampling.html" class="button primary">View readout</a><a href="downloads/trajectory_sampling/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-21"><a href="readouts/pyscf_energy_gradient.html">Evaluate a molecule with a native electronic-structure backend</a></h3><p class="description">Evaluate a molecular electronic energy and Cartesian gradient through Psience’s native PySCF interface.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/pyscf_energy_gradient.html" class="button primary">View readout</a><a href="downloads/pyscf_energy_gradient/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-22">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-22"><a href="readouts/vibronic_intensity_borrowing.html">See a dark electronic state borrow vibronic intensity</a></h3><p class="description">Couple bright and dark electronic channels and connect avoided crossings and wavefunction mixing to borrowed absorption intensity.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/vibronic_intensity_borrowing.html" class="button primary">View readout</a><a href="downloads/vibronic_intensity_borrowing/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-22"><a href="readouts/resumable_molecular_profile.html">Resume a staged molecular profile from its checkpoint</a></h3><p class="description">Resume a staged molecular calculation from its checkpoint and inspect the preserved results and provenance.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/resumable_molecular_profile.html" class="button primary">View readout</a><a href="downloads/resumable_molecular_profile/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-23">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-23"><a href="readouts/water_anharmonic.html">Predict weak overtone bands with vibrational perturbation theory</a></h3><p class="description">Use a quartic water force field to predict anharmonic transition frequencies and weak overtone bands.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_anharmonic.html" class="button primary">View readout</a><a href="downloads/water_anharmonic/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-23"><a href="readouts/structure_sources.html">From a chemical string to a molecular Readout</a></h3><p class="description">Start from a chemical string, generate a molecular geometry, and explore its structure through a native molecular Readout.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/structure_sources.html" class="button primary">View readout</a><a href="downloads/structure_sources/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-24">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-24"><a href="readouts/water_fermi_block.html">Inspect overtone&#8211;stretch mixing in a declared VPT block</a></h3><p class="description">Inspect overtone–stretch mixing through an explicit VPT interaction block, eigenstate contributions, and labeled molecular motions.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_fermi_block.html" class="button primary">View readout</a><a href="downloads/water_fermi_block/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-24"><a href="readouts/trajectory_sampling.html">Use dynamics to sample a vibrational coordinate space</a></h3><p class="description">Animate vibrational trajectories over a potential surface and inspect how dynamics samples coordinate space.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/trajectory_sampling.html" class="button primary">View readout</a><a href="downloads/trajectory_sampling/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-25">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-25"><a href="readouts/water_gaussian_modes.html">Build a Gaussian basis for water's vibrational normal coordinates</a></h3><p class="description">Build a Gaussian basis for water vibrations and visualize the projected nuclear probability density in the molecular plane.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_gaussian_modes.html" class="button primary">View readout</a><a href="downloads/water_gaussian_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-25"><a href="readouts/vibronic_intensity_borrowing.html">See a dark electronic state borrow vibronic intensity</a></h3><p class="description">Couple bright and dark electronic channels and connect avoided crossings and wavefunction mixing to borrowed absorption intensity.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/vibronic_intensity_borrowing.html" class="button primary">View readout</a><a href="downloads/vibronic_intensity_borrowing/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-26">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-26"><a href="readouts/water_hot_bands.html">Resolve water transitions from an excited vibrational state</a></h3><p class="description">Compare ground-state and hot-band intensities, then combine them using the room-temperature Boltzmann populations.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_hot_bands.html" class="button primary">View readout</a><a href="downloads/water_hot_bands/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-26"><a href="readouts/water_anharmonic.html">Predict weak overtone bands with vibrational perturbation theory</a></h3><p class="description">Use a quartic water force field to predict anharmonic transition frequencies and weak overtone bands.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_anharmonic.html" class="button primary">View readout</a><a href="downloads/water_anharmonic/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-27">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-27"><a href="readouts/water_ir.html">Water vibrations and the infrared spectrum</a></h3><p class="description">Connect water’s molecular geometry and normal-mode motions to its calculated infrared spectrum.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_ir.html" class="button primary">View readout</a><a href="downloads/water_ir/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-27"><a href="readouts/water_fermi_block.html">Inspect overtone&#8211;stretch mixing in a declared VPT block</a></h3><p class="description">Inspect overtone–stretch mixing through an explicit VPT interaction block, eigenstate contributions, and labeled molecular motions.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_fermi_block.html" class="button primary">View readout</a><a href="downloads/water_fermi_block/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-28">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-28"><a href="readouts/water_isotope_shift.html">How isotope substitution mixes water vibrations</a></h3><p class="description">Replace a hydrogen mass with deuterium and inspect how the vibrational frequencies and mode mixtures change.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_isotope_shift.html" class="button primary">View readout</a><a href="downloads/water_isotope_shift/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-28"><a href="readouts/water_gaussian_modes.html">Build a Gaussian basis for water's vibrational normal coordinates</a></h3><p class="description">Build a Gaussian basis for water vibrations and visualize the projected nuclear probability density in the molecular plane.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_gaussian_modes.html" class="button primary">View readout</a><a href="downloads/water_gaussian_modes/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-29">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-29"><a href="readouts/water_two_dimensional_ir.html">Resolve water stretch cross peaks and excited-state absorption in 2D IR</a></h3><p class="description">Explore stretch-selective 2D IR first, then compare whole-molecule excitation to understand extra coherence pathways and spectral wings.</p></mcui-panel-body>
-  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_two_dimensional_ir.html" class="button primary">View readout</a><a href="downloads/water_two_dimensional_ir/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-29"><a href="readouts/water_hot_bands.html">Resolve water transitions from an excited vibrational state</a></h3><p class="description">Compare ground-state and hot-band intensities, then combine them using the room-temperature Boltzmann populations.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_hot_bands.html" class="button primary">View readout</a><a href="downloads/water_hot_bands/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 
 <mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-30">
   <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
-  <mcui-panel-body class="mcui-card-body"><h3 id="demo-30"><a href="readouts/water_vpt_approximations.html">Measure the effect of a VPT Hamiltonian approximation</a></h3><p class="description">Compare VPT Hamiltonian approximations and quantify their effects on a water vibrational calculation.</p></mcui-panel-body>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-30"><a href="readouts/water_ir.html">Water vibrations and the infrared spectrum</a></h3><p class="description">Connect water’s molecular geometry and normal-mode motions to its calculated infrared spectrum.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_ir.html" class="button primary">View readout</a><a href="downloads/water_ir/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+</mcui-panel>
+
+<mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-31">
+  <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-31"><a href="readouts/water_isotope_shift.html">How isotope substitution mixes water vibrations</a></h3><p class="description">Replace a hydrogen mass with deuterium and inspect how the vibrational frequencies and mode mixtures change.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_isotope_shift.html" class="button primary">View readout</a><a href="downloads/water_isotope_shift/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+</mcui-panel>
+
+<mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-32">
+  <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-32"><a href="readouts/water_two_dimensional_ir.html">Resolve water stretch cross peaks and excited-state absorption in 2D IR</a></h3><p class="description">Explore stretch-selective 2D IR first, then compare whole-molecule excitation to understand extra coherence pathways and spectral wings.</p></mcui-panel-body>
+  
+  <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_two_dimensional_ir.html" class="button primary">View readout</a><a href="downloads/water_two_dimensional_ir/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
+</mcui-panel>
+
+<mcui-panel class="demo-card mcui-card" role="article" aria-labelledby="demo-33">
+  <mcui-panel-header class="mcui-card-header"><div class="badges"><span class="package-badge">Notebook</span><span class="topic">Python 3.11</span></div></mcui-panel-header>
+  <mcui-panel-body class="mcui-card-body"><h3 id="demo-33"><a href="readouts/water_vpt_approximations.html">Measure the effect of a VPT Hamiltonian approximation</a></h3><p class="description">Compare VPT Hamiltonian approximations and quantify their effects on a water vibrational calculation.</p></mcui-panel-body>
+  
   <mcui-panel-footer class="mcui-card-footer"><a href="readouts/water_vpt_approximations.html" class="button primary">View readout</a><a href="downloads/water_vpt_approximations/demo.zip" download="demo.zip" class="button secondary">Download demo.zip</a></mcui-panel-footer>
 </mcui-panel>
 </div>

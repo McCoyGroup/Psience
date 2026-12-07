@@ -12,5 +12,6 @@
     "{target}"
   ],
   "description": "Compare cyclopentadiene\u2013maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.",
-  "readout": "../readouts/diels_alder_mlip.html"
+  "readout": "../readouts/diels_alder_mlip.html",
+  "thumbnail": "thumbnail.png"
 }
