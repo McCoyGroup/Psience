@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "vibronic_intensity_borrowing",
+  "kind": "plot",
+  "index": 1,
+  "caption": "Vibronic intensity borrowing. Unit-area Gaussian broadening with a common \u03c3 = 45 cm\u207b\u00b9 preserves the transition-strength areas.",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

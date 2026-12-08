@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A periodic coordinate with two kinetic models</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body>
-<!-- demo-portfolio-navigation:start -->
-<style>
-.demo-site-nav{font:14px/1.5 system-ui,sans-serif;display:flex;justify-content:space-between;
-gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto 16px;padding:16px 22px;
-background:#fff;border-bottom:1px solid #d8e1ea}
-.demo-site-nav a{color:#1f4e79;text-underline-offset:3px;padding:6px 0}
-.demo-site-nav a:focus-visible{outline:3px solid #c55a11;outline-offset:4px}
-</style><nav id="demo-portfolio-navigation" aria-label="Demo navigation" class="demo-site-nav"><a href="../index.html">&#8592; All Psience demos</a><a href="../downloads/periodic_kinetic_energy/demo.zip" download="demo.zip">Download demo.zip</a></nav>
-<!-- demo-portfolio-navigation:end -->
-<div id="mcr-readout" class="mcr-root"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A periodic coordinate with two kinetic models</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body><mcui-state data-mcjs-state="{&quot;version&quot;:1,&quot;variables&quot;:[],&quot;script&quot;:null}" data-mcjs-runtime="inline" style="display:contents;"><div id="mcr-readout" class="mcr-root"><style>
 .mcr-root{--mcr-text:#1F2328;--mcr-muted:#656D76;--mcr-primary:#1F4E79;--mcr-accent:#C55A11;
  --mcr-rule:#D0D7DE;--mcr-header-fill:#1F4E79;--mcr-header-text:#FFFFFF;--mcr-stripe:#F3F6F9;
  --mcr-bg:#FFFFFF;--mcr-label:#656D76;
@@ -31,9 +21,9 @@ background:#fff;border-bottom:1px solid #d8e1ea}
 .mcr-subsection{margin-top:6px}
 .mcr-block-title{font-weight:600;color:var(--mcr-muted);margin:8px 0 4px;font-size:12px;
  text-transform:uppercase;letter-spacing:.04em}
-.mcr-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
-.mcr-fields dt{color:var(--mcr-label)}
-.mcr-fields dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mcr-fields{display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
+.mcr-fields dt{color:var(--mcr-label);min-width:0;overflow-wrap:anywhere}
+.mcr-fields dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcr-mono{font-family:Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:.92em}
 .mcr-table-wrap{max-height:380px;overflow:auto;border:1px solid var(--mcr-rule);
  border-radius:6px;display:inline-block;max-width:100%;margin:4px 0 8px}
@@ -64,12 +54,12 @@ pre.mcr-code{background:var(--mcr-stripe);border:1px solid var(--mcr-rule);borde
  white-space:pre}
 .mcr-cell{display:inline-block;vertical-align:top;max-width:100%}
 .mcr-html{margin:4px 0 8px}
-</style><div class="mcr-header"><div class="mcr-title">A periodic coordinate with two kinetic models</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">A threefold torsional potential $V(\phi)=V_0[1-\cos(3\phi)]$ is periodic. Both mass models use the same potential; the variable inverse mass is an illustrative G function.</p></div></details><p class="mcr-text">Level shifts arise from the kinetic model. The G function is illustrative and is not claimed to be the metric of a specific molecular torsion.</p><details open="true" id="mcr-low_levels" class="mcr-section"><summary><span class="mcr-h mcr-h1">Low levels</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-r">level</th><th class="mcr-r">constant mass (cm&#8315;&#185;)</th><th class="mcr-r">variable mass (cm&#8315;&#185;)</th></tr></thead><tbody><tr><td class="mcr-r">0</td><td class="mcr-r">284.853</td><td class="mcr-r">280.233</td></tr><tr><td class="mcr-r">1</td><td class="mcr-r">298.671</td><td class="mcr-r">287.789</td></tr><tr><td class="mcr-r">2</td><td class="mcr-r">298.671</td><td class="mcr-r">311.324</td></tr><tr><td class="mcr-r">3</td><td class="mcr-r">751.486</td><td class="mcr-r">735.319</td></tr><tr><td class="mcr-r">4</td><td class="mcr-r">751.486</td><td class="mcr-r">753.594</td></tr><tr><td class="mcr-r">5</td><td class="mcr-r">900.685</td><td class="mcr-r">903.503</td></tr><tr><td class="mcr-r">6</td><td class="mcr-r">1053.73</td><td class="mcr-r">1043.44</td></tr><tr><td class="mcr-r">7</td><td class="mcr-r">1350.09</td><td class="mcr-r">1328.99</td></tr></tbody></table></div></div></details><figure class="mcr-plot"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="382.795312pt" height="345.563125pt" viewBox="0 0 382.795312 345.563125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+</style><div class="mcr-header"><div class="mcr-title">A periodic coordinate with two kinetic models</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">A periodic threefold torsional potential. Both mass models use the same potential; the coordinate-dependent inverse mass is an illustrative G function.</p></div></details><p class="mcr-text">Level shifts arise from the kinetic model. The G function is illustrative and is not claimed to be the metric of a specific molecular torsion.</p><div data-latex="V(\phi)=V_0[1-\cos(3\phi)]" class="mcr-eq" style="font-size:16px;" data-mcjs-bind="{&quot;adapter&quot;:&quot;mathjax&quot;,&quot;bindings&quot;:{},&quot;options&quot;:{&quot;script&quot;:&quot;https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.min.js&quot;}}">\[V(\phi)=V_0[1-\cos(3\phi)]\]</div><details open="true" id="mcr-low_levels" class="mcr-section"><summary><span class="mcr-h mcr-h1">Low levels</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-r">level</th><th class="mcr-r">constant mass (cm&#8315;&#185;)</th><th class="mcr-r">variable mass (cm&#8315;&#185;)</th></tr></thead><tbody><tr><td class="mcr-r">0</td><td class="mcr-r">284.853</td><td class="mcr-r">278.033</td></tr><tr><td class="mcr-r">1</td><td class="mcr-r">298.671</td><td class="mcr-r">285.218</td></tr><tr><td class="mcr-r">2</td><td class="mcr-r">298.671</td><td class="mcr-r">315.995</td></tr><tr><td class="mcr-r">3</td><td class="mcr-r">751.486</td><td class="mcr-r">732.623</td></tr><tr><td class="mcr-r">4</td><td class="mcr-r">751.486</td><td class="mcr-r">754.343</td></tr><tr><td class="mcr-r">5</td><td class="mcr-r">900.685</td><td class="mcr-r">904.618</td></tr><tr><td class="mcr-r">6</td><td class="mcr-r">1053.73</td><td class="mcr-r">1042.49</td></tr><tr><td class="mcr-r">7</td><td class="mcr-r">1350.09</td><td class="mcr-r">1328.4</td></tr></tbody></table></div></div></details><figure class="mcr-plot"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="382.795312pt" height="345.563125pt" viewBox="0 0 382.795312 345.563125" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:49:45.792388</dc:date>
+    <dc:date>2026-12-07T21:18:48.885301</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -104,12 +94,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m9cec1432f8" d="M 0 0 
+       <path id="mf5267ec420" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m9cec1432f8" x="67.231676" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="67.231676" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -145,7 +135,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m9cec1432f8" x="113.994292" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="113.994292" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -174,7 +164,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m9cec1432f8" x="160.756908" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="160.756908" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -213,7 +203,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m9cec1432f8" x="207.519524" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="207.519524" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -260,7 +250,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m9cec1432f8" x="254.28214" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="254.28214" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -294,7 +284,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m9cec1432f8" x="301.044756" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="301.044756" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -334,7 +324,7 @@ z
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#m9cec1432f8" x="347.807372" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mf5267ec420" x="347.807372" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -599,12 +589,12 @@ z
     <g id="ytick_1">
      <g id="line2d_8">
       <defs>
-       <path id="mc1f0219fc6" d="M 0 0 
+       <path id="ma9070b9906" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mc1f0219fc6" x="55.595313" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#ma9070b9906" x="55.595313" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -617,7 +607,7 @@ L -3.5 0
     <g id="ytick_2">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#mc1f0219fc6" x="55.595313" y="227.679815" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#ma9070b9906" x="55.595313" y="227.679815" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -632,7 +622,7 @@ L -3.5 0
     <g id="ytick_3">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#mc1f0219fc6" x="55.595313" y="166.568721" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#ma9070b9906" x="55.595313" y="166.568721" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
@@ -647,7 +637,7 @@ L -3.5 0
     <g id="ytick_4">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#mc1f0219fc6" x="55.595313" y="105.457627" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#ma9070b9906" x="55.595313" y="105.457627" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
@@ -662,7 +652,7 @@ L -3.5 0
     <g id="ytick_5">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#mc1f0219fc6" x="55.595313" y="44.346534" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#ma9070b9906" x="55.595313" y="44.346534" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
@@ -987,7 +977,7 @@ L 352.322585 268.312246
 L 355.231676 279.55572 
 L 358.140767 286.46189 
 L 361.049858 288.790909 
-" clip-path="url(#p2991e6271a)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pf7f9e103f4)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 55.595313 302.2 
@@ -1002,7 +992,7 @@ L 375.595313 302.2
   </g>
  </g>
  <defs>
-  <clipPath id="p2991e6271a">
+  <clipPath id="pf7f9e103f4">
    <rect x="55.595313" y="7.2" width="320" height="295"/>
   </clipPath>
  </defs>
@@ -1012,7 +1002,7 @@ L 375.595313 302.2
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:49:45.834988</dc:date>
+    <dc:date>2026-12-07T21:18:49.001611</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1047,12 +1037,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m04db1035ea" d="M 0 0 
+       <path id="m7031fc5cea" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m04db1035ea" x="79.634489" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="79.634489" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -1088,7 +1078,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m04db1035ea" x="126.397105" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="126.397105" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -1117,7 +1107,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m04db1035ea" x="173.159721" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="173.159721" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -1156,7 +1146,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m04db1035ea" x="219.922337" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="219.922337" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -1203,7 +1193,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m04db1035ea" x="266.684953" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="266.684953" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -1237,7 +1227,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m04db1035ea" x="313.447569" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="313.447569" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -1277,7 +1267,7 @@ z
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#m04db1035ea" x="360.210185" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7031fc5cea" x="360.210185" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -1542,17 +1532,17 @@ z
     <g id="ytick_1">
      <g id="line2d_8">
       <defs>
-       <path id="m476c4dabfb" d="M 0 0 
+       <path id="mdfeaff947f" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="293.558472" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="292.415096" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
       <!-- 0.000 -->
-      <g transform="translate(23.781563 298.497456) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 297.35408) scale(0.13 -0.13)">
        <defs>
         <path id="DejaVuSans-2e" d="M 684 794 
 L 1344 794 
@@ -1573,12 +1563,12 @@ z
     <g id="ytick_2">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="256.444177" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="256.520155" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
       <!-- 0.005 -->
-      <g transform="translate(23.781563 261.383161) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 261.45914) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1590,12 +1580,12 @@ z
     <g id="ytick_3">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="219.329881" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="220.625215" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
       <!-- 0.010 -->
-      <g transform="translate(23.781563 224.268866) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 225.564199) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1607,12 +1597,12 @@ z
     <g id="ytick_4">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="182.215586" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="184.730275" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
       <!-- 0.015 -->
-      <g transform="translate(23.781563 187.154571) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 189.669259) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1624,12 +1614,12 @@ z
     <g id="ytick_5">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="145.101291" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="148.835334" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
       <!-- 0.020 -->
-      <g transform="translate(23.781563 150.040275) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 153.774319) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1641,12 +1631,12 @@ z
     <g id="ytick_6">
      <g id="line2d_13">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="107.986996" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="112.940394" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
       <!-- 0.025 -->
-      <g transform="translate(23.781563 112.92598) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 117.879379) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1658,12 +1648,12 @@ z
     <g id="ytick_7">
      <g id="line2d_14">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="70.872701" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="77.045454" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_15">
       <!-- 0.030 -->
-      <g transform="translate(23.781563 75.811685) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 81.984438) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1675,12 +1665,12 @@ z
     <g id="ytick_8">
      <g id="line2d_15">
       <g>
-       <use xlink:href="#m476c4dabfb" x="67.998125" y="33.758405" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mdfeaff947f" x="67.998125" y="41.150514" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
       <!-- 0.035 -->
-      <g transform="translate(23.781563 38.69739) scale(0.13 -0.13)">
+      <g transform="translate(23.781563 46.089498) scale(0.13 -0.13)">
        <use xlink:href="#DejaVuSans-30"/>
        <use xlink:href="#DejaVuSans-2e" transform="translate(63.623047 0)"/>
        <use xlink:href="#DejaVuSans-30" transform="translate(95.410156 0)"/>
@@ -1947,212 +1937,212 @@ z
     </g>
    </g>
    <g id="line2d_16">
-    <path d="M 82.54358 111.172976 
-L 85.45267 121.783072 
-L 88.361761 137.970749 
-L 91.270852 157.840166 
-L 94.179943 179.318003 
-L 97.089034 200.51579 
-L 99.998125 219.98451 
-L 102.907216 236.823791 
-L 105.816307 250.65816 
-L 108.725398 261.525189 
-L 111.634489 269.728724 
-L 114.54358 275.700022 
-L 117.45267 279.890919 
-L 120.361761 282.705409 
-L 123.270852 284.464206 
-L 126.179943 285.391746 
-L 129.089034 285.614892 
-L 131.998125 285.165112 
-L 134.907216 283.979362 
-L 137.816307 281.898456 
-L 140.725398 278.665346 
-L 143.634489 273.929238 
-L 146.54358 267.264819 
-L 149.45267 258.217643 
-L 152.361761 246.385189 
-L 155.270852 231.535861 
-L 158.179943 213.754148 
-L 161.089034 193.581297 
-L 163.998125 172.103776 
-L 166.907216 150.936574 
-L 169.816307 132.064691 
-L 172.725398 117.545745 
-L 175.634489 109.129137 
-L 178.54358 107.890613 
-L 181.45267 113.992139 
-L 184.361761 126.644844 
-L 187.270852 144.287323 
-L 190.179943 164.920825 
-L 193.089034 186.497332 
-L 195.998125 207.253501 
-L 198.907216 225.918297 
-L 201.816307 241.774407 
-L 204.725398 254.599247 
-L 207.634489 264.535779 
-L 210.54358 271.944476 
-L 213.45267 277.273414 
-L 216.361761 280.964268 
-L 219.270852 283.395867 
-L 222.179943 284.857495 
-L 225.089034 285.540897 
-L 227.998125 285.540897 
-L 230.907216 284.857495 
-L 233.816307 283.395867 
-L 236.725398 280.964268 
-L 239.634489 277.273414 
-L 242.54358 271.944476 
-L 245.45267 264.535779 
-L 248.361761 254.599247 
-L 251.270852 241.774407 
-L 254.179943 225.918297 
-L 257.089034 207.253501 
-L 259.998125 186.497332 
-L 262.907216 164.920825 
-L 265.816307 144.287323 
-L 268.725398 126.644844 
-L 271.634489 113.992139 
-L 274.54358 107.890613 
-L 277.45267 109.129137 
-L 280.361761 117.545745 
-L 283.270852 132.064691 
-L 286.179943 150.936574 
-L 289.089034 172.103776 
-L 291.998125 193.581297 
-L 294.907216 213.754148 
-L 297.816307 231.535861 
-L 300.725398 246.385189 
-L 303.634489 258.217643 
-L 306.54358 267.264819 
-L 309.45267 273.929238 
-L 312.361761 278.665346 
-L 315.270852 281.898456 
-L 318.179943 283.979362 
-L 321.089034 285.165112 
-L 323.998125 285.614892 
-L 326.907216 285.391746 
-L 329.816307 284.464206 
-L 332.725398 282.705409 
-L 335.634489 279.890919 
-L 338.54358 275.700022 
-L 341.45267 269.728724 
-L 344.361761 261.525189 
-L 347.270852 250.65816 
-L 350.179943 236.823791 
-L 353.089034 219.98451 
-L 355.998125 200.51579 
-L 358.907216 179.318003 
-L 361.816307 157.840166 
-L 364.725398 137.970749 
-L 367.634489 121.783072 
-L 370.54358 111.172976 
-L 373.45267 107.475718 
-" clip-path="url(#p5c7a1a1706)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
+    <path d="M 82.54358 116.021702 
+L 85.45267 126.283213 
+L 88.361761 141.93906 
+L 91.270852 161.155686 
+L 94.179943 181.927889 
+L 97.089034 202.429243 
+L 99.998125 221.258336 
+L 102.907216 237.544379 
+L 105.816307 250.924233 
+L 108.725398 261.434236 
+L 111.634489 269.368251 
+L 114.54358 275.143368 
+L 117.45267 279.196578 
+L 120.361761 281.9186 
+L 123.270852 283.619613 
+L 126.179943 284.51668 
+L 129.089034 284.732494 
+L 131.998125 284.297492 
+L 134.907216 283.150698 
+L 137.816307 281.138159 
+L 140.725398 278.011269 
+L 143.634489 273.430761 
+L 146.54358 266.985296 
+L 149.45267 258.235357 
+L 152.361761 246.791646 
+L 155.270852 232.430179 
+L 158.179943 215.232667 
+L 161.089034 195.722576 
+L 163.998125 174.950678 
+L 166.907216 154.478905 
+L 169.816307 136.22704 
+L 172.725398 122.185099 
+L 175.634489 114.045011 
+L 178.54358 112.847178 
+L 181.45267 118.748244 
+L 184.361761 130.985256 
+L 187.270852 148.048109 
+L 190.179943 168.003717 
+L 193.089034 188.871348 
+L 195.998125 208.945593 
+L 198.907216 226.997175 
+L 201.816307 242.332347 
+L 204.725398 254.735839 
+L 207.634489 264.345916 
+L 210.54358 271.511207 
+L 213.45267 276.665068 
+L 216.361761 280.234663 
+L 219.270852 282.586373 
+L 222.179943 283.999981 
+L 225.089034 284.660931 
+L 227.998125 284.660931 
+L 230.907216 283.999981 
+L 233.816307 282.586373 
+L 236.725398 280.234663 
+L 239.634489 276.665068 
+L 242.54358 271.511207 
+L 245.45267 264.345916 
+L 248.361761 254.735839 
+L 251.270852 242.332347 
+L 254.179943 226.997175 
+L 257.089034 208.945593 
+L 259.998125 188.871348 
+L 262.907216 168.003717 
+L 265.816307 148.048109 
+L 268.725398 130.985256 
+L 271.634489 118.748244 
+L 274.54358 112.847178 
+L 277.45267 114.045011 
+L 280.361761 122.185099 
+L 283.270852 136.22704 
+L 286.179943 154.478905 
+L 289.089034 174.950678 
+L 291.998125 195.722576 
+L 294.907216 215.232667 
+L 297.816307 232.430179 
+L 300.725398 246.791646 
+L 303.634489 258.235357 
+L 306.54358 266.985296 
+L 309.45267 273.430761 
+L 312.361761 278.011269 
+L 315.270852 281.138159 
+L 318.179943 283.150698 
+L 321.089034 284.297492 
+L 323.998125 284.732494 
+L 326.907216 284.51668 
+L 329.816307 283.619613 
+L 332.725398 281.9186 
+L 335.634489 279.196578 
+L 338.54358 275.143368 
+L 341.45267 269.368251 
+L 344.361761 261.434236 
+L 347.270852 250.924233 
+L 350.179943 237.544379 
+L 353.089034 221.258336 
+L 355.998125 202.429243 
+L 358.907216 181.927889 
+L 361.816307 161.155686 
+L 364.725398 141.93906 
+L 367.634489 126.283213 
+L 370.54358 116.021702 
+L 373.45267 112.445914 
+" clip-path="url(#p49c4c88062)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_17">
-    <path d="M 82.54358 259.518769 
-L 85.45267 261.17891 
-L 88.361761 263.737054 
-L 91.270852 266.923448 
-L 94.179943 270.434287 
-L 97.089034 273.980454 
-L 99.998125 277.324816 
-L 102.907216 280.302127 
-L 105.816307 282.821344 
-L 108.725398 284.854518 
-L 111.634489 286.418253 
-L 114.54358 287.553319 
-L 117.45267 288.306129 
-L 120.361761 288.713579 
-L 123.270852 288.790909 
-L 126.179943 288.521054 
-L 129.089034 287.843524 
-L 131.998125 286.641023 
-L 134.907216 284.722787 
-L 137.816307 281.805172 
-L 140.725398 277.492596 
-L 143.634489 271.265692 
-L 146.54358 262.488218 
-L 149.45267 250.448595 
-L 152.361761 234.453173 
-L 155.270852 213.982582 
-L 158.179943 188.906113 
-L 161.089034 159.721316 
-L 163.998125 127.753091 
-L 166.907216 95.222942 
-L 169.816307 65.103884 
-L 172.725398 40.723918 
-L 175.634489 25.166341 
+    <path d="M 82.54358 271.842402 
+L 85.45267 272.818469 
+L 88.361761 274.322886 
+L 91.270852 276.197407 
+L 94.179943 278.263569 
+L 97.089034 280.351135 
+L 99.998125 282.319876 
+L 102.907216 284.071192 
+L 105.816307 285.54941 
+L 108.725398 286.735158 
+L 111.634489 287.634223 
+L 114.54358 288.265093 
+L 117.45267 288.647247 
+L 120.361761 288.790909 
+L 123.270852 288.687872 
+L 126.179943 288.30222 
+L 129.089034 287.559496 
+L 131.998125 286.332965 
+L 134.907216 284.426285 
+L 137.816307 281.55328 
+L 140.725398 277.317919 
+L 143.634489 271.20132 
+L 146.54358 262.567199 
+L 149.45267 250.701605 
+L 152.361761 234.904146 
+L 155.270852 214.642465 
+L 158.179943 189.76554 
+L 161.089034 160.743869 
+L 163.998125 128.871528 
+L 166.907216 96.340885 
+L 169.816307 66.10463 
+L 172.725398 41.486087 
+L 175.634489 25.583595 
 L 178.54358 20.609091 
-L 181.45267 27.801653 
-L 184.361761 45.858525 
-L 187.270852 72.44919 
-L 190.179943 104.325461 
-L 193.089034 138.012306 
-L 195.998125 170.44944 
-L 198.907216 199.418443 
-L 201.816307 223.690615 
-L 204.725398 242.931724 
-L 207.634489 257.460662 
-L 210.54358 267.968275 
-L 213.45267 275.274283 
-L 216.361761 280.158706 
-L 219.270852 283.269185 
-L 222.179943 285.085701 
-L 225.089034 285.918528 
-L 227.998125 285.918528 
-L 230.907216 285.085701 
-L 233.816307 283.269185 
-L 236.725398 280.158706 
-L 239.634489 275.274283 
-L 242.54358 267.968275 
-L 245.45267 257.460662 
-L 248.361761 242.931724 
-L 251.270852 223.690615 
-L 254.179943 199.418443 
-L 257.089034 170.44944 
-L 259.998125 138.012306 
-L 262.907216 104.325461 
-L 265.816307 72.44919 
-L 268.725398 45.858525 
-L 271.634489 27.801653 
+L 181.45267 27.358879 
+L 184.361761 44.997137 
+L 187.270852 71.235201 
+L 190.179943 102.850973 
+L 193.089034 136.376759 
+L 195.998125 168.743053 
+L 198.907216 197.711396 
+L 201.816307 222.029016 
+L 204.725398 241.339236 
+L 207.634489 255.943515 
+L 210.54358 266.521305 
+L 213.45267 273.886319 
+L 216.361761 278.816471 
+L 219.270852 281.959592 
+L 222.179943 283.796821 
+L 225.089034 284.639643 
+L 227.998125 284.639643 
+L 230.907216 283.796821 
+L 233.816307 281.959592 
+L 236.725398 278.816471 
+L 239.634489 273.886319 
+L 242.54358 266.521305 
+L 245.45267 255.943515 
+L 248.361761 241.339236 
+L 251.270852 222.029016 
+L 254.179943 197.711396 
+L 257.089034 168.743053 
+L 259.998125 136.376759 
+L 262.907216 102.850973 
+L 265.816307 71.235201 
+L 268.725398 44.997137 
+L 271.634489 27.358879 
 L 274.54358 20.609091 
-L 277.45267 25.166341 
-L 280.361761 40.723918 
-L 283.270852 65.103884 
-L 286.179943 95.222942 
-L 289.089034 127.753091 
-L 291.998125 159.721316 
-L 294.907216 188.906113 
-L 297.816307 213.982582 
-L 300.725398 234.453173 
-L 303.634489 250.448595 
-L 306.54358 262.488218 
-L 309.45267 271.265692 
-L 312.361761 277.492596 
-L 315.270852 281.805172 
-L 318.179943 284.722787 
-L 321.089034 286.641023 
-L 323.998125 287.843524 
-L 326.907216 288.521054 
-L 329.816307 288.790909 
-L 332.725398 288.713579 
-L 335.634489 288.306129 
-L 338.54358 287.553319 
-L 341.45267 286.418253 
-L 344.361761 284.854518 
-L 347.270852 282.821344 
-L 350.179943 280.302127 
-L 353.089034 277.324816 
-L 355.998125 273.980454 
-L 358.907216 270.434287 
-L 361.816307 266.923448 
-L 364.725398 263.737054 
-L 367.634489 261.17891 
-L 370.54358 259.518769 
-L 373.45267 258.943158 
-" clip-path="url(#p5c7a1a1706)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
+L 277.45267 25.583595 
+L 280.361761 41.486087 
+L 283.270852 66.10463 
+L 286.179943 96.340885 
+L 289.089034 128.871528 
+L 291.998125 160.743869 
+L 294.907216 189.76554 
+L 297.816307 214.642465 
+L 300.725398 234.904146 
+L 303.634489 250.701605 
+L 306.54358 262.567199 
+L 309.45267 271.20132 
+L 312.361761 277.317919 
+L 315.270852 281.55328 
+L 318.179943 284.426285 
+L 321.089034 286.332965 
+L 323.998125 287.559496 
+L 326.907216 288.30222 
+L 329.816307 288.687872 
+L 332.725398 288.790909 
+L 335.634489 288.647247 
+L 338.54358 288.265093 
+L 341.45267 287.634223 
+L 344.361761 286.735158 
+L 347.270852 285.54941 
+L 350.179943 284.071192 
+L 353.089034 282.319876 
+L 355.998125 280.351135 
+L 358.907216 278.263569 
+L 361.816307 276.197407 
+L 364.725398 274.322886 
+L 367.634489 272.818469 
+L 370.54358 271.842402 
+L 373.45267 271.50402 
+" clip-path="url(#p49c4c88062)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 67.998125 302.2 
@@ -2295,7 +2285,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p5c7a1a1706">
+  <clipPath id="p49c4c88062">
    <rect x="67.998125" y="7.2" width="320" height="295"/>
   </clipPath>
  </defs>
@@ -2305,7 +2295,7 @@ z
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:49:45.871339</dc:date>
+    <dc:date>2026-12-07T21:18:49.126622</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -2340,12 +2330,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m158aa8b6a6" d="M 0 0 
+       <path id="m9dd99c6da2" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m158aa8b6a6" x="104.448239" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="104.448239" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -2381,7 +2371,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="151.210855" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="151.210855" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -2410,7 +2400,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="197.973471" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="197.973471" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -2449,7 +2439,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="244.736087" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="244.736087" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -2496,7 +2486,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="291.498703" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="291.498703" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -2530,7 +2520,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="338.261319" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="338.261319" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -2570,7 +2560,7 @@ z
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#m158aa8b6a6" x="385.023935" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m9dd99c6da2" x="385.023935" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -2835,12 +2825,12 @@ z
     <g id="ytick_1">
      <g id="line2d_8">
       <defs>
-       <path id="m7613c94f2d" d="M 0 0 
+       <path id="mc92dd7e78c" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="288.855787" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="288.855787" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -2869,7 +2859,7 @@ z
     <g id="ytick_2">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="255.32495" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="255.32495" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -2889,7 +2879,7 @@ z
     <g id="ytick_3">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="221.794113" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="221.794113" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
@@ -2909,7 +2899,7 @@ z
     <g id="ytick_4">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="188.263276" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="188.263276" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
@@ -2941,7 +2931,7 @@ z
     <g id="ytick_5">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="154.732439" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="154.732439" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
@@ -2961,7 +2951,7 @@ z
     <g id="ytick_6">
      <g id="line2d_13">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="121.201602" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="121.201602" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
@@ -2981,7 +2971,7 @@ z
     <g id="ytick_7">
      <g id="line2d_14">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="87.670765" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="87.670765" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_15">
@@ -3001,7 +2991,7 @@ z
     <g id="ytick_8">
      <g id="line2d_15">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="54.139928" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="54.139928" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
@@ -3021,7 +3011,7 @@ z
     <g id="ytick_9">
      <g id="line2d_16">
       <g>
-       <use xlink:href="#m7613c94f2d" x="92.811875" y="20.609091" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mc92dd7e78c" x="92.811875" y="20.609091" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_17">
@@ -3370,7 +3360,7 @@ L 389.539148 22.93811
 L 392.448239 21.645882 
 L 395.35733 20.868539 
 L 398.26642 20.609091 
-" clip-path="url(#p9fe3a82fb5)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#p863ac25b3a)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 92.811875 302.2 
@@ -3385,9 +3375,1064 @@ L 412.811875 302.2
   </g>
  </g>
  <defs>
-  <clipPath id="p9fe3a82fb5">
+  <clipPath id="p863ac25b3a">
    <rect x="92.811875" y="7.2" width="320" height="295"/>
   </clipPath>
  </defs>
 </svg>
-</figure></div></body></html>
+</figure></div></mcui-state><script id="mcutils-apps-native-js" data-mcui-runtime="mcui-1-0bd6b67e8e49b6e0ff0bbdcd78bc26d188ca774a6ca625e07ad28dbb1ca3eade" data-mcui-interface="1">
+/* McUtils native Web Components. Light DOM belongs to the widget manager. */
+(() => {
+  'use strict';
+  if (customElements.get('mcui-root')) return;
+
+  const views = new WeakMap();
+  const query = (root, selector) => {
+    try { return selector ? root.querySelector(selector) : null; }
+    catch { return null; }
+  };
+  const controlFrom = (event, selector) => event.target.closest?.(selector);
+  const signal = (element, kind, detail) => element.dispatchEvent(new CustomEvent(
+    `mcui:${kind}`, {detail, bubbles: true, composed: true}
+  ));
+
+  class McuiElement extends HTMLElement {
+    static watchChildren = false;
+
+    connectedCallback() {
+      if (this._events) return;
+      globalThis.McUtilsJS?.ensureNativeStyles?.(this)?.catch(error=>console.error(error));
+      this._events = new AbortController();
+      this.connect();
+      if (this.constructor.watchChildren) {
+        this._observer = new MutationObserver(() => this.requestUpdate());
+        this._observer.observe(this, {childList: true, subtree: true});
+      }
+      // Parsing and widget child views can finish after connectedCallback.
+      this.requestUpdate();
+    }
+
+    disconnectedCallback() {
+      this._events?.abort();
+      this._events = null;
+      this._observer?.disconnect();
+      this._observer = null;
+      this.disconnect();
+    }
+
+    attributeChangedCallback(name, oldValue, value) {
+      if (oldValue !== value && this.isConnected) this.refresh();
+    }
+
+    connect() {}
+    disconnect() {}
+    update() {}
+
+    listen(type, handler, target = this, options = {}) {
+      target.addEventListener(type, handler, {...options, signal: this._events.signal});
+    }
+
+    requestUpdate() {
+      if (this._pending) return;
+      this._pending = true;
+      queueMicrotask(() => {
+        this._pending = false;
+        if (this.isConnected) this.refresh();
+      });
+    }
+
+    refresh() {
+      if (this._updating) return;
+      this._updating = true;
+      try { this.update(); }
+      finally { this._updating = false; }
+    }
+
+    target(control) {
+      const selector = control?.getAttribute('data-mcui-target') || control?.getAttribute('href');
+      return query(this, selector) || query(this.getRootNode(), selector);
+    }
+  }
+
+  // Layout children stay in place: no cloning, reparenting or innerHTML render.
+  class McuiRoot extends McuiElement {
+    static watchChildren = true;
+    connect() { this._sceneObservers = new Map(); }
+    update() {
+      if (typeof ResizeObserver === 'undefined') return;
+      const figures = new Set([...this.querySelectorAll('[data-mcr-scene-size]')]
+        .filter(figure => figure.closest('mcui-root') === this));
+      for (const [figure, entry] of this._sceneObservers) {
+        if (!figures.has(figure)) { entry.dispose(); this._sceneObservers.delete(figure); }
+      }
+      for (const figure of figures) {
+        if (this._sceneObservers.has(figure)) continue;
+        const [authoredWidth, authoredHeight] = JSON.parse(figure.getAttribute('data-mcr-scene-size'));
+        if (!(authoredWidth > 0 && authoredHeight > 0)) continue;
+        let frame = null, previous = null, pendingWidth = null;
+        const observer = new ResizeObserver(entries => {
+          pendingWidth = Math.min(authoredWidth, entries[0].contentRect.width);
+          if (!(pendingWidth > 0) || pendingWidth === previous || frame !== null) return;
+          frame = requestAnimationFrame(() => {
+            frame = null;
+            if (!figure.isConnected || !(pendingWidth > 0)) return;
+            const width = pendingWidth;
+            previous = width;
+            const height = width * authoredHeight / authoredWidth;
+            for (const scene of figure.querySelectorAll('x3d')) {
+              const w = width + 'px', h = height + 'px';
+              if (scene.getAttribute('width') !== w) scene.setAttribute('width',w);
+              if (scene.getAttribute('height') !== h) scene.setAttribute('height',h);
+              // The existing X3D widget owns its scene stage and controls.
+              if (scene.parentElement !== figure) {
+                scene.parentElement.style.width = w;
+                scene.parentElement.style.height = h;
+              }
+              scene.runtime?.triggerRedraw?.();
+            }
+          });
+        });
+        observer.observe(figure);
+        this._sceneObservers.set(figure,{dispose() {
+          observer.disconnect(); if (frame !== null) cancelAnimationFrame(frame);
+        }});
+      }
+    }
+    disconnect() {
+      for (const entry of this._sceneObservers?.values() || []) entry.dispose();
+      this._sceneObservers?.clear();
+    }
+  }
+  class McuiGrid extends McuiElement {}
+  class McuiFlex extends McuiElement {}
+  class McuiPanel extends McuiElement {}
+  class McuiPanelHeader extends McuiElement {}
+  class McuiPanelBody extends McuiElement {}
+  class McuiPanelFooter extends McuiElement {}
+
+  class McuiCollapse extends McuiElement {
+    static observedAttributes = ['open'];
+    get open() { return this.hasAttribute('open'); }
+    set open(value) { this.toggleAttribute('open', Boolean(value)); }
+    show() { this.open = true; }
+    hide() { this.open = false; }
+    toggle() { this.open = !this.open; }
+
+    update() {
+      if (!this._initialized) {
+        this._initialized = true;
+        if (this.classList.contains('mcui-show')) this.open = true;
+      }
+      const previous = this._openState;
+      this._openState = this.open;
+      this.classList.toggle('mcui-show', this.open);
+      this.setAttribute('aria-hidden', String(!this.open));
+      if (previous !== undefined && previous !== this.open) {
+        signal(this, 'change', {open: this.open});
+      }
+    }
+  }
+
+  class McuiAccordion extends McuiElement {
+    static watchChildren = true;
+    static observedAttributes = ['value', 'multiple'];
+    get controls() {
+      return [...this.querySelectorAll('[data-mcui-toggle="collapse"]')]
+        .filter(el => el.closest('mcui-accordion,mcui-opener') === this);
+    }
+    get panels() { return this.controls.map(el => this.target(el)).filter(Boolean); }
+    get value() { return this.panels.find(el => el.open)?.id ?? null; }
+    set value(value) {
+      if (value == null) this.removeAttribute('value');
+      else this.setAttribute('value', value);
+      for (const panel of this.panels) panel.open = panel.id === value;
+      this.refresh();
+    }
+    get multiple() { return this.localName === 'mcui-opener' || this.hasAttribute('multiple'); }
+    set multiple(value) { this.toggleAttribute('multiple', Boolean(value)); }
+
+    connect() {
+      this.listen('click', event => {
+        const control = controlFrom(event, '[data-mcui-toggle="collapse"]');
+        if (!this.controls.includes(control)) return;
+        const panel = this.target(control);
+        if (!panel) return;
+        event.preventDefault();
+        panel.toggle();
+      });
+      this.listen('mcui:change', event => {
+        const panel = event.target;
+        if (!this.panels.includes(panel)) return;
+        if (panel.open && !this.multiple) {
+          for (const other of this.panels) if (other !== panel) other.hide();
+          this.setAttribute('value', panel.id);
+        } else if (!panel.open && this.getAttribute('value') === panel.id) {
+          this.removeAttribute('value');
+        }
+        this.syncControls();
+      });
+    }
+
+    syncControls() {
+      for (const control of this.controls) {
+        const panel = this.target(control);
+        if (!panel) continue;
+        control.setAttribute('aria-expanded', String(panel.open));
+        control.setAttribute('aria-controls', panel.id);
+        control.classList.toggle('mcui-collapsed', !panel.open);
+      }
+    }
+
+    update() {
+      // an empty `value` is "not controlled": treating it as a selection closed every panel on each child mutation
+      // (so an Opener collapsed itself whenever something inside it, such as a Run output, changed)
+      const specified = this.getAttribute('value') || null;
+      let active = false;
+      for (const panel of this.panels) {
+        panel.refresh();
+        if (specified !== null) panel.open = panel.id === specified;
+        if (panel.open && !this.multiple) {
+          if (active) panel.hide();
+          active = true;
+        }
+      }
+      this.syncControls();
+    }
+  }
+  class McuiOpener extends McuiAccordion {}
+
+  function tabsOwner(control) {
+    const list = control.closest('mcui-tab-list');
+    return list?.parentElement?.closest('mcui-tabs') || list || control.closest('mcui-tabs');
+  }
+
+  class McuiTabs extends McuiElement {
+    static watchChildren = true;
+    static observedAttributes = ['value'];
+    get controls() {
+      return [...this.querySelectorAll('[data-mcui-toggle="tab"]')]
+        .filter(el => tabsOwner(el) === this);
+    }
+    get value() { return this.getAttribute('value'); }
+    set value(value) {
+      if (value == null) this.removeAttribute('value');
+      else this.setAttribute('value', value);
+    }
+
+    connect() {
+      this.listen('click', event => {
+        const control = controlFrom(event, '[data-mcui-toggle="tab"]');
+        if (!this.controls.includes(control)) return;
+        event.preventDefault();
+        this.value = this.target(control)?.id;
+      });
+      this.listen('keydown', event => {
+        const control = controlFrom(event, '[data-mcui-toggle="tab"]');
+        const controls = this.controls;
+        if (!controls.includes(control)) return;
+        const vertical = control.closest('[role="tablist"]')?.getAttribute('aria-orientation') === 'vertical';
+        const previous = vertical ? 'ArrowUp' : 'ArrowLeft';
+        const next = vertical ? 'ArrowDown' : 'ArrowRight';
+        if (![previous, next, 'Home', 'End'].includes(event.key)) return;
+        let index = controls.indexOf(control);
+        index = event.key === 'Home' ? 0 : event.key === 'End' ? controls.length - 1
+          : (index + (event.key === previous ? -1 : 1) + controls.length) % controls.length;
+        event.preventDefault();
+        this.value = this.target(controls[index])?.id;
+        controls[index].focus();
+      });
+    }
+
+    update() {
+      const controls = this.controls;
+      if (!controls.length) return;
+      const selected = controls.find(el => this.target(el)?.id === this.value)
+        || controls.find(el => el.classList.contains('mcui-active')) || controls[0];
+      const value = this.target(selected)?.id;
+      if (!value) return;
+      if (this.value !== value) this.value = value;
+      for (const control of controls) {
+        const pane = this.target(control), active = control === selected;
+        control.closest('ul,.mcui-nav')?.setAttribute('role', 'tablist');
+        control.setAttribute('role', 'tab');
+        control.setAttribute('aria-selected', String(active));
+        control.tabIndex = active ? 0 : -1;
+        control.classList.toggle('mcui-active', active);
+        if (pane) {
+          control.setAttribute('aria-controls', pane.id);
+          pane.setAttribute('role', 'tabpanel');
+          pane.setAttribute('aria-hidden', String(!active));
+          if (control.id) pane.setAttribute('aria-labelledby', control.id);
+          pane.classList.toggle('mcui-active', active);
+          pane.classList.toggle('mcui-show', active);
+        }
+      }
+      const previous = this._selection;
+      this._selection = value;
+      if (previous !== undefined && previous !== value) signal(this, 'select', {value});
+    }
+  }
+  class McuiTabList extends McuiTabs {}
+
+  class McuiDropdown extends McuiElement {
+    static watchChildren = true;
+    static observedAttributes = ['open'];
+    get open() { return this.hasAttribute('open'); }
+    set open(value) { this.toggleAttribute('open', Boolean(value)); }
+    get toggleButton() { return this.querySelector('[data-mcui-toggle="dropdown"]'); }
+    get menu() { return this.querySelector('.mcui-dropdown-menu'); }
+    get items() { return [...this.menu?.querySelectorAll('.mcui-dropdown-item:not([disabled])') || []]; }
+    show() { this.open = true; }
+    hide() { this.open = false; }
+    toggle() { this.open = !this.open; }
+
+    connect() {
+      this.listen('click', event => {
+        if (event.target.closest('mcui-dropdown') !== this) return;
+        if (controlFrom(event, '[data-mcui-toggle="dropdown"]')) {
+          event.preventDefault(); this.toggle();
+        } else if (controlFrom(event, '.mcui-dropdown-item')) this.hide();
+      });
+      this.listen('keydown', event => {
+        if (event.target.closest('mcui-dropdown') !== this) return;
+        if (event.key === 'Escape') {
+          this.hide(); this.toggleButton?.focus(); return;
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+        if (!this.open) this.show();
+        const items = this.items;
+        if (!items.length) return;
+        let index = items.indexOf(this.ownerDocument.activeElement);
+        index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+          : index < 0 ? (event.key === 'ArrowUp' ? items.length - 1 : 0)
+          : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+        event.preventDefault(); items[index].focus();
+      });
+    }
+
+    disconnect() { this._outside?.abort(); this._outside = null; }
+
+    update() {
+      this.toggleButton?.setAttribute('aria-haspopup', 'menu');
+      this.toggleButton?.setAttribute('aria-expanded', String(this.open));
+      this.menu?.setAttribute('role', 'menu');
+      this.menu?.classList.toggle('mcui-show', this.open);
+      for (const item of this.items) { item.setAttribute('role', 'menuitem'); item.tabIndex = -1; }
+      if (this.open && !this._outside) {
+        this._outside = new AbortController();
+        this.ownerDocument.addEventListener('click', event => {
+          if (!this.contains(event.target)) this.hide();
+        }, {signal: this._outside.signal});
+      } else if (!this.open) this.disconnect();
+      if (this._openState !== undefined && this._openState !== this.open) signal(this, 'change', {open: this.open});
+      this._openState = this.open;
+    }
+  }
+
+  class McuiCarousel extends McuiElement {
+    static watchChildren = true;
+    static observedAttributes = ['index', 'interval', 'paused'];
+    get frames() {
+      return [...this.querySelectorAll('.mcui-carousel-item')]
+        .filter(el => el.closest('mcui-carousel') === this);
+    }
+    get index() { return Number(this.getAttribute('index') || 0); }
+    set index(value) { this.setAttribute('index', String(value)); }
+    get paused() { return this.hasAttribute('paused'); }
+    set paused(value) { this.toggleAttribute('paused', Boolean(value)); }
+    next() { this.index = this.index + 1; }
+    previous() { this.index = this.index - 1; }
+    pause() { this.paused = true; }
+    play() { this.paused = false; }
+
+    connect() {
+      this.listen('click', event => {
+        const control = controlFrom(event, '[data-mcui-slide],[data-mcui-slide-to]');
+        if (!control || control.closest('mcui-carousel') !== this) return;
+        event.preventDefault();
+        if (control.hasAttribute('data-mcui-slide-to')) this.index = Number(control.getAttribute('data-mcui-slide-to'));
+        else if (control.getAttribute('data-mcui-slide') === 'prev') this.previous();
+        else this.next();
+      });
+    }
+
+    disconnect() { clearTimeout(this._timer); this._timer = null; }
+
+    update() {
+      this.disconnect();
+      const frames = this.frames;
+      if (!frames.length) return;
+      let index = this.hasAttribute('index') ? this.index : frames.findIndex(el => el.classList.contains('mcui-active'));
+      index = Number.isFinite(index) ? ((Math.trunc(index) % frames.length) + frames.length) % frames.length : 0;
+      if (this.index !== index || !this.hasAttribute('index')) this.index = index;
+      frames.forEach((el, i) => {el.classList.toggle('mcui-active', i === index); el.setAttribute('aria-hidden', String(i !== index));});
+      for (const control of this.querySelectorAll('[data-mcui-slide-to]')) {
+        control.classList.toggle('mcui-active', Number(control.getAttribute('data-mcui-slide-to')) === index);
+      }
+      const previous = this._selection;
+      this._selection = index;
+      if (previous !== undefined && previous !== index) signal(this, 'select', {index});
+      const interval = Number(this.getAttribute('interval') || frames[index].getAttribute('data-mcui-interval')
+        || this.getAttribute('data-mcui-interval') || 5000);
+      if (!this.paused && this.getAttribute('data-mcui-ride') === 'carousel'
+          && interval > 0 && interval <= 2147483647 && frames.length > 1) {
+        this._timer = setTimeout(() => { if (this.isConnected) this.next(); }, interval);
+      }
+    }
+  }
+
+  class McuiPopup extends McuiElement {
+    static observedAttributes = ['open', 'title', 'data-mcui-title', 'data-mcui-content',
+      'data-mcui-placement', 'data-mcui-trigger', 'data-mcui-html'];
+    get open() { return this.hasAttribute('open'); }
+    set open(value) { this.toggleAttribute('open', Boolean(value)); }
+    get kind() { return this.localName === 'mcui-tooltip' ? 'tooltip' : 'popover'; }
+    get triggers() { return this.getAttribute('data-mcui-trigger') || (this.kind === 'tooltip' ? 'hover focus' : 'click'); }
+    show() { this.open = true; }
+    hide() { this.open = false; }
+    toggle() { this.open = !this.open; }
+
+    connect() {
+      this.listen('click', event => {
+        if (event.target.closest('mcui-tooltip,mcui-popover') === this && this.triggers.includes('click')) this.toggle();
+      });
+      for (const [start, end, trigger] of [['pointerover', 'pointerout', 'hover'], ['focusin', 'focusout', 'focus']]) {
+        this.listen(start, () => { if (this.triggers.includes(trigger)) this.show(); });
+        this.listen(end, event => {
+          if (this.triggers.includes(trigger) && !this.contains(event.relatedTarget) && !this._popup?.contains(event.relatedTarget)) this.hide();
+        });
+      }
+      this.listen('keydown', event => { if (event.key === 'Escape') this.hide(); });
+    }
+
+    disconnect() { this.clearPopup(); }
+
+    clearPopup() {
+      this._generation = (this._generation || 0) + 1;
+      for (const view of this._children || []) view.remove();
+      this._children = [];
+      this._outside?.abort(); this._outside = null;
+      this._popup?.remove(); this._popup = null;
+      if (this._description) {
+        const target = this._descriptionTarget;
+        const tokens = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== this._description);
+        if (tokens.length) target.setAttribute('aria-describedby', tokens.join(' '));
+        else target.removeAttribute('aria-describedby');
+        this._description = null;
+        this._descriptionTarget = null;
+      }
+    }
+
+    async fillContent(parent, attribute, generation) {
+      const view = views.get(this);
+      const value = view?.getAttribute?.(attribute) ?? this.getAttribute(attribute) ?? '';
+      if (value && typeof value === 'object' && view?.create_child_view) {
+        try {
+          const child = await view.create_child_view(value);
+          if (generation === this._generation && parent.isConnected) {
+            this._children.push(child); parent.append(child.el);
+          } else child.remove();
+        } catch (error) {
+          if (generation === this._generation) signal(this, 'error', {message: String(error)});
+        }
+      } else if (this.getAttribute('data-mcui-html') === 'true') parent.innerHTML = String(value);
+      else parent.textContent = String(value);
+    }
+
+    update() {
+      this.clearPopup();
+      if (!this.open || !this.isConnected) return;
+      const generation = this._generation;
+      const popup = this.ownerDocument.createElement('div');
+      this._popup = popup;
+      popup.className = `mcui-root mcui-native mcui-${this.kind}`;
+      popup.id = 'mcui-popup-' + Math.random().toString(36).slice(2);
+      popup.setAttribute('role', this.kind === 'tooltip' ? 'tooltip' : 'dialog');
+      this.ownerDocument.body.append(popup);
+      if (this.kind === 'popover') {
+        const title = this.ownerDocument.createElement('div');
+        title.className = 'mcui-popover-header'; popup.append(title);
+        this.fillContent(title, 'data-mcui-title', generation);
+      }
+      const body = this.ownerDocument.createElement('div'); popup.append(body);
+      this.fillContent(body, this.kind === 'tooltip' ? 'data-mcui-title' : 'data-mcui-content', generation);
+      this._description = popup.id;
+      this._descriptionTarget = this.querySelector('button,a[href],input,select,textarea,[tabindex]') || this;
+      this._descriptionTarget.setAttribute('aria-describedby', [this._descriptionTarget.getAttribute('aria-describedby'), popup.id].filter(Boolean).join(' '));
+      this._outside = new AbortController();
+      this.ownerDocument.addEventListener('click', event => {
+        if (!this.contains(event.target) && !popup.contains(event.target)) this.hide();
+      }, {signal: this._outside.signal});
+      this.ownerDocument.addEventListener('keydown', event => { if (event.key === 'Escape') this.hide(); }, {signal: this._outside.signal});
+      requestAnimationFrame(() => {
+        if (generation !== this._generation || !popup.isConnected) return;
+        const r = this.getBoundingClientRect(), p = popup.getBoundingClientRect();
+        const placement = this.getAttribute('data-mcui-placement') || 'top';
+        let x = r.left + (r.width - p.width) / 2, y = r.top - p.height - 8;
+        if (placement === 'bottom') y = r.bottom + 8;
+        if (placement === 'left') { x = r.left - p.width - 8; y = r.top; }
+        if (placement === 'right') { x = r.right + 8; y = r.top; }
+        popup.style.left = Math.max(4, Math.min(innerWidth - p.width - 4, x)) + 'px';
+        popup.style.top = Math.max(4, Math.min(innerHeight - p.height - 4, y)) + 'px';
+      });
+    }
+  }
+  class McuiTooltip extends McuiPopup {}
+  class McuiPopover extends McuiPopup {}
+
+  const elements = {root: McuiRoot, grid: McuiGrid, flex: McuiFlex,
+    panel: McuiPanel, 'panel-header': McuiPanelHeader, 'panel-body': McuiPanelBody, 'panel-footer': McuiPanelFooter,
+    collapse: McuiCollapse, accordion: McuiAccordion, opener: McuiOpener,
+    tabs: McuiTabs, 'tab-list': McuiTabList, dropdown: McuiDropdown, carousel: McuiCarousel,
+    tooltip: McuiTooltip, popover: McuiPopover};
+  for (const [name, Component] of Object.entries(elements)) customElements.define(`mcui-${name}`, Component);
+
+  // Only the live widget bridge is global. Behaviors use custom-element lifecycles.
+  window.McUtilsApps = Object.freeze({elements: Object.freeze(elements),
+    mount(view) {
+      const element = view.el || view;
+      if (view.el) views.set(element, view);
+      element.refresh?.();
+    },
+    dispose(element) { views.delete(element); }
+  });
+})();
+
+/* Portable McUtils state and binding adapters; no widget or notebook dependency. */
+(() => {
+  'use strict';
+  const entryURL = document.currentScript?.src || null;
+  const runtimeTag = document.currentScript?.dataset.mcuiRuntime ||
+    entryURL?.match(/@(mcui-[1-9][0-9]*-[0-9a-f]{64})\//)?.[1] || null;
+  if (globalThis.McUtilsJS) {
+    if(runtimeTag && McUtilsJS.runtimeTag && runtimeTag!==McUtilsJS.runtimeTag)
+      throw new Error('Different McUtils UI runtimes require separate documents');
+    return;
+  }
+  const documentReady = document.readyState === 'loading' ? new Promise(resolve =>
+    document.addEventListener('DOMContentLoaded', resolve, {once:true})) : Promise.resolve();
+  const scopes = new WeakMap();
+  const adapters = new Map();
+  let mathjaxQueue = Promise.resolve();
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const equal = (a, b) => {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && equal(a[key], b[key]));
+  };
+  function portable(value) {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+    if (typeof value === 'number' && Number.isFinite(value)) return;
+    if (Array.isArray(value)) { value.forEach(portable); return; }
+    if (value && Object.getPrototypeOf(value) === Object.prototype) { Object.values(value).forEach(portable); return; }
+    throw new TypeError('JavaScript state requires finite JSON values');
+  }
+  function validate(value, schema) {
+    portable(value);
+    if (value === null) {
+      if (!schema.nullable) throw new TypeError('Variable does not accept null');
+      return;
+    }
+    const kinds = {any: true, number: typeof value === 'number', integer: Number.isInteger(value),
+      string: typeof value === 'string', boolean: typeof value === 'boolean',
+      array: Array.isArray(value), object: typeof value === 'object' && !Array.isArray(value)};
+    if (!kinds[schema.kind]) throw new TypeError('Variable requires ' + schema.kind);
+    if (schema.choices && !schema.choices.some(choice => equal(choice, value))) throw new RangeError('Value is outside its choices');
+    for (const bound of ['min', 'max']) if (Object.hasOwn(schema, bound)) {
+      if (typeof value !== 'number' || (bound === 'min' ? value < schema[bound] : value > schema[bound])) throw new RangeError('Value is outside its bounds');
+    }
+  }
+  function mount(root) {
+    if (scopes.has(root)) return scopes.get(root);
+    const config = JSON.parse(root.getAttribute('data-mcjs-state'));
+    if (config.version !== 1) throw new Error('Unsupported McUtils JavaScript manifest version');
+    const values = new Map(), schemas = new Map(), listeners = new Set(), cleanups = [];
+    const bound = new Map();
+    let disposed = false, queued = false;
+    const changes = new Map();
+    function check() { if (disposed) throw new Error('JavaScript state is disposed'); }
+    for (const variable of config.variables) {
+      if (values.has(variable.name)) throw new Error('Duplicate JavaScript variable: ' + variable.name);
+      validate(variable.initial, variable.schema);
+      schemas.set(variable.name, variable.schema);
+      values.set(variable.name, clone(variable.initial));
+    }
+    const state = {
+      root,
+      get(name) { check(); if (!values.has(name)) throw new Error('Unknown variable: ' + name); return clone(values.get(name)); },
+      snapshot() { check(); return Object.fromEntries([...values].map(([name, value]) => [name, clone(value)])); },
+      set(name, value, origin = null) { return state.patch({[name]: value}, origin); },
+      patch(patch, origin = null) {
+        check();
+        for (const [name, value] of Object.entries(patch)) {
+          if (!schemas.has(name)) throw new Error('Unknown variable: ' + name);
+          validate(value, schemas.get(name));
+        }
+        for (const [name, value] of Object.entries(patch)) {
+          if (equal(values.get(name), value)) continue;
+          values.set(name, clone(value));
+          changes.set(name, {name, value: clone(value), origin});
+        }
+        if (changes.size && !queued) {
+          queued = true;
+          queueMicrotask(() => {
+            queued = false;
+            if (disposed) return;
+            const batch = [...changes.values()]; changes.clear();
+            for (const listener of [...listeners]) listener(batch);
+            root.dispatchEvent(new CustomEvent('mcjs:change', {detail: {changes: batch}, bubbles: true}));
+          });
+        }
+        return state;
+      },
+      subscribe(listener) { check(); listeners.add(listener); return () => listeners.delete(listener); },
+      onDispose(callback) { if (disposed) callback(); else cleanups.push(callback); },
+      get disposed() { return disposed; },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        observer.disconnect();
+        for (const entry of bound.values()) entry.dispose();
+        bound.clear(); listeners.clear(); changes.clear();
+        for (const cleanup of cleanups.splice(0).reverse()) {
+          try { cleanup(); } catch (error) { console.error(error); }
+        }
+        scopes.delete(root);
+        root.controller = null;
+        root.setAttribute('data-mcjs-status', 'disposed');
+      }
+    };
+    scopes.set(root, state);
+    root.controller = state;
+    function on(target, event, handler, options) {
+      target.addEventListener(event, handler, options);
+      const remove = () => target.removeEventListener(event, handler, options);
+      state.onDispose(remove);
+      return remove;
+    }
+    function attach(element) {
+      if (bound.has(element)) return;
+      const manifest = JSON.parse(element.getAttribute('data-mcjs-bind'));
+      const factory = adapters.get(manifest.adapter);
+      if (!factory) throw new Error('Unknown binding adapter: ' + manifest.adapter);
+      const removers = [], inputs = new Map();
+      const context = {
+        element, options: manifest.options,
+        get: prop => state.get(manifest.bindings[prop].variable),
+        publish(prop, value) {
+          const binding = manifest.bindings[prop];
+          if (binding && binding.direction !== 'in') state.set(binding.variable, value, element);
+        },
+        listen(target, event, listener, options) {
+          target.addEventListener(event, listener, options);
+          removers.push(() => target.removeEventListener(event, listener, options));
+        },
+        cleanup: callback => removers.push(callback),
+        input(prop, setter, {echo = true} = {}) {
+          const binding = manifest.bindings[prop];
+          if (!binding) return;
+          if (!values.has(binding.variable)) throw new Error('Unresolved variable: ' + binding.variable);
+          if (binding.direction !== 'out') inputs.set(prop, {setter, echo});
+        },
+        fail(error) {
+          element.setAttribute('data-mcjs-status', 'error');
+          element.error = error;
+          element.dispatchEvent(new CustomEvent('mcjs:error', {detail: error, bubbles: true}));
+        }
+      };
+      try {
+        factory(context);
+        const apply = batch => {
+          for (const [prop, {setter, echo}] of inputs) {
+            const binding = manifest.bindings[prop];
+            if (!batch || batch.some(change => change.name === binding.variable && (echo || change.origin !== element))) setter(state.get(binding.variable));
+          }
+        };
+        removers.push(state.subscribe(batch => { try { apply(batch); } catch (error) { context.fail(error); } }));
+        apply();
+        bound.set(element, {dispose() { for (const remove of removers.splice(0).reverse()) remove(); }});
+      } catch (error) {
+        for (const remove of removers.reverse()) remove();
+        context.fail(error);
+        throw error;
+      }
+    }
+    function refresh() {
+      if (disposed) return;
+      for (const [element, entry] of bound) if (!root.contains(element)) { entry.dispose(); bound.delete(element); }
+      const elements = root.matches('[data-mcjs-bind]') ? [root] : [];
+      elements.push(...root.querySelectorAll('[data-mcjs-bind]'));
+      for (const element of elements) if (element.closest('[data-mcjs-state]') === root) attach(element);
+    }
+    const observer = new MutationObserver(() => {
+      if (!root.isConnected) state.dispose(); else refresh();
+    });
+    observer.observe(root.ownerDocument.documentElement, {childList: true, subtree: true});
+    try {
+      if (config.script) new Function('state', 'root', 'on', 'onDispose', config.script)(state, root, on, state.onDispose);
+      refresh();
+      root.setAttribute('data-mcjs-status', 'ready');
+      root.dispatchEvent(new CustomEvent('mcjs:ready', {detail: state, bubbles: true}));
+    } catch (error) {
+      state.dispose();
+      root.setAttribute('data-mcjs-status', 'error');
+      root.error = error;
+      throw error;
+    }
+    return state;
+  }
+  function common(ctx) {
+    ctx.input('visible', value => { ctx.element.hidden = !value; });
+  }
+  adapters.set('dom', ctx => {
+    const el = ctx.element;
+    common(ctx);
+    const optionValue = option => option.hasAttribute('data-mcjs-value') ? JSON.parse(option.getAttribute('data-mcjs-value')) : option.value;
+    ctx.input('value', value => {
+      if (el.tagName === 'SELECT') {
+        for (const option of el.options) option.selected = el.multiple ? (value || []).some(item => equal(item, optionValue(option))) : equal(value, optionValue(option));
+      } else el.value = value == null ? '' : String(value);
+    });
+    ctx.input('checked', value => { el.checked = Boolean(value); });
+    ctx.input('text', value => { el.textContent = value == null ? '' : String(value); });
+    ctx.input('enabled', value => { el.disabled = !value; });
+    const read = () => {
+      let value = ['number', 'range'].includes(el.type) ? (el.value === '' ? null : Number(el.value)) : el.value;
+      if (el.tagName === 'SELECT') {
+        const selected = [...el.selectedOptions].map(optionValue);
+        value = el.multiple ? selected : selected[0] ?? null;
+      }
+      ctx.publish('value', value);
+      ctx.publish('checked', Boolean(el.checked));
+    };
+    ctx.listen(el, 'input', read);
+    ctx.listen(el, 'change', read);
+  });
+  adapters.set('table', ctx => {
+    common(ctx);
+    const rows = () => [...ctx.element.querySelectorAll('[data-mcjs-key]')];
+    ctx.input('selection', value => {
+      for (const row of rows()) {
+        const selected = equal(JSON.parse(row.getAttribute('data-mcjs-key')), value);
+        row.setAttribute('aria-selected', String(selected));
+        row.classList.toggle('mcjs-selected', selected);
+      }
+    });
+    const select = event => {
+      if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+      const row = event.target.closest('[data-mcjs-key]');
+      if (!row || !ctx.element.contains(row)) return;
+      if (event.type === 'keydown') event.preventDefault();
+      ctx.publish('selection', JSON.parse(row.getAttribute('data-mcjs-key')));
+    };
+    ctx.listen(ctx.element, 'click', select);
+    ctx.listen(ctx.element, 'keydown', select);
+  });
+  adapters.set('mathjax', ctx => {
+    common(ctx);
+    const el = ctx.element, tex = el.getAttribute('data-latex');
+    let active = true;
+    const restore = () => {
+      globalThis.MathJax?.typesetClear?.([el]);
+      el.textContent = '\\[' + tex + '\\]';
+    };
+    el.setAttribute('data-mcjs-status', 'loading');
+    ctx.cleanup(() => { active = false; restore(); });
+    api.loadScript(ctx.options.script, 'mathjax', () => typeof globalThis.MathJax?.typesetPromise === 'function')
+      .then(() => {
+        const math = globalThis.MathJax;
+        const task = mathjaxQueue.then(() => math.startup?.promise).then(async () => {
+          if (!active) return;
+          // Startup may already have typeset a static document. Dynamic mounts
+          // use the same serialized queue; disposed equations release MathItems.
+          if (!el.querySelector('mjx-container')) await math.typesetPromise([el]);
+          if (!active) restore();
+          else el.setAttribute('data-mcjs-status', 'ready');
+        });
+        mathjaxQueue = task.catch(() => {});
+        return task;
+      }).catch(error => { if (active) ctx.fail(error); });
+  });
+  adapters.set('plotly', ctx => {
+    common(ctx);
+    const el = ctx.element;
+    let active = true, ready = false, dirty = false, rendering = false;
+    let data = clone(ctx.options.figure.data || []), layout = clone(ctx.options.figure.layout || {});
+    let selection;
+    layout.uirevision ??= 'mcutils';
+    const keyOf = (trace, point) => (trace.customdata || [])[point];
+    function paintSelection() {
+      if (selection === undefined) return;
+      for (const trace of data) {
+        if (!Array.isArray(trace.customdata)) continue;
+        trace.selectedpoints = selection === null ? null : trace.customdata.flatMap((key, index) => equal(key, selection) ? [index] : []);
+      }
+    }
+    function schedule() {
+      dirty = true;
+      if (!ready || rendering || !active) return;
+      rendering = true;
+      requestAnimationFrame(async () => {
+        try {
+          if (!active) return;
+          dirty = false; paintSelection();
+          await globalThis.Plotly.react(el, clone(data), clone(layout), ctx.options.config || {responsive: true});
+          if (!active) globalThis.Plotly.purge(el);
+        } catch (error) { ctx.fail(error); }
+        finally { rendering = false; if (dirty && active) schedule(); }
+      });
+    }
+    ctx.input('selection', value => { selection = value; schedule(); });
+    ctx.input('data', value => { data = clone(value); schedule(); });
+    ctx.input('layout', value => { layout = {...clone(value), uirevision: value.uirevision ?? 'mcutils'}; schedule(); });
+    ctx.cleanup(() => { active = false; if (ready) globalThis.Plotly.purge(el); });
+    const mathjax = ctx.options.mathjax ? api.loadScript(ctx.options.mathjax, 'mathjax', () => Boolean(globalThis.MathJax?.startup))
+      .then(() => globalThis.MathJax.startup.promise) : Promise.resolve();
+    Promise.all([api.loadScript(ctx.options.script, 'plotly', () => Boolean(globalThis.Plotly)), mathjax])
+      .then(async () => {
+        if (!active) return;
+        paintSelection();
+        await globalThis.Plotly.newPlot(el, clone(data), clone(layout), ctx.options.config || {responsive: true});
+        const frames = ctx.options.figure.frames || [];
+        if (active && frames.length) await globalThis.Plotly.addFrames(el, clone(frames));
+        if (!active) { globalThis.Plotly.purge(el); return; }
+        ready = true;
+        if (typeof ResizeObserver !== 'undefined') {
+          let frame = null;
+          const observer = new ResizeObserver(entries => {
+            if (!active || frame !== null || !entries.some(entry => entry.contentRect.width > 0 && entry.contentRect.height > 0)) return;
+            frame = requestAnimationFrame(() => {
+              frame = null;
+              if (active && el.isConnected && globalThis.Plotly.Plots?.resize) {
+                Promise.resolve(globalThis.Plotly.Plots.resize(el)).catch(ctx.fail);
+              }
+            });
+          });
+          observer.observe(el);
+          ctx.cleanup(() => { observer.disconnect(); if (frame !== null) cancelAnimationFrame(frame); });
+        }
+        const click = event => {
+          const point = event.points?.[0];
+          if (!point) return;
+          const key = point.customdata ?? keyOf(data[point.curveNumber] || {}, point.pointNumber);
+          if (key !== undefined) ctx.publish('selection', key);
+        };
+        el.on('plotly_click', click);
+        ctx.cleanup(() => el.removeListener('plotly_click', click));
+        const animate = args => {
+          try {
+            // Plotly rejects the interrupted animation's Promise with undefined
+            // on Pause/seek. Consume that cancellation, preserving real errors.
+            Promise.resolve(globalThis.Plotly.animate(el, ...(args || []))).catch(error => {
+              if (error !== undefined) ctx.fail(error);
+            });
+          } catch (error) { ctx.fail(error); }
+        };
+        const button = event => {
+          if (event.menu?.name === 'mcutils-animation' && event.button?.execute === false)
+            animate(event.button.args);
+        };
+        const slider = event => {
+          if (event.interaction && event.slider?.name === 'mcutils-animation' && event.step?.execute === false)
+            animate(event.step.args);
+        };
+        el.on('plotly_buttonclicked', button);
+        el.on('plotly_sliderchange', slider);
+        ctx.cleanup(() => el.removeListener('plotly_buttonclicked', button));
+        ctx.cleanup(() => el.removeListener('plotly_sliderchange', slider));
+        if (dirty) schedule();
+      }).catch(ctx.fail);
+  });
+  adapters.set('x3d', ctx => {
+    common(ctx);
+    const el = ctx.element, pending = new Map();
+    let controller = null, controllerRoot = null, active = true, timer = null, disconnect = () => {};
+    const setters = {mode: 'selectMode', sample: 'selectSample', fraction: 'seek', running: 'setRunning', speed: 'setSpeed', loop: 'setLoop', scale: 'setScale'};
+    function release() {
+      disconnect(); disconnect = () => {};
+      controller = controllerRoot = null;
+    }
+    function apply(prop, value) {
+      pending.set(prop, value);
+      if (!controller || !controllerRoot.isConnected || controller.disposed) return;
+      const method = setters[prop];
+      if (typeof controller[method] !== 'function') throw new Error('X3D controller does not support ' + prop);
+      controller[method](value);
+    }
+    for (const prop of Object.keys(setters)) ctx.input(prop, value => apply(prop, value), {echo:false});
+    function find() {
+      if (!active) return;
+      const candidates = [el, ...el.querySelectorAll('.mcutils-x3d-component')];
+      const candidate = ctx.options.controllerId ? candidates.find(node => node.id === ctx.options.controllerId) :
+        candidates.find(node => node.controller && (node.controller.selectMode || node.controller.selectSample || node.controller.seek));
+      if (!candidate?.controller) {
+        // A visibility-managed scene can remain unloaded indefinitely. Its
+        // component-ready event restarts discovery after each fresh mount.
+        if (el.matches('mcutils-x3d-visibility') || el.querySelector('mcutils-x3d-visibility') ||
+            el.closest('mcutils-x3d-visibility')) return;
+        if (performance.now() - started > (ctx.options.timeout || 10000)) { ctx.fail(new Error('Timed out waiting for X3D controller')); return; }
+        timer = setTimeout(find, 25); return;
+      }
+      if (candidate === controllerRoot && candidate.controller === controller) return;
+      clearTimeout(timer);
+      disconnect();
+      controller = candidate.controller;
+      controllerRoot = candidate;
+      try { for (const prop of pending.keys()) apply(prop, ctx.get(prop)); }
+      catch (error) { ctx.fail(error); return; }
+      const publish = snapshot => {
+        if (snapshot.modeIndex !== undefined) ctx.publish('mode', snapshot.modeIndex);
+        if (snapshot.sample !== undefined) ctx.publish('sample', snapshot.sample);
+        for (const prop of ['fraction', 'running', 'speed', 'loop', 'scale']) if (snapshot[prop] !== undefined) ctx.publish(prop, snapshot[prop]);
+      };
+      const scanchange = event => publish(event.detail);
+      candidate.addEventListener('scanchange', scanchange);
+      const unsubscribe = typeof controller.onChange === 'function' ? controller.onChange(publish) : null;
+      disconnect = () => {
+        candidate.removeEventListener('scanchange', scanchange);
+        if (typeof unsubscribe === 'function') unsubscribe();
+      };
+    }
+    const started = performance.now();
+    ctx.listen(el, 'mcutils-x3d-ready', find, true);
+    ctx.listen(el, 'mcutils-x3d-unload', event => {
+      if (controllerRoot && event.target.contains(controllerRoot)) release();
+    }, true);
+    timer = setTimeout(find, 0);
+    ctx.cleanup(() => { active = false; clearTimeout(timer); release(); });
+  });
+  const scripts = new Map();
+  const stylesheets = new Map();
+  const api = {
+    version: 1,
+    runtimeTag,
+    webComponents: true,
+    mount,
+    state: root => scopes.get(root),
+    registerAdapter(name, factory) {
+      if (typeof name !== 'string' || !name || typeof factory !== 'function') throw new TypeError('An adapter requires a name and factory');
+      adapters.set(name, factory);
+    },
+    loadStylesheet(url, id) {
+      const existing = id && document.getElementById(id);
+      if (existing?.tagName === 'STYLE' || existing?.sheet) return Promise.resolve();
+      if (stylesheets.has(url)) return stylesheets.get(url);
+      const promise = new Promise((resolve,reject) => {
+        const link = existing || document.createElement('link');
+        link.rel='stylesheet';link.href=url;if(id)link.id=id;
+        link.addEventListener('load',resolve,{once:true});
+        link.addEventListener('error',()=>reject(new Error('Failed to load stylesheet: '+url)),{once:true});
+        if(!existing)document.head.append(link);
+      });
+      stylesheets.set(url,promise);promise.catch(()=>stylesheets.delete(url));
+      return promise;
+    },
+    ensureNativeStyles(root) {
+      const native = element => element.localName?.startsWith('mcui-') && !['mcui-state','mcui-bootstrap'].includes(element.localName);
+      if (!entryURL || (!native(root) && ![...root.querySelectorAll('*')].some(native))) return Promise.resolve();
+      return api.loadStylesheet(new URL('../../Apps/resources/native.css',entryURL).href,'mcutils-apps-native-css');
+    },
+    ensureBootstrap(root) {
+      if(root.getAttribute('data-mcui-bootstrap-load')==='false')return Promise.resolve();
+      const css=root.getAttribute('data-mcui-bootstrap-css');
+      const script=root.getAttribute('data-mcui-bootstrap-js');
+      if(!globalThis.bootstrap && !script)return Promise.reject(new Error('Bootstrap script must be supplied explicitly'));
+      return Promise.all([
+        css ? api.loadStylesheet(css,'mcutils-bootstrap-css') : Promise.resolve(),
+        api.loadScript(script,'bootstrap',()=>Boolean(globalThis.bootstrap))
+      ]);
+    },
+    loadScript(url, name, present) {
+      if (present()) return Promise.resolve();
+      if (!url) return Promise.reject(new Error('Missing runtime URL for ' + name));
+      if (scripts.has(url)) return scripts.get(url);
+      const promise = new Promise((resolve, reject) => {
+        const absolute = new URL(url,document.baseURI).href;
+        const existing = [...document.scripts].find(script=>script.src === absolute);
+        const script = existing || document.createElement('script');
+        script.src = url;
+        script.addEventListener('load',() => present() ? resolve() : reject(new Error('Runtime did not initialize: ' + name)),{once:true});
+        script.addEventListener('error',() => reject(new Error('Failed to load runtime: ' + name)),{once:true});
+        if(!existing) document.head.append(script);
+      });
+      scripts.set(url, promise);
+      promise.catch(() => scripts.delete(url));
+      return promise;
+    }
+  };
+  globalThis.McUtilsJS = api;
+  // The CDN entry point reuses the existing Apps WebComponents and stylesheet
+  // from the same pinned repository revision. Inline exports assemble those
+  // sources locally, so no nested request is made by an offline document.
+  api.ready = entryURL && !globalThis.McUtilsApps ?
+    api.loadScript(new URL('../../Apps/resources/native.js',entryURL).href,'mcutils-ui',()=>Boolean(globalThis.McUtilsApps))
+      .then(()=>api.ensureNativeStyles(document.body || document.documentElement)) : Promise.resolve();
+  api.ready.catch(error=>console.error('McUtils UI runtime failed:',error));
+
+  class McuiState extends HTMLElement {
+    constructor() { super();this._generation=0;this._newReady(); }
+    _newReady() {
+      this.ready=new Promise((resolve,reject)=>{this._resolveReady=resolve;this._rejectReady=reject;});
+      this.ready.catch(()=>{});
+    }
+    connectedCallback() {
+      const generation=++this._generation;
+      Promise.all([documentReady,api.ready]).then(()=>api.ensureNativeStyles(this))
+        .then(()=>this.closest('mcui-bootstrap')?.ready)
+        .then(()=>{
+          if(generation!==this._generation || !this.isConnected)return;
+          this._resolveReady(mount(this));
+        }).catch(error=>{
+          if(generation!==this._generation)return;
+          this.error=error;this.setAttribute('data-mcjs-status','error');this._rejectReady(error);
+          this.dispatchEvent(new CustomEvent('mcjs:error',{detail:error,bubbles:true}));
+        });
+    }
+    disconnectedCallback() {
+      const generation=++this._generation;
+      queueMicrotask(()=>{
+        if(generation!==this._generation || this.isConnected)return;
+        scopes.get(this)?.dispose();this._resolveReady(null);this._newReady();
+      });
+    }
+  }
+
+  class McuiBootstrap extends HTMLElement {
+    connectedCallback() {
+      if(this._active)return;
+      const generation=this._generation=(this._generation || 0)+1;
+      this._active=true;this._instances ||= new Map();
+      this.ready=Promise.all([documentReady,api.ready]).then(()=>api.ensureBootstrap(this)).then(()=>{
+        if(!this._active || generation!==this._generation)return;
+        this.refresh();
+        this._observer=new MutationObserver(()=>this.refresh());
+        this._observer.observe(this,{childList:true,subtree:true});
+      });
+      this.ready.catch(error=>{this.error=error;this.dispatchEvent(new CustomEvent('mcjs:error',{detail:error,bubbles:true}));});
+    }
+    refresh() {
+      for(const [element,instance] of this._instances) if(!this.contains(element)) {
+        instance.dispose();this._instances.delete(element);
+      }
+      for(const element of this.querySelectorAll('[data-bs-toggle="tooltip"],[data-bs-toggle="popover"]')) {
+        // Notebook handlers own rich widget content and its plugin lifetime.
+        if(element.closest('mcui-bootstrap')!==this || element.hasAttribute('data-mcui-widget-plugin'))continue;
+        const type=element.getAttribute('data-bs-toggle')==='tooltip'?'Tooltip':'Popover';
+        if(globalThis.bootstrap?.[type])this._instances.set(element,bootstrap[type].getOrCreateInstance(element));
+      }
+    }
+    disconnectedCallback() {
+      queueMicrotask(()=>{
+        if(this.isConnected)return;
+        this._active=false;this._generation++;this._observer?.disconnect();
+        for(const instance of this._instances?.values() || [])instance.dispose();
+        this._instances?.clear();
+      });
+    }
+  }
+  if(!customElements.get('mcui-state'))customElements.define('mcui-state',McuiState);
+  if(!customElements.get('mcui-bootstrap'))customElements.define('mcui-bootstrap',McuiBootstrap);
+})();
+
+</script></body></html>

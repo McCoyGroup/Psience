@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "proton_transfer",
+  "kind": "plot",
+  "index": 1,
+  "caption": "DVR probabilities divided by the uniform grid spacing give a density normalized over q.",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

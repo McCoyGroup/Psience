@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Molecular IR and Raman response",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compare formamide infrared and Raman spectra from a MACE-oMOL force field and MACE-MDP electrical response against PBE0/def2-SVP, with molecular mode animations and predicted charges.",
+  "readout": "../readouts/formamide_ir_raman.html",
+  "thumbnail": "thumbnail.png"
+}

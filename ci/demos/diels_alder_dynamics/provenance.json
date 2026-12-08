@@ -1,0 +1,72 @@
+{
+  "package_commits": {
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+  },
+  "data_limit_bytes": 10000000,
+  "input_sha256": {
+    "data/atom_mapping.json": "98564eb39cec823d578f1f65d0148e77ff9c24547fdbca79b22bbe7dba4424b3",
+    "data/model_weights.json": "3880c451db5fa08839cb3d1cdc54c84ee8ccde28a5d0ed8df857ef3c3ea6509c",
+    "data/trajectories.npz": "5046db4ef1dd0056c1a5ca5768bab583be0061c9ec91bb14a7bff62e015bd616"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 264.4413733743131,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "bundled_data_bytes": 1631880,
+  "archived_trajectory_driver_dependencies": {
+    "torch": "2.14.1+cpu",
+    "aimnet": "0.2.0",
+    "mace-torch": "0.3.16"
+  },
+  "trajectory_producer_checks": {
+    "Linux": "all four model/approach pairs passed first-femtosecond comparison",
+    "ARM_macOS": "all four model/approach pairs passed first-femtosecond comparison",
+    "model_weight_integrity": "SHA-256 digests verified with McUtils.Devutils.file_hash"
+  },
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "diels_alder_dynamics",
+      "wall_seconds": 264.4413733743131,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 4,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  }
+}

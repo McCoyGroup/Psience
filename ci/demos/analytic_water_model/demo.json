@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Construct a coupled stretch\u2013bend molecular model",
+  "name": "Construct a coupled stretch–bend molecular model",
   "python": "3.11",
   "target": "demo.ipynb",
   "notebook": true,
@@ -10,5 +10,6 @@
     "-m",
     "jupyterlab",
     "{target}"
-  ]
+  ],
+  "thumbnail": "thumbnail.png"
 }

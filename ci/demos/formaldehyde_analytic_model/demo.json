@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "One analytic molecular Hamiltonian for VPT2, DVR and DGB",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Carry a fitted anharmonic formaldehyde stretch Hamiltonian and dipole through native matrix VPT2, DVR and DGB, with molecular modes, spectra and independent validation.",
+  "readout": "../readouts/formaldehyde_analytic_model.html",
+  "thumbnail": "thumbnail.png"
+}

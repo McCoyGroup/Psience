@@ -1,0 +1,63 @@
+{
+  "package_commits": {
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+  },
+  "data_limit_bytes": 10000000,
+  "input_sha256": {
+    "data/mace_mdp_provenance.json": "7fe096a8e3b6eabdc377da126497712ae393ec938e42e154d6e814ea25f67ba7",
+    "data/mace_mdp_response.npz": "c3840e10787f57a6cb3ee40c25169d4acfa82a237de0610ec5899b9278a6d163",
+    "data/reference.npz": "d5fb8fbd40f549d1b41d2c1e03a05f5a03da93d21ef11da7f9e76e3f4366f7c3",
+    "data/reference_provenance.json": "5113a4439506cbc8f43e092670866c632cdf12cb3a2a6c41925c018053cffb2c"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 10.56398445693776,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "bundled_data_bytes": 33806,
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "formamide_ir_raman",
+      "wall_seconds": 10.56398445693776,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 4,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  }
+}

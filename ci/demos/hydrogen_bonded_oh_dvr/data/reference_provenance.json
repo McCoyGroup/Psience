@@ -1,0 +1,17 @@
+{
+  "model": "same full3D angular Hamiltonian as notebook",
+  "modals": [
+    31,
+    25,
+    25
+  ],
+  "levels": 12,
+  "cpu_cores": 1,
+  "seconds": 347.93745920807123,
+  "platform": "Darwin",
+  "machine": "arm64",
+  "input_sha256": {
+    "model.npz": "ce2ebd5aa5bb810d41bcf0e6c3413e9aca215ee718570873cdee4961d461c084",
+    "orientation_OH_surface.npz": "da8f6cfcac183311a4ca74b4fdf1a1356c4e68e98f40da3648935a9207915004"
+  }
+}

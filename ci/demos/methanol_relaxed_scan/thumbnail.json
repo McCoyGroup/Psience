@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "methanol_relaxed_scan",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Initial torsion",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

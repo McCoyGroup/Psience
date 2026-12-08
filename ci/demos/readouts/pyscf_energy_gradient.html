@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A small native HF energy/gradient calculation</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body>
-<!-- demo-portfolio-navigation:start -->
-<style>
-.demo-site-nav{font:14px/1.5 system-ui,sans-serif;display:flex;justify-content:space-between;
-gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto 16px;padding:16px 22px;
-background:#fff;border-bottom:1px solid #d8e1ea}
-.demo-site-nav a{color:#1f4e79;text-underline-offset:3px;padding:6px 0}
-.demo-site-nav a:focus-visible{outline:3px solid #c55a11;outline-offset:4px}
-</style><nav id="demo-portfolio-navigation" aria-label="Demo navigation" class="demo-site-nav"><a href="../index.html">&#8592; All Psience demos</a><a href="../downloads/pyscf_energy_gradient/demo.zip" download="demo.zip">Download demo.zip</a></nav>
-<!-- demo-portfolio-navigation:end -->
-<div id="mcr-readout" class="mcr-root"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A small native HF energy/gradient calculation</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body><div id="mcr-readout" class="mcr-root"><style>
 .mcr-root{--mcr-text:#1F2328;--mcr-muted:#656D76;--mcr-primary:#1F4E79;--mcr-accent:#C55A11;
  --mcr-rule:#D0D7DE;--mcr-header-fill:#1F4E79;--mcr-header-text:#FFFFFF;--mcr-stripe:#F3F6F9;
  --mcr-bg:#FFFFFF;--mcr-label:#656D76;
@@ -31,9 +21,9 @@ background:#fff;border-bottom:1px solid #d8e1ea}
 .mcr-subsection{margin-top:6px}
 .mcr-block-title{font-weight:600;color:var(--mcr-muted);margin:8px 0 4px;font-size:12px;
  text-transform:uppercase;letter-spacing:.04em}
-.mcr-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
-.mcr-fields dt{color:var(--mcr-label)}
-.mcr-fields dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mcr-fields{display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
+.mcr-fields dt{color:var(--mcr-label);min-width:0;overflow-wrap:anywhere}
+.mcr-fields dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcr-mono{font-family:Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:.92em}
 .mcr-table-wrap{max-height:380px;overflow:auto;border:1px solid var(--mcr-rule);
  border-radius:6px;display:inline-block;max-width:100%;margin:4px 0 8px}
@@ -64,8 +54,210 @@ pre.mcr-code{background:var(--mcr-stripe);border:1px solid var(--mcr-rule);borde
  white-space:pre}
 .mcr-cell{display:inline-block;vertical-align:top;max-width:100%}
 .mcr-html{margin:4px 0 8px}
-</style><div class="mcr-header"><div class="mcr-title">A small native HF energy/gradient calculation</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">A small HF/STO-3G water calculation is chosen for a portable CPU example. It is a different electronic model from the checkpoint's MP2 calculation, so their absolute energies are not a consistency test.</p></div></details><p class="mcr-text">HF/STO-3G is deliberately inexpensive and is not a high-accuracy water model. A nonzero gradient is expected because this geometry was generated at a different level of theory.</p><details open="true" id="mcr-calculation" class="mcr-section"><summary><span class="mcr-h mcr-h1">Calculation</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>method</dt><dd>HF/STO-3G</dd><dt>energy hartree</dt><dd>-74.9642</dd><dt>net gradient residual</dt><dd>8.67516e-15</dd></dl></div></details><details open="true" id="mcr-cartesian_gradient" class="mcr-section"><summary><span class="mcr-h mcr-h1">Cartesian gradient</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-l">atom</th><th class="mcr-r">gx</th><th class="mcr-r">gy</th><th class="mcr-r">gz</th></tr></thead><tbody><tr><td class="mcr-l">O</td><td class="mcr-r">-1.79837e-17</td><td class="mcr-r">-1.49708e-16</td><td class="mcr-r">-0.0469021</td></tr><tr><td class="mcr-l">H</td><td class="mcr-r">-7.56556e-17</td><td class="mcr-r">-0.0157144</td><td class="mcr-r">0.0234511</td></tr><tr><td class="mcr-l">H</td><td class="mcr-r">9.36393e-17</td><td class="mcr-r">0.0157144</td><td class="mcr-r">0.0234511</td></tr></tbody></table></div></div></details><figure data-mcr-scene-size="[460, 340]" class="mcr-scene" style="width:462px; max-width:100%;"><X3D width="460px" height="340px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-798b49" DEF="x3d-obj-798b49"><Viewpoint orientation="0.577 0.577 0.577 2.094" position="2.556 0 -0.139" centerOfRotation="0 0 -0.139" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-d75195"></Environment><Background skyColor="1 1 1" id="x3d-opts-9724db" transparency="1" DEF="x3d-opts-9724db"></Background><Transform id="x3d-obj-a9bc30-transform" DEF="x3d-obj-a9bc30-transform" translation="-0 0.350 -0.155" rotation="-0.096 0 0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-a9bc30-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-a9bc30" DEF="x3d-obj-a9bc30"></Cylinder></Shape></Transform><Transform id="x3d-obj-b0ade5-transform" DEF="x3d-obj-b0ade5-transform" translation="-0 0.475 -0.253" rotation="-0.099 0 0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-b0ade5-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-b0ade5" DEF="x3d-obj-b0ade5"></Cylinder></Shape></Transform><Transform id="x3d-obj-46cd28-transform" DEF="x3d-obj-46cd28-transform" translation="-0 -0.350 -0.155" rotation="-0.096 0 0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-46cd28-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-46cd28" DEF="x3d-obj-46cd28"></Cylinder></Shape></Transform><Transform id="x3d-obj-3ec6ae-transform" DEF="x3d-obj-3ec6ae-transform" translation="-0 -0.475 -0.253" rotation="-0.099 0 0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-3ec6ae-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-3ec6ae" DEF="x3d-obj-3ec6ae"></Cylinder></Shape></Transform><Transform id="x3d-obj-62e29b-transform" DEF="x3d-obj-62e29b-transform"
- translation="0 -0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-62e29b-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-62e29b" DEF="x3d-obj-62e29b"></Sphere></Shape></Transform><Transform id="x3d-obj-ea4a94-transform" DEF="x3d-obj-ea4a94-transform" translation="-0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-ea4a94-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-ea4a94" DEF="x3d-obj-ea4a94"></Sphere></Shape></Transform><Transform id="x3d-obj-88028f-transform" DEF="x3d-obj-88028f-transform" translation="-0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-88028f-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-88028f" DEF="x3d-obj-88028f"></Sphere></Shape></Transform><Group id="x3d-obj-594fb0" DEF="x3d-obj-594fb0"><Transform id="x3d-obj-c9c733-transform" DEF="x3d-obj-c9c733-transform" translation="0 0 0.225" rotation="0.037 0 -0 1.571"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-c9c733-appearance-material"></Material></Appearance><Cone height="0.037" bottomRadius="0.200" id="x3d-obj-c9c733" DEF="x3d-obj-c9c733"></Cone></Shape></Transform><Transform id="x3d-obj-ec935f-transform" DEF="x3d-obj-ec935f-transform" translation="0 0 0.163" rotation="0.087 0 -0 1.571" scale="0.100 0.087 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-ec935f-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-ec935f" DEF="x3d-obj-ec935f"></Cylinder></Shape></Transform></Group><Group id="x3d-obj-e4d9e8" DEF="x3d-obj-e4d9e8"><Transform id="x3d-obj-ca22f1-transform" DEF="x3d-obj-ca22f1-transform" translation="0 0.796 -0.529" rotation="-0.019 0 -0 0.980"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-ca22f1-appearance-material"></Material></Appearance><Cone height="0.022" bottomRadius="0.200" id="x3d-obj-ca22f1" DEF="x3d-obj-ca22f1"></Cone></Shape></Transform><Transform id="x3d-obj-65d765-transform" DEF="x3d-obj-65d765-transform" translation="0 0.775 -0.498" rotation="-0.043 0 -0 0.980" scale="0.100 0.052 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-65d765-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-65d765" DEF="x3d-obj-65d765"></Cylinder></Shape></Transform></Group><Group id="x3d-obj-a10f46" DEF="x3d-obj-a10f46"><Transform id="x3d-obj-4c28c7-transform" DEF="x3d-obj-4c28c7-transform" translation="-0 -0.796 -0.529" rotation="-0.019 0 0 2.161"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-4c28c7-appearance-material"></Material></Appearance><Cone height="0.022" bottomRadius="0.200" id="x3d-obj-4c28c7" DEF="x3d-obj-4c28c7"></Cone></Shape></Transform><Transform id="x3d-obj-51c4f5-transform" DEF="x3d-obj-51c4f5-transform" translation="-0 -0.775 -0.498" rotation="-0.043 0 0 2.161" scale="0.100 0.052 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-51c4f5-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-51c4f5" DEF="x3d-obj-51c4f5"></Cylinder></Shape></Transform></Group></Scene></X3D><figcaption>HF/STO-3G force directions; native arrows enlarged &#215;5</figcaption></figure><details open="true" id="mcr-geometry_relaxation_diagnostic" class="mcr-section"><summary><span class="mcr-h mcr-h1">Geometry relaxation diagnostic</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>largest atomic force Eh per bohr</dt><dd>0.0469021</dd><dt>interpretation</dt><dd>The reference geometry belongs to a different electronic model, so these forces indicate how the HF model would relax it.</dd></dl></div></details></div><script id="mcutils-x3dom-js">
+</style><div class="mcr-header"><div class="mcr-title">A small native HF energy/gradient calculation</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">A small HF/STO-3G water calculation is chosen for a portable CPU example. It is a different electronic model from the checkpoint's MP2 calculation, so their absolute energies are not a consistency test.</p></div></details><p class="mcr-text">HF/STO-3G is deliberately inexpensive and is not a high-accuracy water model. A nonzero gradient is expected because this geometry was generated at a different level of theory.</p><details open="true" id="mcr-calculation" class="mcr-section"><summary><span class="mcr-h mcr-h1">Calculation</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>method</dt><dd>HF/STO-3G</dd><dt>energy hartree</dt><dd>-74.9642</dd><dt>net gradient residual</dt><dd>1.17697e-14</dd></dl></div></details><details open="true" id="mcr-cartesian_gradient" class="mcr-section"><summary><span class="mcr-h mcr-h1">Cartesian gradient</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-l">atom</th><th class="mcr-r">gx</th><th class="mcr-r">gy</th><th class="mcr-r">gz</th></tr></thead><tbody><tr><td class="mcr-l">O</td><td class="mcr-r">-1.06226e-16</td><td class="mcr-r">-1.29063e-15</td><td class="mcr-r">-0.0469021</td></tr><tr><td class="mcr-l">H</td><td class="mcr-r">6.3677e-18</td><td class="mcr-r">-0.0157144</td><td class="mcr-r">0.0234511</td></tr><tr><td class="mcr-l">H</td><td class="mcr-r">9.98586e-17</td><td class="mcr-r">0.0157144</td><td class="mcr-r">0.0234511</td></tr></tbody></table></div></div></details><figure data-mcr-scene-size="[460, 340]" class="mcr-scene" style="width:462px; max-width:100%;"><mcutils-x3d-visibility data-x3d-visibility="unloaded" data-x3d-resources="[]" class="mcutils-x3d-visibility" style="display:block; width:460px; min-height:340px;"><template><div id="x3d-dd055127-8081-4427-addf-6d72a435102c" style="width:460px; height:340px;"><X3D width="460px" height="340px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-18aed9" DEF="x3d-obj-18aed9"><Viewpoint orientation="0.577 0.577 0.577 2.094" position="2.556 0 -0.139" centerOfRotation="0 0 -0.139" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-413da1"></Environment><Background skyColor="1 1 1" id="x3d-opts-598d59" transparency="1" DEF="x3d-opts-598d59"></Background><Transform id="x3d-obj-749e5a-transform" DEF="x3d-obj-749e5a-transform" translation="-0 0.350 -0.155" rotation="-1 0 0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-749e5a-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-749e5a" DEF="x3d-obj-749e5a"></Cylinder></Shape></Transform><Transform id="x3d-obj-c800b8-transform" DEF="x3d-obj-c800b8-transform" translation="-0 0.475 -0.253" rotation="-1 0 0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-c800b8-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-c800b8" DEF="x3d-obj-c800b8"></Cylinder></Shape></Transform><Transform id="x3d-obj-23644b-transform" DEF="x3d-obj-23644b-transform" translation="-0 -0.350 -0.155" rotation="-1 0 0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-23644b-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-23644b" DEF="x3d-obj-23644b"></Cylinder></Shape></Transform><Transform id="x3d-obj-bf7b63-transform" DEF="x3d-obj-bf7b63-transform" translation="-0 -0.475 -0.253" rotation="-1 0 0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance
+><Material diffuseColor="1 1 1" id="x3d-obj-bf7b63-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-bf7b63" DEF="x3d-obj-bf7b63"></Cylinder></Shape></Transform><Transform id="x3d-obj-b18535-transform" DEF="x3d-obj-b18535-transform" translation="0 -0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-b18535-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-b18535" DEF="x3d-obj-b18535"></Sphere></Shape></Transform><Transform id="x3d-obj-d856b6-transform" DEF="x3d-obj-d856b6-transform" translation="-0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-d856b6-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-d856b6" DEF="x3d-obj-d856b6"></Sphere></Shape></Transform><Transform id="x3d-obj-96bd2a-transform" DEF="x3d-obj-96bd2a-transform" translation="-0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-96bd2a-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-96bd2a" DEF="x3d-obj-96bd2a"></Sphere></Shape></Transform><Group id="x3d-obj-d53c80" DEF="x3d-obj-d53c80"><Transform id="x3d-obj-9cc0c8-transform" DEF="x3d-obj-9cc0c8-transform" translation="0 0 0.225" rotation="1 0 -0 1.571"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-9cc0c8-appearance-material"></Material></Appearance><Cone height="0.037" bottomRadius="0.200" id="x3d-obj-9cc0c8" DEF="x3d-obj-9cc0c8"></Cone></Shape></Transform><Transform id="x3d-obj-4f4eb7-transform" DEF="x3d-obj-4f4eb7-transform" translation="0 0 0.163" rotation="1 0 -0 1.571" scale="0.100 0.087 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-4f4eb7-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-4f4eb7" DEF="x3d-obj-4f4eb7"></Cylinder></Shape></Transform></Group><Group id="x3d-obj-d2a40c" DEF="x3d-obj-d2a40c"><Transform id="x3d-obj-826434-transform" DEF="x3d-obj-826434-transform" translation="-0 0.796 -0.529" rotation="-1 0 0 0.980"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-826434-appearance-material"></Material></Appearance><Cone height="0.022" bottomRadius="0.200" id="x3d-obj-826434" DEF="x3d-obj-826434"></Cone></Shape></Transform><Transform id="x3d-obj-2f5e77-transform" DEF="x3d-obj-2f5e77-transform" translation="-0 0.775 -0.498" rotation="-1 0 0 0.980" scale="0.100 0.052 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-2f5e77-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-2f5e77" DEF="x3d-obj-2f5e77"></Cylinder></Shape></Transform></Group><Group id="x3d-obj-956381" DEF="x3d-obj-956381"><Transform id="x3d-obj-6282a6-transform" DEF="x3d-obj-6282a6-transform" translation="-0 -0.796 -0.529" rotation="-1 0 0 2.161"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-6282a6-appearance-material"></Material></Appearance><Cone height="0.022" bottomRadius="0.200" id="x3d-obj-6282a6" DEF="x3d-obj-6282a6"></Cone></Shape></Transform><Transform id="x3d-obj-979e5c-transform" DEF="x3d-obj-979e5c-transform" translation="-0 -0.775 -0.498" rotation="-1 0 0 2.161" scale="0.100 0.052 0.100"><Shape><Appearance><Material diffuseColor="0 0 0" id="x3d-obj-979e5c-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="true" id="x3d-obj-979e5c" DEF="x3d-obj-979e5c"></Cylinder></Shape></Transform></Group></Scene></X3D></div></template><div data-x3d-content=""></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+ onload="
+(function(image) {
+  const root = image.parentElement;
+  image.remove();
+  if (!root) return;
+  function initialize(root) {
+  if (root.__mcutilsX3DVisibility) return;
+  root.__mcutilsX3DVisibility = true;
+  const template = root.querySelector('template');
+  const content = root.querySelector('[data-x3d-content]');
+  const resources = JSON.parse(root.getAttribute('data-x3d-resources'));
+  const loads = window.__mcutilsX3DVisibilityLoads ||= new Map();
+  let intersecting = false, active = false, disposed = false;
+  let generation = 0, timer = null, dependencies = null;
+  function state(value) { root.setAttribute('data-x3d-visibility', value); }
+  function loadResource(markup) {
+    const node = document.createRange().createContextualFragment(markup).firstElementChild;
+    const url = node.src || node.href;
+    if (!url) { document.head.append(node); return Promise.resolve(); }
+    const key = node.tagName + ':' + url;
+    if (loads.has(key)) return loads.get(key);
+    const existing = Array.from(document.querySelectorAll('script[src],link[href]'))
+      .find(other =&gt; other.tagName === node.tagName &amp;&amp; (other.src || other.href) === url);
+    if (existing) return Promise.resolve();
+    const promise = new Promise((resolve, reject) =&gt; {
+      node.onload = resolve;
+      node.onerror = () =&gt; {
+        loads.delete(key); node.remove();
+        reject(new Error('Could not load X3D resource: ' + url));
+      };
+      if (node.tagName === 'SCRIPT') node.async = false;
+      document.head.append(node);
+    });
+    loads.set(key, promise);
+    return promise;
+  }
+  function fail(error, version) {
+    if (disposed || version !== generation) return;
+    state('error');
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-error', {detail: error}));
+    console.error('X3D visibility loading failed:', error);
+  }
+  function mount(version, started) {
+    if (disposed || version !== generation || !active || !root.isConnected) return;
+    if (!window.x3dom || typeof window.x3dom.reload !== 'function') {
+      if (Date.now() - started &gt;= 10000) {
+        fail(new Error('Timed out waiting for X3DOM'), version);
+      } else {
+        timer = setTimeout(() =&gt; mount(version, started), 25);
+      }
+      return;
+    }
+    try {
+      // X3DOM's capability probe creates an unattached WebGL context for every
+      // canvas. Cache the capability and release the probe immediately instead
+      // of making a gallery depend on the browser's garbage-collection timing.
+      const utils = window.x3dom.Utils;
+      if (utils &amp;&amp; !utils.isWebGL2Enabled.__mcutilsContextSafe) {
+        let supported;
+        const probe = function() {
+          if (supported === undefined) {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl2');
+            supported = Boolean(gl);
+            const lose = gl &amp;&amp; gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+          }
+          return supported;
+        };
+        probe.__mcutilsContextSafe = true;
+        utils.isWebGL2Enabled = probe;
+      }
+      content.append(template.content.cloneNode(true));
+      window.x3dom.reload();
+      state('loaded');
+    } catch (error) {
+      unload();
+      fail(error, generation);
+    }
+  }
+  function load() {
+    active = true;
+    const version = ++generation;
+    state('loading');
+    if (!dependencies) {
+      dependencies = resources.reduce((ready, markup) =&gt; ready.then(() =&gt; loadResource(markup)), Promise.resolve())
+        .catch(error =&gt; { dependencies = null; throw error; });
+    }
+    dependencies.then(() =&gt; mount(version, Date.now()), error =&gt; fail(error, version));
+  }
+  function unload() {
+    active = false;
+    ++generation;
+    clearTimeout(timer);
+    timer = null;
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-unload', {bubbles: true}));
+    const height = root.getBoundingClientRect().height;
+    if (height &gt; 0) root.style.minHeight = height + 'px';
+    for (const scene of content.querySelectorAll('x3d')) {
+      const canvas = scene.runtime &amp;&amp; scene.runtime.canvas;
+      const doc = canvas &amp;&amp; canvas.doc;
+      const gl = scene.context;
+      // X3DOM's DOM-removal path shuts down this scene and its RAF loop.
+      // Disconnect its document observers as well, so repeated mounts do
+      // not retain old scenes, and explicitly release the WebGL context.
+      if (doc) {
+        // Keep captured references: shutdown can clear scene.runtime.canvas.
+        // X3DOM's DOM-removal helper dereferences that value after shutdown.
+        if (doc.mutationObserver) doc.mutationObserver.disconnect();
+        if (doc.X3DMutationObserver) doc.X3DMutationObserver.disconnect();
+        // Shutdown needs the registered background/environment bindables.
+        // Removing the graph first can invalidate their namespace mid-cleanup.
+        // A browser may already have reclaimed a context. X3DOM's shader-cache
+        // cleanup assumes getAttachedShaders returns an array, which is false
+        // for a lost context; the GPU resources are already gone in that case.
+        if (!gl || !gl.isContextLost()) {
+          // X3DOM can cache one program under several shader keys. Its cache
+          // release visits every key and assumes each program is still valid.
+          // Keep one live reference so that the native release deletes it once.
+          const cache = canvas.gl &amp;&amp; canvas.gl.cache, programs = new Set();
+          if (gl &amp;&amp; cache &amp;&amp; cache.shaders) for (const key of Object.keys(cache.shaders)) {
+            const program = cache.shaders[key].program;
+            if (!gl.isProgram(program) || programs.has(program)) delete cache.shaders[key];
+            else programs.add(program);
+          }
+          doc.shutdown(canvas.gl);
+        }
+        if (doc._scene &amp;&amp; typeof doc.removeX3DOMBackendGraph === 'function') {
+          doc.removeX3DOMBackendGraph(doc._scene._xmlNode);
+        }
+        const index = window.x3dom.canvases.indexOf(canvas);
+        if (index &gt;= 0) window.x3dom.canvases.splice(index, 1);
+        doc._scene = doc._viewarea = null;
+        canvas.doc = null;
+        scene.runtime = null;
+        scene.context = null;
+      }
+      if (gl) {
+        const extension = gl.getExtension('WEBGL_lose_context');
+        if (extension) extension.loseContext();
+      }
+    }
+    content.replaceChildren();
+    state('unloaded');
+  }
+  function sync() {
+    if (disposed) return;
+    if (!root.isConnected) { dispose(); return; }
+    const style = getComputedStyle(root);
+    const visible = intersecting &amp;&amp; !document.hidden &amp;&amp; !root.hidden &amp;&amp; root.getClientRects().length &gt; 0 &amp;&amp;
+      style.visibility !== 'hidden' &amp;&amp; style.visibility !== 'collapse';
+    if (visible &amp;&amp; !active) load();
+    else if (!visible &amp;&amp; active) unload();
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (intersection) intersection.disconnect();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    unload();
+    root.__mcutilsX3DVisibility = false;
+    root.__mcutilsX3DDispose = null;
+  }
+  const intersection = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries =&gt; {
+    intersecting = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, {rootMargin: '0px', threshold: 0}) : null;
+  const observer = new MutationObserver(records =&gt; {
+    if (records.some(record =&gt; record.target.contains(root))) sync();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true, attributes: true,
+    attributeFilter: ['style', 'class', 'hidden', 'open']
+  });
+  document.addEventListener('visibilitychange', sync);
+  root.__mcutilsX3DDispose = dispose;
+  if (intersection) intersection.observe(root);
+  else { intersecting = true; sync(); }
+  }
+  const tag = 'mcutils-x3d-visibility';
+  if (!customElements.get(tag)) {
+    customElements.define(tag, class extends HTMLElement {
+      static get observedAttributes() { return ['hidden']; }
+      attributeChangedCallback() { this.style.display = this.hidden ? 'none' : 'block'; }
+      connectedCallback() { this.start(); }
+      start() {
+        if (!this.isConnected || this.__mcutilsX3DVisibility) return;
+        if (!this.querySelector('template') || !this.querySelector('[data-x3d-content]')) {
+          this.__mcutilsX3DStart = setTimeout(() =&gt; this.start(), 0);
+        } else initialize(this);
+      }
+      disconnectedCallback() {
+        clearTimeout(this.__mcutilsX3DStart);
+        if (this.__mcutilsX3DDispose) this.__mcutilsX3DDispose();
+      }
+    });
+  }
+  root.start();
+})(this);
+"
+ alt="" style="display:none;"></mcutils-x3d-visibility><figcaption>HF/STO-3G force directions; native arrows enlarged &#215;5</figcaption></figure><details open="true" id="mcr-geometry_relaxation_diagnostic" class="mcr-section"><summary><span class="mcr-h mcr-h1">Geometry relaxation diagnostic</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>largest atomic force Eh per bohr</dt><dd>0.0469021</dd><dt>interpretation</dt><dd>The reference geometry belongs to a different electronic model, so these forces indicate how the HF model would relax it.</dd></dl></div></details></div><script id="mcutils-x3dom-js">
 /** 
  * X3DOM 1.8.3
  * Build : 7482

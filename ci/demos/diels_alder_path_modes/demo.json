@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Reaction-path mode tracking through changing bonding",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Project the actual IRC tangent from molecular Hessians and follow the changing carbonyl and forming-bond response through Diels\u2013Alder reactions with two MLIPs.",
+  "readout": "../readouts/diels_alder_path_modes.html",
+  "thumbnail": "thumbnail.png"
+}

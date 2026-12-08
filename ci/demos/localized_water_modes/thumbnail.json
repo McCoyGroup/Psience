@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "localized_water_modes",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Localized O\u2013H1 stretch: diagonal local frequency 3871.0 cm\u207b\u00b9",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

@@ -1,0 +1,12 @@
+{
+  "aimnet2-nse": {
+    "selector": "aimnet2:aimnet2nse",
+    "cache_path": "aimnet/aimnet2nse_wb97m_0.pt",
+    "sha256": "b98b3449b2a3765de6a188edff9344a38cc72df75f9d9bf68f4b898a253c5864"
+  },
+  "mace-omol": {
+    "selector": "mace:omol/extra_large",
+    "cache_path": "mace/MACE-omol-0-extra-large-1024.model",
+    "sha256": "9b64b4fd5153ca578c694abc57806d8111050de6ff652e695c9b525bc4d36469"
+  }
+}

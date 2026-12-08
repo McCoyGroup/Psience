@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Diels\u2013Alder thermochemistry and temperature-dependent selectivity",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compute molecular free energies, zero-point corrections, rotational symmetry factors, and temperature-dependent endo/exo transition-state selectivity from actual MACE-OMol and AIMNet2-NSE stationary points.",
+  "readout": "../readouts/diels_alder_thermochemistry.html",
+  "thumbnail": "thumbnail.png"
+}

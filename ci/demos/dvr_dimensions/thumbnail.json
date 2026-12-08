@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "dvr_dimensions",
+  "kind": "plot",
+  "index": 0,
+  "caption": "Coupled two-mode potential, \u03ba = 0.20",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

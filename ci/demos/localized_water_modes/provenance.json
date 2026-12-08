@@ -1,10 +1,64 @@
 {
   "package_commits": {
-    "McUtils": "d635c6f3ff3312056917d16ec374da621d78d944",
-    "Psience": "5e0f40fd7ea150096f14735eedfa67dd93d40ab9"
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
   },
   "bundled_data_bytes": 84690,
   "input_sha256": {
     "data/HOH_freq.fchk": "20ff852ab20c392427bf43249f60a06b9a55a60457bd2cb162737e8b49a75f5b"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 11.456254847347736,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "localized_water_modes",
+      "wall_seconds": 11.456254847347736,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 7,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  },
+  "thumbnail": {
+    "path": "thumbnail.png",
+    "sha256": "bad8dfb82d120fe02c3d0645adce3d7c9b1c90766a4826e2c3ecfd92b912c814",
+    "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
   }
 }

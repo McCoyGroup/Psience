@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Peroxide torsion and the full harmonic vibrational bath",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Calculate the 0\u2013500 cm\u207b\u00b9 vibrational state density of tert-butyl hydrogen peroxide with the full 41-mode adiabatic bath. Compare finite coupled torsion/bath bases, their numerical sensitivity and archived harmonic/VPT2 responses.",
+  "readout": "../readouts/peroxide_contracted_dvr.html",
+  "thumbnail": "thumbnail.png"
+}

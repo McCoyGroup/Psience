@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Water rocking coupled to a hydrogen-bonded OH stretch",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Couple acceptor-water rocking to a hydrogen-bonded OH stretch using orientation-resolved stretch DVRs, a coupled 3D vibrationally adiabatic PO-DVR and real H-position densities.",
+  "readout": "../readouts/hydrogen_bonded_oh_dvr.html",
+  "thumbnail": "thumbnail.png"
+}

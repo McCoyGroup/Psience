@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_anharmonic",
+  "kind": "scene",
+  "index": 1,
+  "caption": "Symmetric O\u2013H stretch (3803.3 cm\u207b\u00b9)",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

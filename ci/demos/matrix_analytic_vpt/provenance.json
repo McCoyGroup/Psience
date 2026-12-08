@@ -1,0 +1,220 @@
+{
+  "package_commits": {
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+  },
+  "data_limit_bytes": 10000000,
+  "input_sha256": {
+    "data/effective_spectra_validation.json": "f4bd0b32feab3f82627e59c2d5aa511fb581acfd5950c6de56466524461fd207",
+    "data/force_field_provenance.json": "4b6e793bbc9ba7a6f3c491d863ebb7f9aefdddf8775c619a418076e2b69fbaac",
+    "data/full_vpt2.npz": "4266b11b40e76aa9ef912299064f0b319e21ee4ab5800191e63f2a282502615d",
+    "data/oh_vpt2.npz": "1ffbb81f49db0033ac74cce411fbeb40507cf742c1cbcc1650a5212ee9acc684",
+    "data/oh_vpt3.npz": "5098ab69300eff76a36471a228365c1ab8b882c56e5339089617ef9a3f1bfcb9",
+    "data/water_trimer_force_field.fchk": "2b972b4e0b0ddf3172fce983bb09ce1d55f5821a5354783a5932720cdce95c8d"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 172.25481603480875,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "bundled_data_bytes": 1559885,
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "matrix_analytic_vpt",
+      "wall_seconds": 172.25481603480875,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 9,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "browser": {
+      "status": "passed",
+      "native_molecular_viewers": 7,
+      "spectral_comparison": true,
+      "analytic_content_removed": true,
+      "equations_rendered": true,
+      "responsive_widths": [
+        1440,
+        700,
+        390
+      ],
+      "main_spectrum_figure_fill_fraction": 1,
+      "page_errors": []
+    },
+    "effective_spectra": {
+      "status": "passed",
+      "states": 70,
+      "force_field_modes": 21,
+      "groups": [
+        66
+      ],
+      "same_bare_hamiltonian_and_dipole": true,
+      "same_effective_dipole": true,
+      "common_order2_block_difference_cm_1": 2.923989468726471e-10,
+      "absorption": [
+        {
+          "order": 2,
+          "negative_gap_states": 0,
+          "transition_moment_strength_below_zero_fraction": 0.0,
+          "frequency_range_cm_1": [
+            3050.6432089222226,
+            4452.017940112598
+          ],
+          "OH_window_transition_moment_strength_fraction": 0.9911364917023745,
+          "outside_OH_integrated_intensity_km_mol": 11.582971466201602,
+          "brightest_outside_OH_frequencies_cm_1": [
+            4440.201394891506,
+            4452.017940112598,
+            4273.897540082051,
+            4406.7674048587705,
+            4203.536759877606
+          ],
+          "brightest_outside_OH_intensities_km_mol": [
+            0.0466643466230554,
+            0.07777409672104817,
+            1.9969863731230182,
+            3.910990211052055,
+            5.550556438682426
+          ],
+          "OH_window_lines": 64,
+          "OH_window_integrated_intensity_km_mol": 1065.7423929608267,
+          "brightest_OH_frequencies_cm_1": [
+            3451.9834433059314,
+            3751.457823521415,
+            3786.795985709299,
+            3686.659060508459,
+            3680.144545157813,
+            3488.3238851562214,
+            3419.113719572251,
+            3573.871752346493,
+            3702.2618120040083,
+            3678.4317122488255,
+            3475.5744559189648,
+            3464.119332157665
+          ],
+          "brightest_OH_intensities_km_mol": [
+            10.506393588466075,
+            10.6087925950911,
+            10.807309636373871,
+            11.653331410963487,
+            13.24144710109997,
+            14.623485505005629,
+            14.90557044036282,
+            15.457130860358628,
+            24.647430735407653,
+            43.07159335212208,
+            359.99361980605613,
+            392.33859404498025
+          ]
+        },
+        {
+          "order": 3,
+          "negative_gap_states": 0,
+          "transition_moment_strength_below_zero_fraction": 0.0,
+          "frequency_range_cm_1": [
+            33.17636773138961,
+            7803.6587580914365
+          ],
+          "OH_window_transition_moment_strength_fraction": 0.9352315030295504,
+          "outside_OH_integrated_intensity_km_mol": 66.75563307916826,
+          "brightest_outside_OH_frequencies_cm_1": [
+            4704.76258462793,
+            4482.913243591735,
+            2993.7077183785955,
+            7627.7778385872925,
+            2607.0356229393133
+          ],
+          "brightest_outside_OH_intensities_km_mol": [
+            5.452161587084549,
+            5.792118697837501,
+            7.028627835550957,
+            7.44064803170071,
+            12.362555318255135
+          ],
+          "OH_window_lines": 43,
+          "OH_window_integrated_intensity_km_mol": 1003.1314889043861,
+          "brightest_OH_frequencies_cm_1": [
+            3670.0684501585674,
+            3660.5732626531744,
+            3847.5130526580656,
+            3419.113719572251,
+            3786.5377243900134,
+            3527.3629666813436,
+            3894.722521463316,
+            3512.0655842218466,
+            3729.608271456799,
+            3710.5849174230493,
+            3475.5744559189648,
+            3464.119332157665
+          ],
+          "brightest_OH_intensities_km_mol": [
+            10.593581111707737,
+            10.872134105419903,
+            12.220928844119179,
+            14.90557044036282,
+            16.13436185009796,
+            16.595047050663517,
+            16.881993172762066,
+            19.893366672870833,
+            22.502449623116537,
+            25.198956915220073,
+            359.99361980605613,
+            392.33859404498025
+          ]
+        }
+      ],
+      "timings_seconds": {
+        "full": 199.17690456658602,
+        "second": 135.6568820439279,
+        "third": 2614.4405565299094
+      },
+      "full_VPT2_negative_gap_states": 12
+    }
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  },
+  "model": {
+    "bare_Hamiltonian_order": 2,
+    "bare_dipole_derivative_order": 3,
+    "fixed_effective_dipole_order": 2,
+    "normal_modes": 21,
+    "effective_Hamiltonian_orders": [
+      2,
+      3
+    ],
+    "matrix_recurrence": "full",
+    "wigner_2n1": false,
+    "target_property": "intensities"
+  }
+}

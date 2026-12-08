@@ -1,20 +1,65 @@
 {
   "package_commits": {
-    "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
-    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
   },
   "bundled_data_bytes": 943874,
   "input_sha256": {
-    "data/diels_alder_endpoints.json": "98564eb39cec823d578f1f65d0148e77ff9c24547fdbca79b22bbe7dba4424b3",
-    "data/reaction_reference.nptar": "f764718bb15b37f0c958dfccd182dae0ea00718b28dd466bc366350100baeef1",
-    "data/irc_reference.nptar": "343b7285b1a62c1e5ead2057f94571b38c6989118e7637dd3801dc4c81ee72af",
-    "data/irc_provenance.json": "809f5f9e42774ddf1e593f12d46ed6fe554264ff0587f6d0ec8e86309eb906a5",
+    "data/cineb_provenance.json": "200d0daaf9d91496a7bbd6fc36638d592426463e9a73215d353ec1b9486c555c",
     "data/cineb_reference.nptar": "7c345989b929472db29908bca32d803c0c77e657d70aa58bb96934dcd67d6635",
-    "data/reaction_reference_provenance.json": "6ee9b47bbda12a01802b2f572f493a2236cf640f4ca29c606ccf019f014c3478",
-    "data/cineb_provenance.json": "200d0daaf9d91496a7bbd6fc36638d592426463e9a73215d353ec1b9486c555c"
+    "data/diels_alder_endpoints.json": "98564eb39cec823d578f1f65d0148e77ff9c24547fdbca79b22bbe7dba4424b3",
+    "data/irc_provenance.json": "809f5f9e42774ddf1e593f12d46ed6fe554264ff0587f6d0ec8e86309eb906a5",
+    "data/irc_reference.nptar": "343b7285b1a62c1e5ead2057f94571b38c6989118e7637dd3801dc4c81ee72af",
+    "data/reaction_reference.nptar": "f764718bb15b37f0c958dfccd182dae0ea00718b28dd466bc366350100baeef1",
+    "data/reaction_reference_provenance.json": "6ee9b47bbda12a01802b2f572f493a2236cf640f4ca29c606ccf019f014c3478"
   },
   "authoring_framework": {
-    "McUtils_commit": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
-    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 132.92168835224584,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "diels_alder_mlip",
+      "wall_seconds": 132.92168835224584,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 12,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
   }
 }

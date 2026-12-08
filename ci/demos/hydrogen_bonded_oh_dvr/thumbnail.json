@@ -1,0 +1,6 @@
+{
+  "caption": "OH ground, angular ground: native X3D H-position density with the water dimer",
+  "method": "native X3D.rasterize of the executed readout scene; same rasterizer used by savefig",
+  "width": 800,
+  "height": 450
+}

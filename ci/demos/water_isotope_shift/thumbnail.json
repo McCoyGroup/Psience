@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_isotope_shift",
+  "kind": "plot",
+  "index": 0,
+  "caption": "The same force field with different nuclear masses. Unit-area Gaussian broadening with a common \u03c3 = 15 cm\u207b\u00b9 preserves the transition-strength areas.",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "fragment_bookkeeping",
+  "wall_seconds": 6.15642677526921,
+  "cpu_cores": 1,
+  "platform": "Linux",
+  "machine": "x86_64",
+  "python": "3.11.17",
+  "numpy": "2.2.6",
+  "scipy": "1.17.1",
+  "cells": 10,
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+  },
+  "package_commits": {
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+  },
+  "development_overlay": null,
+  "error_outputs": 0
+}

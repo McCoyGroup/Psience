@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_ir",
+  "kind": "scene",
+  "index": 2,
+  "caption": "Mode 2: 3803.3 cm\u207b\u00b9",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

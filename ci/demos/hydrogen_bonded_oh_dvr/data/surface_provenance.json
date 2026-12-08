@@ -1,0 +1,82 @@
+{
+  "potential": "MACE-oMOL-0 extra-large 1024; float64 CPU",
+  "checkpoint_sha256": "9b64b4fd5153ca578c694abc57806d8111050de6ff652e695c9b525bc4d36469",
+  "points": 53196,
+  "independent_orientation_cuts": 1716,
+  "chunks": [
+    {
+      "start": 0,
+      "stop": 143,
+      "cpu_cores": 4,
+      "seconds": 718.5061688106507
+    },
+    {
+      "start": 143,
+      "stop": 286,
+      "cpu_cores": 4,
+      "seconds": 749.366107028909
+    },
+    {
+      "start": 286,
+      "stop": 429,
+      "cpu_cores": 4,
+      "seconds": 777.4635802661069
+    },
+    {
+      "start": 429,
+      "stop": 572,
+      "cpu_cores": 4,
+      "seconds": 742.6194383017719
+    },
+    {
+      "start": 572,
+      "stop": 715,
+      "cpu_cores": 4,
+      "seconds": 775.7429280211218
+    },
+    {
+      "start": 715,
+      "stop": 858,
+      "cpu_cores": 4,
+      "seconds": 791.3582176230848
+    },
+    {
+      "start": 858,
+      "stop": 1001,
+      "cpu_cores": 4,
+      "seconds": 769.8981136288494
+    },
+    {
+      "start": 1001,
+      "stop": 1144,
+      "cpu_cores": 4,
+      "seconds": 774.2005914952606
+    },
+    {
+      "start": 1144,
+      "stop": 1287,
+      "cpu_cores": 4,
+      "seconds": 793.2414760868996
+    },
+    {
+      "start": 1287,
+      "stop": 1430,
+      "cpu_cores": 4,
+      "seconds": 787.9173197653145
+    },
+    {
+      "start": 1430,
+      "stop": 1573,
+      "cpu_cores": 4,
+      "seconds": 716.5267896391451
+    },
+    {
+      "start": 1573,
+      "stop": 1716,
+      "cpu_cores": 4,
+      "seconds": 703.7977434117347
+    }
+  ],
+  "reference_geometry": "MACE-oMOL water-dimer minimum; donor spectator atoms and acceptor oxygen fixed",
+  "model_sha256": "ce2ebd5aa5bb810d41bcf0e6c3413e9aca215ee718570873cdee4961d461c084"
+}

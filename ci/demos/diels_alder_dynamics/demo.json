@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Diels\u2013Alder transition-state dynamics with two MLIPs",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Follow matched molecular trajectory ensembles launched from Diels\u2013Alder transition structures, comparing bond formation, recrossing and energy conservation for MACE-OMol and AIMNet2-NSE.",
+  "readout": "../readouts/diels_alder_dynamics.html",
+  "thumbnail": "thumbnail.png"
+}

@@ -1,0 +1,61 @@
+{
+  "package_commits": {
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+  },
+  "data_limit_bytes": 10000000,
+  "input_sha256": {
+    "data/carbonyl_surface.npz": "996b663b4083934e5a3ba2b2b59eec5d54090e8ce7fad7d372b3197e2357c1cb",
+    "data/provenance.json": "8b0b57f0ca2cc6f58e23baf8bc18bc4bff9ed64e75aece7b27e3f55e0ca85526"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 22.500628239940852,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "bundled_data_bytes": 42414,
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "amide_pair_two_dimensional_ir",
+      "wall_seconds": 22.500628239940852,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 4,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  }
+}

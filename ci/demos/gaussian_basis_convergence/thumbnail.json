@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "gaussian_basis_convergence",
+  "kind": "plot",
+  "index": 1,
+  "caption": "",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

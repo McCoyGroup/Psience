@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_hot_bands",
+  "kind": "plot",
+  "index": 0,
+  "caption": "Intrinsic ground-state and hot-band spectra. Unit-area Gaussian broadening with a common \u03c3 = 10 cm\u207b\u00b9 preserves the transition-strength areas.",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

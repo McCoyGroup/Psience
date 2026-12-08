@@ -1,8 +1,8 @@
 {
   "topic": "P27",
   "package_commits": {
-    "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-    "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
   },
   "bundled_data_bytes": 84690,
   "data_limit_bytes": 10000000,
@@ -15,7 +15,57 @@
     "data/HOH_freq.fchk": "20ff852ab20c392427bf43249f60a06b9a55a60457bd2cb162737e8b49a75f5b"
   },
   "authoring_framework": {
-    "McUtils_commit": "8a8278302179d06bab7a91b788ffacd937b68e83",
-    "bundled_bootstrap_sha256": "15058d0e4b1147b9392ab0f7efaebb75bb67fadc7f4f70cee5aca0e96de5061b"
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
+  },
+  "runtime_one_core": {
+    "status": "measured",
+    "wall_seconds": 25.711284698918462,
+    "cpu_cores": 1,
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "water_two_dimensional_ir",
+      "wall_seconds": 25.711284698918462,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 8,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "thumbnail": {
+    "path": "thumbnail.png",
+    "sha256": "8af9562a3d69080911a5f8d95c47c13a2bddb9a55e837732dde3ad91e5e50a51",
+    "method": "Native JHTML raster export of the executed McUtils SVG figure"
   }
 }

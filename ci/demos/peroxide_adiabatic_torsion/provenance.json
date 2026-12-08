@@ -1,7 +1,7 @@
 {
   "package_commits": {
-    "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-    "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+    "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
   },
   "potential_driver": "MACE-OMol extra_large",
   "weight_sha256": "9b64b4fd5153ca578c694abc57806d8111050de6ff652e695c9b525bc4d36469",
@@ -15,32 +15,53 @@
     "data/reference_results.json": "00052c75f500eefb23958ed2ffd6201da75c99e6067156692202aae86f6d6921"
   },
   "runtime_one_core": {
-    "expected_seconds": 240,
-    "expected_runtime": "about 4 minutes",
-    "measured_seconds": 193.83364785509184,
-    "cold_run_seconds": 193.83364785509184,
+    "status": "measured",
+    "wall_seconds": 197.39069396071136,
     "cpu_cores": 1,
-    "numerical_threads": 1,
-    "status": "passed",
-    "package_commits": {
-      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
-    },
-    "source_fingerprint": "97e210d8e689501358dbcc042038b776ad5c72e1abff1a3d265d43face02d26d"
-  },
-  "validation": {
-    "mac_arm": "passed",
-    "linux_x86_64": "passed",
-    "maximum_platform_differences": {
-      "harmonic_zpe_hartree": 0.0,
-      "vpt2_zpe_hartree": 0.0,
-      "perturbative_corrections_hartree": 8.673617379884035e-19,
-      "barrier_heights_kcal_mol": 0.0,
-      "oh_harmonic_frequency_cm_1": 0.0,
-      "oh_vpt2_fundamental_cm_1": 0.0,
-      "oh_harmonic_shift_cm_1": 0.0,
-      "oh_vpt2_shift_cm_1": 0.0,
-      "oh_bond_response_share": 0.0
+    "platform": "Linux",
+    "machine": "x86_64",
+    "python": "3.11.17",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1"
     }
+  },
+  "bundled_data_bytes": 8811080,
+  "validation": {
+    "status": "passed",
+    "linux": {
+      "slug": "peroxide_adiabatic_torsion",
+      "wall_seconds": 197.39069396071136,
+      "cpu_cores": 1,
+      "platform": "Linux",
+      "machine": "x86_64",
+      "python": "3.11.17",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "cells": 7,
+      "thread_limits": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "NUMBA_NUM_THREADS": "1"
+      },
+      "package_commits": {
+        "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+      },
+      "development_overlay": null,
+      "error_outputs": 0
+    },
+    "source": "exact pinned commits; no development overlays"
+  },
+  "authoring_framework": {
+    "McUtils_commit": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+    "bundled_bootstrap_sha256": "7d900b53af56d58117e4d1a917c682fc03accd18c27c6decc5cbbeee6bb11d48"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "structure_sources",
+  "kind": "scene",
+  "index": 0,
+  "caption": "",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "cpmo3_archived_modes",
+  "kind": "scene",
+  "index": 3,
+  "caption": "Coupled CO mode 40 (1941.0 cm\u207b\u00b9)",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

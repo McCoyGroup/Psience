@@ -16,8 +16,8 @@
         "ipykernel",
         "PyYAML",
         "packaging",
-        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-        "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
       ]
     },
     "pip"

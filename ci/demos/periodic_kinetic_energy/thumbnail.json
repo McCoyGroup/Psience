@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "periodic_kinetic_energy",
+  "kind": "plot",
+  "index": 1,
+  "caption": "Ground-state distributions for constant and coordinate-dependent mass",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

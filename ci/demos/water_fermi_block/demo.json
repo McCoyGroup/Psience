@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Inspect overtone\u2013stretch mixing in a declared VPT block",
+  "name": "Inspect overtone–stretch mixing in a declared VPT block",
   "python": "3.11",
   "target": "demo.ipynb",
   "notebook": true,
@@ -10,5 +10,6 @@
     "-m",
     "jupyterlab",
     "{target}"
-  ]
+  ],
+  "thumbnail": "thumbnail.png"
 }

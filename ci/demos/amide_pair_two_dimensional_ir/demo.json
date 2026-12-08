@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Molecular 2D IR of a hydrogen-bonded amide pair",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compute a coupled, isotope-resolved amide-pair vibrational manifold from molecular MLIP samples and visualize its native third-order infrared response.",
+  "readout": "../readouts/amide_pair_two_dimensional_ir.html",
+  "thumbnail": "thumbnail.png"
+}

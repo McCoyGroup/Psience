@@ -1,0 +1,47 @@
+{
+  "orientation_domain_degrees": [
+    [
+      -180.0,
+      180.0
+    ],
+    [
+      -70.0,
+      70.0
+    ],
+    [
+      -100.0,
+      100.0
+    ]
+  ],
+  "angle_sample_shape": [
+    12,
+    11,
+    13
+  ],
+  "orientation_samples": 1716,
+  "stretch_samples": 31,
+  "stretch_domain_angstrom": [
+    0.7,
+    1.55
+  ],
+  "angular_coordinate_0": "rotation about acceptor HOH-bisector principal axis",
+  "angular_coordinate_1": "rock about the other in-plane principal axis",
+  "angular_coordinate_2": "rotation about normal to acceptor plane",
+  "fixed_atoms_one_based": [
+    1,
+    2,
+    4
+  ],
+  "stretch_hydrogen_one_based": 3,
+  "rotating_hydrogens_one_based": [
+    5,
+    6
+  ],
+  "fixed_origin": "acceptor oxygen, not monomer center of mass",
+  "inertia_electron_mass_bohr2": [
+    7681.200425669355,
+    4477.693001401501,
+    12158.893427064444
+  ],
+  "coordinate_kinetics": "fixed-origin rigid rotor plus hydrogen-only bond stretch; all other nuclear Cartesian positions or rigid-water internal distances fixed"
+}

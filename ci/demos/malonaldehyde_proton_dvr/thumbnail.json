@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "malonaldehyde_proton_dvr",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Proton motion along the transverse minimum of the frozen-frame scan. Heavy atoms remain fixed; displayed bond orders interpolate the two tautomeric graphs.",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Malonaldehyde: coupled 3D proton/backbone DVR",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Solve a coupled 3D proton/backbone Hamiltonian, visualize hydrogen densities at different O\u2013O distances, and compare full-grid and PO-DVR wavefunctions.",
+  "readout": "../readouts/malonaldehyde_bath_dvr.html",
+  "thumbnail": "thumbnail.png"
+}

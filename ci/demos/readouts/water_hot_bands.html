@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Water transitions from a bend-excited initial state</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body>
-<!-- demo-portfolio-navigation:start -->
-<style>
-.demo-site-nav{font:14px/1.5 system-ui,sans-serif;display:flex;justify-content:space-between;
-gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto 16px;padding:16px 22px;
-background:#fff;border-bottom:1px solid #d8e1ea}
-.demo-site-nav a{color:#1f4e79;text-underline-offset:3px;padding:6px 0}
-.demo-site-nav a:focus-visible{outline:3px solid #c55a11;outline-offset:4px}
-</style><nav id="demo-portfolio-navigation" aria-label="Demo navigation" class="demo-site-nav"><a href="../index.html">&#8592; All Psience demos</a><a href="../downloads/water_hot_bands/demo.zip" download="demo.zip">Download demo.zip</a></nav>
-<!-- demo-portfolio-navigation:end -->
-<div id="mcr-readout" class="mcr-root"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Water transitions from a bend-excited initial state</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body><div id="mcr-readout" class="mcr-root"><style>
 .mcr-root{--mcr-text:#1F2328;--mcr-muted:#656D76;--mcr-primary:#1F4E79;--mcr-accent:#C55A11;
  --mcr-rule:#D0D7DE;--mcr-header-fill:#1F4E79;--mcr-header-text:#FFFFFF;--mcr-stripe:#F3F6F9;
  --mcr-bg:#FFFFFF;--mcr-label:#656D76;
@@ -31,9 +21,9 @@ background:#fff;border-bottom:1px solid #d8e1ea}
 .mcr-subsection{margin-top:6px}
 .mcr-block-title{font-weight:600;color:var(--mcr-muted);margin:8px 0 4px;font-size:12px;
  text-transform:uppercase;letter-spacing:.04em}
-.mcr-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
-.mcr-fields dt{color:var(--mcr-label)}
-.mcr-fields dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mcr-fields{display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
+.mcr-fields dt{color:var(--mcr-label);min-width:0;overflow-wrap:anywhere}
+.mcr-fields dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcr-mono{font-family:Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:.92em}
 .mcr-table-wrap{max-height:380px;overflow:auto;border:1px solid var(--mcr-rule);
  border-radius:6px;display:inline-block;max-width:100%;margin:4px 0 8px}
@@ -64,17 +54,17 @@ pre.mcr-code{background:var(--mcr-stripe);border:1px solid var(--mcr-rule);borde
  white-space:pre}
 .mcr-cell{display:inline-block;vertical-align:top;max-width:100%}
 .mcr-html{margin:4px 0 8px}
-</style><div class="mcr-header"><div class="mcr-title">Water transitions from a bend-excited initial state</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">The same quartic water force field is used for ground- and bend-excited transitions. Intensities are state-specific transition strengths; no thermal population or pump preparation is assumed.</p></div></details><p class="mcr-text">The first overlay compares intrinsic upward-transition strengths from the ground state and bend-excited state. The second weights them by their 298.15 K Boltzmann populations. Only positive-frequency absorption is overlaid; the native signed transition table also retains downward transitions. The finite two-quanta state partition is explicit, and is adequate for these very small room-temperature excited populations.</p><div class="mcr-gallery" style="display:grid; grid-template-columns:repeat(2, max-content);"><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><div><div id="x3d-dc15d168-f412-45a6-9c0c-1bec4ee66195" style="width:320px; height:260px;"><X3D width="320px" height="260px" subplot-kw="figsize" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-f68ad6" DEF="x3d-obj-f68ad6"><Viewpoint orientation="0.577 0.577 0.577 2.094" position="3.019 0 -0.201" centerOfRotation="0 0 -0.201" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-fbfc75"></Environment><Background skyColor="1 1 1" id="x3d-opts-a6b71a" transparency="1" DEF="x3d-opts-a6b71a"></Background><Group id="animation-04a26617-cc94-4d19-b068-8f73515fb9dd" DEF="animation-04a26617-cc94-4d19-b068-8f73515fb9dd"><Transform id="x3d-obj-66fbeb-transform" DEF="x3d-obj-66fbeb-transform" translation="-0 -0.409 -0.338" rotation="-0.133 0 0 2.282" scale="0.100 0.176 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-66fbeb-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-66fbeb" DEF="x3d-obj-66fbeb"></Cylinder></Shape></Transform><Transform id="x3d-obj-b0cb61-transform" DEF="x3d-obj-b0cb61-transform" translation="-0 -0.295 -0.206" rotation="-0.131 0 0 2.282" scale="0.100 0.172 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-b0cb61-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-b0cb61" DEF="x3d-obj-b0cb61"></Cylinder></Shape></Transform><Transform id="x3d-obj-561e16-transform" DEF="x3d-obj-561e16-transform" translation="-0 0.409 -0.338" rotation="-0.133 0 0 0.860" scale="0.100 0.176 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-561e16-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-561e16" DEF="x3d-obj-561e16"></Cylinder></Shape></Transform><Transform id="x3d-obj-eddd89-transform" DEF="x3d-obj-eddd89-transform" translation="0 0.295 -0.206" rotation="-0.131 0 0 0.860" scale="0.100 0.172 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-eddd89-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-eddd89" DEF="x3d-obj-eddd89"></Cylinder></Shape></Transform><Transform id="x3d-obj-72a9e4-transform" DEF="x3d-obj-72a9e4-transform" translation="-0 -0.651 -0.619"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-72a9e4-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-72a9e4" DEF="x3d-obj-72a9e4"></Sphere></Shape></Transform><Transform id="x3d-obj-a46574-transform" DEF="x3d-obj-a46574-transform" translation="-0 0.651 -0.619"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-a46574-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-a46574"
- DEF="x3d-obj-a46574"></Sphere></Shape></Transform><Transform id="x3d-obj-332ac6-transform" DEF="x3d-obj-332ac6-transform" translation="0 -0 0.137"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-332ac6-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-332ac6" DEF="x3d-obj-332ac6"></Sphere></Shape></Transform><TimeSensor id="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" DEF="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" cycleInterval="2" loop="true" enabled="true" data-playback="true" data-frame-count="31"></TimeSensor><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.4092 -0.3378 -0.0 -0.4178 -0.3262 -0.0 -0.4265 -0.3147 -0.0 -0.4352 -0.3032 -0.0 -0.4439 -0.2919 -0.0 -0.4527 -0.2806 -0.0 -0.4615 -0.2694 -0.0 -0.4703 -0.2582 -0.0 -0.4792 -0.2471 -0.0 -0.4882 -0.2361 -0.0 -0.4973 -0.2252 -0.0 -0.5064 -0.2142 -0.0 -0.5156 -0.2034 -0.0 -0.5249 -0.1925 -0.0 -0.5343 -0.1817 -0.0 -0.5437 -0.1709 -0.0 -0.5343 -0.1817 -0.0 -0.5249 -0.1925 -0.0 -0.5156 -0.2034 -0.0 -0.5064 -0.2142 -0.0 -0.4973 -0.2252 -0.0 -0.4882 -0.2361 -0.0 -0.4792 -0.2471 -0.0 -0.4703 -0.2582 -0.0 -0.4615 -0.2694 -0.0 -0.4527 -0.2806 -0.0 -0.4439 -0.2919 -0.0 -0.4352 -0.3032 -0.0 -0.4265 -0.3147 -0.0 -0.4178 -0.3262 -0.0 -0.4092 -0.3378" id="x3d-obj-66fbeb-transform-interpolator-x3d-obj-ae68da" DEF="x3d-obj-66fbeb-transform-interpolator-x3d-obj-ae68da" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-66fbeb-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-ae68da"></Route><Route fromField="value_changed" fromNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-ae68da" toField="set_translation" toNode="x3d-obj-66fbeb-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.1333 0.0 0.0 2.2821 -0.128 0.0 0.0 2.3073 -0.123 0.0 0.0 2.3328 -0.1181 0.0 0.0 2.3586 -0.1134 0.0 0.0 2.3846 -0.109 0.0 0.0 2.4109 -0.1048 0.0 0.0 2.4373 -0.1007 0.0 0.0 2.4639 -0.0968 0.0 0.0 2.4906 -0.0931 0.0 0.0 2.5174 -0.0895 0.0 0.0 2.5442 -0.086 0.0 0.0 2.5711 -0.0827 0.0 0.0 2.5978 -0.0794 0.0 0.0 2.6245 -0.0763 0.0 0.0 2.6511 -0.0731 0.0 0.0 2.6776 -0.0763 0.0 0.0 2.6511 -0.0794 0.0 0.0 2.6245 -0.0827 0.0 0.0 2.5978 -0.086 0.0 0.0 2.5711 -0.0895 0.0 0.0 2.5442 -0.0931 0.0 0.0 2.5174 -0.0968 0.0 0.0 2.4906 -0.1007 0.0 0.0 2.4639 -0.1048 0.0 0.0 2.4373 -0.109 0.0 0.0 2.4109 -0.1134 0.0 0.0 2.3846 -0.1181 0.0 0.0 2.3586 -0.123 0.0 0.0 2.3328 -0.128 0.0 0.0 2.3073 -0.1333 0.0 0.0 2.2821" id="x3d-obj-66fbeb-transform-interpolator-x3d-obj-205ed8" DEF="x3d-obj-66fbeb-transform-interpolator-x3d-obj-205ed8" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-66fbeb-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-205ed8"></Route><Route fromField="value_changed" fromNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-205ed8" toField="set_rotation" toNode="x3d-obj-66fbeb-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.176 0.1 0.1 0.1728 0.1 0.1 0.17 0.1 0.1 0.1674 0.1 0.1 0.1652 0.1 0.1 0.1633 0.1 0.1 0.1618 0.1 0.1 0.1606 0.1 0.1 0.1597 0.1 0.1 0.1592 0.1 0.1 0.1591 0.1 0.1 0.1593 0.1 0.1 0.1598 0.1 0.1 0.1607 0.1 0.1 0.1619 0.1 0.1 0.1634 0.1 0.1 0.1619 0.1 0.1 0.1607 0.1 0.1 0.1598 0.1 0.1 0.1593 0.1 0.1 0.1591 0.1 0.1 0.1592 0.1 0.1 0.1597 0.1 0.1 0.1606 0.1 0.1 0.1618 0.1 0.1 0.1633 0.1 0.1 0.1652 0.1 0.1 0.1674 0.1 0.1 0.17 0.1 0.1 0.1728 0.1 0.1 0.176 0.1" id="x3d-obj-66fbeb-transform-interpolator-x3d-obj-9b373f" DEF="x3d-obj-66fbeb-transform-interpolator-x3d-obj-9b373f" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-66fbeb-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-9b373f"></Route><Route fromField="value_changed" fromNode="x3d-obj-66fbeb-transform-interpolator-x3d-obj-9b373f" toField="set_scale" toNode="x3d-obj-66fbeb-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.2955 -0.2059 -0.0 -0.303 -0.1996 -0.0 -0.3105 -0.1931 -0.0 -0.3178 -0.1865 -0.0 -0.3252 -0.1797 -0.0 -0.3324 -0.1728 -0.0 -0.3396 -0.1658 -0.0 -0.3467 -0.1587 -0.0 -0.3537 -0.1515 -0.0 -0.3606 -0.1442 -0.0 -0.3673 -0.1368 -0.0 -0.374 -0.1293 -0.0 -0.3805 -0.1217 -0.0 -0.3869 -0.114 -0.0 -0.3931 -0.1064 -0.0 -0.3992 -0.0986 -0.0 -0.3931 -0.1064 -0.0 -0.3869 -0.114 -0.0 -0.3805 -0.1217 -0.0 -0.374 -0.1293 -0.0 -0.3673 -0.1368 -0.0 -0.3606 -0.1442 -0.0 -0.3537 -0.1515 -0.0 -0.3467 -0.1587 -0.0 -0.3396 -0.1658 -0.0 -0.3324 -0.1728 -0.0 -0.3252 -0.1797 -0.0 -0.3178 -0.1865 -0.0 -0.3105 -0.1931 -0.0 -0.303 -0.1996 -0.0 -0.2955 -0.2059" id="x3d-obj-b0cb61-transform-interpolator-x3d-obj-7dc042" DEF="x3d-obj-b0cb61-transform-interpolator-x3d-obj-7dc042" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-b0cb61-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-7dc042"></Route><Route fromField="value_changed" fromNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-7dc042" toField="set_translation" toNode="x3d-obj-b0cb61-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.1305 0.0 0.0 2.2821 -0.1252 0.0 0.0 2.3073 -0.1202 0.0 0.0 2.3328 -0.1154 0.0 0.0 2.3586 -0.1109 0.0 0.0 2.3846 -0.1065 0.0 0.0 2.4109 -0.1023 0.0 0.0 2.4373 -0.0983 0.0 0.0 2.4639 -0.0945 0.0 0.0 2.4906 -0.0909 0.0 0.0 2.5174 -0.0874 0.0 0.0 2.5442 -0.084 0.0 0.0 2.5711 -0.0807 0.0 0.0 2.5978 -0.0776 0.0 0.0 2.6245 -0.0745 0.0 0.0 2.6511 -0.0715 0.0 0.0 2.6776 -0.0745 0.0 0.0 2.6511 -0.0776 0.0 0.0 2.6245 -0.0807 0.0 0.0 2.5978 -0.084 0.0 0.0 2.5711 -0.0874 0.0 0.0 2.5442 -0.0909 0.0 0.0 2.5174 -0.0945 0.0 0.0 2.4906 -0.0983 0.0 0.0 2.4639 -0.1023 0.0 0.0 2.4373 -0.1065 0.0 0.0 2.4109 -0.1109 0.0 0.0 2.3846 -0.1154 0.0 0.0 2.3586 -0.1202 0.0 0.0 2.3328 -0.1252 0.0 0.0 2.3073 -0.1305 0.0 0.0 2.2821" id="x3d-obj-b0cb61-transform-interpolator-x3d-obj-77dbb7" DEF="x3d-obj-b0cb61-transform-interpolator-x3d-obj-77dbb7" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-b0cb61-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-77dbb7"></Route><Route fromField="value_changed" fromNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-77dbb7" toField="set_rotation" toNode="x3d-obj-b0cb61-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1722 0.1 0.1 0.1691 0.1 0.1 0.1662 0.1 0.1 0.1636 0.1 0.1 0.1614 0.1 0.1 0.1596 0.1 0.1 0.158 0.1 0.1 0.1568 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1569 0.1 0.1 0.1581 0.1 0.1 0.1597 0.1 0.1 0.1581 0.1 0.1 0.1569 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1568 0.1 0.1 0.158 0.1 0.1 0.1596 0.1 0.1 0.1614 0.1 0.1 0.1636 0.1 0.1 0.1662 0.1 0.1 0.1691 0.1 0.1 0.1722 0.1"
- id="x3d-obj-b0cb61-transform-interpolator-x3d-obj-fa6225" DEF="x3d-obj-b0cb61-transform-interpolator-x3d-obj-fa6225" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-b0cb61-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-fa6225"></Route><Route fromField="value_changed" fromNode="x3d-obj-b0cb61-transform-interpolator-x3d-obj-fa6225" toField="set_scale" toNode="x3d-obj-b0cb61-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 0.4092 -0.3378 -0.0 0.4178 -0.3262 -0.0 0.4265 -0.3147 -0.0 0.4352 -0.3032 -0.0 0.4439 -0.2919 -0.0 0.4527 -0.2806 -0.0 0.4615 -0.2694 -0.0 0.4703 -0.2582 0.0 0.4792 -0.2471 0.0 0.4882 -0.2361 0.0 0.4973 -0.2252 0.0 0.5064 -0.2142 0.0 0.5156 -0.2034 0.0 0.5249 -0.1925 0.0 0.5343 -0.1817 0.0 0.5437 -0.1709 0.0 0.5343 -0.1817 0.0 0.5249 -0.1925 0.0 0.5156 -0.2034 0.0 0.5064 -0.2142 0.0 0.4973 -0.2252 0.0 0.4882 -0.2361 0.0 0.4792 -0.2471 -0.0 0.4703 -0.2582 -0.0 0.4615 -0.2694 -0.0 0.4527 -0.2806 -0.0 0.4439 -0.2919 -0.0 0.4352 -0.3032 -0.0 0.4265 -0.3147 -0.0 0.4178 -0.3262 -0.0 0.4092 -0.3378" id="x3d-obj-561e16-transform-interpolator-x3d-obj-739367" DEF="x3d-obj-561e16-transform-interpolator-x3d-obj-739367" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-561e16-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-561e16-transform-interpolator-x3d-obj-739367"></Route><Route fromField="value_changed" fromNode="x3d-obj-561e16-transform-interpolator-x3d-obj-739367" toField="set_translation" toNode="x3d-obj-561e16-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.1333 0.0 0.0 0.8595 -0.128 0.0 0.0 0.8343 -0.123 0.0 0.0 0.8088 -0.1181 0.0 0.0 0.783 -0.1134 0.0 0.0 0.757 -0.109 0.0 0.0 0.7307 -0.1048 0.0 0.0 0.7043 -0.1007 0.0 0.0 0.6777 -0.0968 0.0 -0.0 0.651 -0.0931 0.0 -0.0 0.6242 -0.0895 0.0 -0.0 0.5974 -0.086 0.0 -0.0 0.5705 -0.0827 0.0 -0.0 0.5438 -0.0794 0.0 -0.0 0.5171 -0.0763 0.0 -0.0 0.4905 -0.0731 0.0 -0.0 0.464 -0.0763 0.0 -0.0 0.4905 -0.0794 0.0 -0.0 0.5171 -0.0827 0.0 -0.0 0.5438 -0.086 0.0 -0.0 0.5705 -0.0895 0.0 -0.0 0.5974 -0.0931 0.0 -0.0 0.6242 -0.0968 0.0 -0.0 0.651 -0.1007 0.0 0.0 0.6777 -0.1048 0.0 0.0 0.7043 -0.109 0.0 0.0 0.7307 -0.1134 0.0 0.0 0.757 -0.1181 0.0 0.0 0.783 -0.123 0.0 0.0 0.8088 -0.128 0.0 0.0 0.8343 -0.1333 0.0 0.0 0.8595" id="x3d-obj-561e16-transform-interpolator-x3d-obj-07b0bf" DEF="x3d-obj-561e16-transform-interpolator-x3d-obj-07b0bf" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-561e16-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-561e16-transform-interpolator-x3d-obj-07b0bf"></Route><Route fromField="value_changed" fromNode="x3d-obj-561e16-transform-interpolator-x3d-obj-07b0bf" toField="set_rotation" toNode="x3d-obj-561e16-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.176 0.1 0.1 0.1728 0.1 0.1 0.17 0.1 0.1 0.1674 0.1 0.1 0.1652 0.1 0.1 0.1633 0.1 0.1 0.1618 0.1 0.1 0.1606 0.1 0.1 0.1597 0.1 0.1 0.1592 0.1 0.1 0.1591 0.1 0.1 0.1593 0.1 0.1 0.1598 0.1 0.1 0.1607 0.1 0.1 0.1619 0.1 0.1 0.1634 0.1 0.1 0.1619 0.1 0.1 0.1607 0.1 0.1 0.1598 0.1 0.1 0.1593 0.1 0.1 0.1591 0.1 0.1 0.1592 0.1 0.1 0.1597 0.1 0.1 0.1606 0.1 0.1 0.1618 0.1 0.1 0.1633 0.1 0.1 0.1652 0.1 0.1 0.1674 0.1 0.1 0.17 0.1 0.1 0.1728 0.1 0.1 0.176 0.1" id="x3d-obj-561e16-transform-interpolator-x3d-obj-29b9b5" DEF="x3d-obj-561e16-transform-interpolator-x3d-obj-29b9b5" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-561e16-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-561e16-transform-interpolator-x3d-obj-29b9b5"></Route><Route fromField="value_changed" fromNode="x3d-obj-561e16-transform-interpolator-x3d-obj-29b9b5" toField="set_scale" toNode="x3d-obj-561e16-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.0 0.2955 -0.2059 0.0 0.303 -0.1996 0.0 0.3105 -0.1931 0.0 0.3178 -0.1865 0.0 0.3252 -0.1797 0.0 0.3324 -0.1728 0.0 0.3396 -0.1658 0.0 0.3467 -0.1587 0.0 0.3537 -0.1515 0.0 0.3606 -0.1442 0.0 0.3673 -0.1368 0.0 0.374 -0.1293 0.0 0.3805 -0.1217 -0.0 0.3869 -0.114 -0.0 0.3931 -0.1064 -0.0 0.3992 -0.0986 -0.0 0.3931 -0.1064 -0.0 0.3869 -0.114 0.0 0.3805 -0.1217 0.0 0.374 -0.1293 0.0 0.3673 -0.1368 0.0 0.3606 -0.1442 0.0 0.3537 -0.1515 0.0 0.3467 -0.1587 0.0 0.3396 -0.1658 0.0 0.3324 -0.1728 0.0 0.3252 -0.1797 0.0 0.3178 -0.1865 0.0 0.3105 -0.1931 0.0 0.303 -0.1996 0.0 0.2955 -0.2059" id="x3d-obj-eddd89-transform-interpolator-x3d-obj-2d60d9" DEF="x3d-obj-eddd89-transform-interpolator-x3d-obj-2d60d9" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-eddd89-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-2d60d9"></Route><Route fromField="value_changed" fromNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-2d60d9" toField="set_translation" toNode="x3d-obj-eddd89-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.1305 0.0 0.0 0.8595 -0.1252 0.0 0.0 0.8343 -0.1202 0.0 0.0 0.8088 -0.1154 0.0 0.0 0.783 -0.1109 0.0 0.0 0.757 -0.1065 0.0 0.0 0.7307 -0.1023 0.0 0.0 0.7043 -0.0983 0.0 0.0 0.6777 -0.0945 0.0 -0.0 0.651 -0.0909 0.0 -0.0 0.6242 -0.0874 0.0 -0.0 0.5974 -0.084 0.0 -0.0 0.5705 -0.0807 0.0 -0.0 0.5438 -0.0776 0.0 -0.0 0.5171 -0.0745 0.0 -0.0 0.4905 -0.0715 0.0 -0.0 0.464 -0.0745 0.0 -0.0 0.4905 -0.0776 0.0 -0.0 0.5171 -0.0807 0.0 -0.0 0.5438 -0.084 0.0 -0.0 0.5705 -0.0874 0.0 -0.0 0.5974 -0.0909 0.0 -0.0 0.6242 -0.0945 0.0 -0.0 0.651 -0.0983 0.0 0.0 0.6777 -0.1023 0.0 0.0 0.7043 -0.1065 0.0 0.0 0.7307 -0.1109 0.0 0.0 0.757 -0.1154 0.0 0.0 0.783 -0.1202 0.0 0.0 0.8088 -0.1252 0.0 0.0 0.8343 -0.1305 0.0 0.0 0.8595" id="x3d-obj-eddd89-transform-interpolator-x3d-obj-357f1d" DEF="x3d-obj-eddd89-transform-interpolator-x3d-obj-357f1d" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-eddd89-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-357f1d"></Route><Route fromField="value_changed" fromNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-357f1d" toField="set_rotation" toNode="x3d-obj-eddd89-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1722 0.1 0.1 0.1691 0.1 0.1 0.1662 0.1 0.1 0.1636 0.1 0.1 0.1614 0.1 0.1 0.1596 0.1 0.1 0.158 0.1 0.1 0.1568 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1569 0.1 0.1 0.1581 0.1 0.1 0.1597 0.1 0.1 0.1581 0.1 0.1 0.1569 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1568 0.1 0.1 0.158 0.1 0.1 0.1596 0.1 0.1 0.1614 0.1 0.1 0.1636 0.1 0.1 0.1662 0.1 0.1 0.1691 0.1 0.1 0.1722 0.1"
- id="x3d-obj-eddd89-transform-interpolator-x3d-obj-b0ff24" DEF="x3d-obj-eddd89-transform-interpolator-x3d-obj-b0ff24" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-eddd89-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-b0ff24"></Route><Route fromField="value_changed" fromNode="x3d-obj-eddd89-transform-interpolator-x3d-obj-b0ff24" toField="set_scale" toNode="x3d-obj-eddd89-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.6513 -0.6187 -0.0 -0.6659 -0.5998 -0.0 -0.6804 -0.5808 -0.0 -0.695 -0.5618 -0.0 -0.7095 -0.5428 -0.0 -0.7241 -0.5239 -0.0 -0.7387 -0.5049 -0.0 -0.7532 -0.4859 -0.0 -0.7678 -0.4669 -0.0 -0.7823 -0.448 -0.0 -0.7969 -0.429 -0.0 -0.8115 -0.41 -0.0 -0.826 -0.391 -0.0 -0.8406 -0.3721 -0.0 -0.8552 -0.3531 -0.0 -0.8697 -0.3341 -0.0 -0.8552 -0.3531 -0.0 -0.8406 -0.3721 -0.0 -0.826 -0.391 -0.0 -0.8115 -0.41 -0.0 -0.7969 -0.429 -0.0 -0.7823 -0.448 -0.0 -0.7678 -0.4669 -0.0 -0.7532 -0.4859 -0.0 -0.7387 -0.5049 -0.0 -0.7241 -0.5239 -0.0 -0.7095 -0.5428 -0.0 -0.695 -0.5618 -0.0 -0.6804 -0.5808 -0.0 -0.6659 -0.5998 -0.0 -0.6513 -0.6187" id="x3d-obj-72a9e4-transform-interpolator-x3d-obj-49d85b" DEF="x3d-obj-72a9e4-transform-interpolator-x3d-obj-49d85b" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-72a9e4-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-72a9e4-transform-interpolator-x3d-obj-49d85b"></Route><Route fromField="value_changed" fromNode="x3d-obj-72a9e4-transform-interpolator-x3d-obj-49d85b" toField="set_translation" toNode="x3d-obj-72a9e4-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 0.6513 -0.6187 -0.0 0.6659 -0.5998 -0.0 0.6804 -0.5808 -0.0 0.695 -0.5618 -0.0 0.7095 -0.5428 -0.0 0.7241 -0.5239 -0.0 0.7387 -0.5049 -0.0 0.7532 -0.4859 0.0 0.7678 -0.4669 0.0 0.7823 -0.448 0.0 0.7969 -0.429 0.0 0.8115 -0.41 0.0 0.826 -0.391 0.0 0.8406 -0.3721 0.0 0.8552 -0.3531 0.0 0.8697 -0.3341 0.0 0.8552 -0.3531 0.0 0.8406 -0.3721 0.0 0.826 -0.391 0.0 0.8115 -0.41 0.0 0.7969 -0.429 0.0 0.7823 -0.448 0.0 0.7678 -0.4669 -0.0 0.7532 -0.4859 -0.0 0.7387 -0.5049 -0.0 0.7241 -0.5239 -0.0 0.7095 -0.5428 -0.0 0.695 -0.5618 -0.0 0.6804 -0.5808 -0.0 0.6659 -0.5998 -0.0 0.6513 -0.6187" id="x3d-obj-a46574-transform-interpolator-x3d-obj-4b55f8" DEF="x3d-obj-a46574-transform-interpolator-x3d-obj-4b55f8" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-a46574-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-a46574-transform-interpolator-x3d-obj-4b55f8"></Route><Route fromField="value_changed" fromNode="x3d-obj-a46574-transform-interpolator-x3d-obj-4b55f8" toField="set_translation" toNode="x3d-obj-a46574-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.0 -0.0 0.137 0.0 -0.0 0.1346 0.0 -0.0 0.1323 0.0 -0.0 0.1299 0.0 -0.0 0.1275 0.0 -0.0 0.1251 0.0 -0.0 0.1227 0.0 -0.0 0.1203 -0.0 -0.0 0.1179 -0.0 -0.0 0.1155 -0.0 -0.0 0.1131 -0.0 0.0 0.1107 -0.0 0.0 0.1083 -0.0 0.0 0.106 -0.0 0.0 0.1036 -0.0 0.0 0.1012 -0.0 0.0 0.1036 -0.0 0.0 0.106 -0.0 0.0 0.1083 -0.0 0.0 0.1107 -0.0 -0.0 0.1131 -0.0 -0.0 0.1155 -0.0 -0.0 0.1179 0.0 -0.0 0.1203 0.0 -0.0 0.1227 0.0 -0.0 0.1251 0.0 -0.0 0.1275 0.0 -0.0 0.1299 0.0 -0.0 0.1323 0.0 -0.0 0.1346 0.0 -0.0 0.137" id="x3d-obj-332ac6-transform-interpolator-x3d-obj-c4802f" DEF="x3d-obj-332ac6-transform-interpolator-x3d-obj-c4802f" clockId="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" targetId="x3d-obj-332ac6-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd" toField="set_fraction" toNode="x3d-obj-332ac6-transform-interpolator-x3d-obj-c4802f"></Route><Route fromField="value_changed" fromNode="x3d-obj-332ac6-transform-interpolator-x3d-obj-c4802f" toField="set_translation" toNode="x3d-obj-332ac6-transform"></Route></Group></Scene></X3D></div><div id="animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd-playback" class="mcutils-x3d-component"><div class="mcutils-x3d-playback" style="display:flex; align-items:center; gap:.5em; flex-wrap:wrap; position:relative; z-index:1; pointer-events:auto;"><button type="button" data-role="playback-toggle">Pause</button><button type="button" data-role="playback-restart">Restart</button><button type="button" title="Step backward" data-role="playback-previous" aria-label="Step backward">&#8249;</button><button type="button" title="Step forward" data-role="playback-next" aria-label="Step forward">&#8250;</button><input type="range" min="0" max="1" step="any" value="0" data-role="playback-position" aria-label="Animation position"><label>Speed <input type="number" min=".01" step=".25" value="1" data-role="playback-speed" style="width:4.5em;"></label><label><input type="checkbox" checked="true" data-role="playback-loop"> Loop</label></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+</style><div class="mcr-header"><div class="mcr-title">Water transitions from a bend-excited initial state</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">The same quartic water force field is used for ground- and bend-excited transitions. Intensities are state-specific transition strengths; no thermal population or pump preparation is assumed.</p></div></details><p class="mcr-text">The first overlay compares intrinsic upward-transition strengths from the ground state and bend-excited state. The second weights them by their 298.15 K Boltzmann populations. Only positive-frequency absorption is overlaid; the native signed transition table also retains downward transitions. The finite two-quanta state partition is explicit, and is adequate for these very small room-temperature excited populations.</p><div class="mcr-gallery" style="display:grid; width:100%; max-width:656px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 322px), 1fr));"><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><mcutils-x3d-visibility data-x3d-visibility="unloaded" data-x3d-resources="[]" class="mcutils-x3d-visibility" style="display:block; width:320px; min-height:260px;"><template><div><div id="x3d-8e2ca32a-bfc6-4689-89ff-3cdb1c848429" style="width:320px; height:260px;"><X3D width="320px" height="260px" subplot-kw="figsize" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-99af27" DEF="x3d-obj-99af27"><Viewpoint orientation="0.577 0.577 0.577 2.094" position="3.019 0 -0.201" centerOfRotation="0 0 -0.201" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-053b72"></Environment><Background skyColor="1 1 1" id="x3d-opts-8440a5" transparency="1" DEF="x3d-opts-8440a5"></Background><Group id="animation-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" DEF="animation-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1"><Transform id="x3d-obj-4486ed-transform" DEF="x3d-obj-4486ed-transform" translation="-0 -0.544 -0.171" rotation="-1 0 0 2.678" scale="0.100 0.163 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-4486ed-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-4486ed" DEF="x3d-obj-4486ed"></Cylinder></Shape></Transform><Transform id="x3d-obj-7b4a1d-transform" DEF="x3d-obj-7b4a1d-transform" translation="-0 -0.399 -0.099" rotation="-1 0 0 2.678" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-7b4a1d-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-7b4a1d" DEF="x3d-obj-7b4a1d"></Cylinder></Shape></Transform><Transform id="x3d-obj-7248b1-transform" DEF="x3d-obj-7248b1-transform" translation="0 0.544 -0.171" rotation="-1 0 -0 0.464" scale="0.100 0.163 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-7248b1-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-7248b1" DEF="x3d-obj-7248b1"></Cylinder></Shape></Transform><Transform id="x3d-obj-cfe4e8-transform" DEF="x3d-obj-cfe4e8-transform" translation="0 0.399 -0.099" rotation="-1 0 -0 0.464" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-cfe4e8-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-cfe4e8" DEF="x3d-obj-cfe4e8"></Cylinder></Shape></Transform><Transform id="x3d-obj-a1733d-transform" DEF="x3d-obj-a1733d-transform" translation="-0 -0.870 -0.334"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-a1733d-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-a1733d" DEF="x3d-obj-a1733d"></Sphere></Shape></Transform><Transform
+ id="x3d-obj-7e6d5e-transform" DEF="x3d-obj-7e6d5e-transform" translation="0 0.870 -0.334"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-7e6d5e-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-7e6d5e" DEF="x3d-obj-7e6d5e"></Sphere></Shape></Transform><Transform id="x3d-obj-a0c9a6-transform" DEF="x3d-obj-a0c9a6-transform" translation="-0 0 0.101"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-a0c9a6-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-a0c9a6" DEF="x3d-obj-a0c9a6"></Sphere></Shape></Transform><TimeSensor id="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" DEF="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" cycleInterval="2" loop="true" enabled="true" data-playback="true" data-frame-count="31"></TimeSensor><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-1.0 0.0 0.0 2.6776 -1.0 0.0 0.0 2.6511 -1.0 0.0 0.0 2.6245 -1.0 0.0 0.0 2.5978 -1.0 0.0 0.0 2.5711 -1.0 0.0 0.0 2.5442 -1.0 0.0 0.0 2.5174 -1.0 0.0 0.0 2.4906 -1.0 0.0 0.0 2.4639 -1.0 0.0 0.0 2.4373 -1.0 0.0 0.0 2.4109 -1.0 0.0 0.0 2.3846 -1.0 0.0 0.0 2.3586 -1.0 0.0 0.0 2.3328 -1.0 0.0 0.0 2.3073 -1.0 0.0 0.0 2.2821 -1.0 0.0 0.0 2.3073 -1.0 0.0 0.0 2.3328 -1.0 0.0 0.0 2.3586 -1.0 0.0 0.0 2.3846 -1.0 0.0 0.0 2.4109 -1.0 0.0 0.0 2.4373 -1.0 0.0 0.0 2.4639 -1.0 0.0 0.0 2.4906 -1.0 0.0 0.0 2.5174 -1.0 0.0 0.0 2.5442 -1.0 0.0 0.0 2.5711 -1.0 0.0 0.0 2.5978 -1.0 0.0 0.0 2.6245 -1.0 0.0 0.0 2.6511 -1.0 0.0 0.0 2.6776" id="x3d-obj-4486ed-transform-interpolator-x3d-obj-349dbc" DEF="x3d-obj-4486ed-transform-interpolator-x3d-obj-349dbc" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-4486ed-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-349dbc"></Route><Route fromField="value_changed" fromNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-349dbc" toField="set_rotation" toNode="x3d-obj-4486ed-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.5437 -0.1709 -0.0 -0.5343 -0.1817 -0.0 -0.5249 -0.1925 -0.0 -0.5156 -0.2034 -0.0 -0.5064 -0.2142 -0.0 -0.4973 -0.2252 -0.0 -0.4882 -0.2361 -0.0 -0.4792 -0.2471 -0.0 -0.4703 -0.2582 -0.0 -0.4615 -0.2694 -0.0 -0.4527 -0.2806 -0.0 -0.4439 -0.2919 -0.0 -0.4352 -0.3032 -0.0 -0.4265 -0.3147 -0.0 -0.4178 -0.3262 -0.0 -0.4092 -0.3378 -0.0 -0.4178 -0.3262 -0.0 -0.4265 -0.3147 -0.0 -0.4352 -0.3032 -0.0 -0.4439 -0.2919 -0.0 -0.4527 -0.2806 -0.0 -0.4615 -0.2694 -0.0 -0.4703 -0.2582 -0.0 -0.4792 -0.2471 -0.0 -0.4882 -0.2361 -0.0 -0.4973 -0.2252 -0.0 -0.5064 -0.2142 -0.0 -0.5156 -0.2034 -0.0 -0.5249 -0.1925 -0.0 -0.5343 -0.1817 -0.0 -0.5437 -0.1709" id="x3d-obj-4486ed-transform-interpolator-x3d-obj-db5af8" DEF="x3d-obj-4486ed-transform-interpolator-x3d-obj-db5af8" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-4486ed-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-db5af8"></Route><Route fromField="value_changed" fromNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-db5af8" toField="set_translation" toNode="x3d-obj-4486ed-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1634 0.1 0.1 0.1619 0.1 0.1 0.1607 0.1 0.1 0.1598 0.1 0.1 0.1593 0.1 0.1 0.1591 0.1 0.1 0.1592 0.1 0.1 0.1597 0.1 0.1 0.1606 0.1 0.1 0.1618 0.1 0.1 0.1633 0.1 0.1 0.1652 0.1 0.1 0.1674 0.1 0.1 0.17 0.1 0.1 0.1728 0.1 0.1 0.176 0.1 0.1 0.1728 0.1 0.1 0.17 0.1 0.1 0.1674 0.1 0.1 0.1652 0.1 0.1 0.1633 0.1 0.1 0.1618 0.1 0.1 0.1606 0.1 0.1 0.1597 0.1 0.1 0.1592 0.1 0.1 0.1591 0.1 0.1 0.1593 0.1 0.1 0.1598 0.1 0.1 0.1607 0.1 0.1 0.1619 0.1 0.1 0.1634 0.1" id="x3d-obj-4486ed-transform-interpolator-x3d-obj-8bb697" DEF="x3d-obj-4486ed-transform-interpolator-x3d-obj-8bb697" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-4486ed-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-8bb697"></Route><Route fromField="value_changed" fromNode="x3d-obj-4486ed-transform-interpolator-x3d-obj-8bb697" toField="set_scale" toNode="x3d-obj-4486ed-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-1.0 0.0 0.0 2.6776 -1.0 0.0 0.0 2.6511 -1.0 0.0 0.0 2.6245 -1.0 0.0 0.0 2.5978 -1.0 0.0 0.0 2.5711 -1.0 0.0 0.0 2.5442 -1.0 0.0 0.0 2.5174 -1.0 0.0 0.0 2.4906 -1.0 0.0 0.0 2.4639 -1.0 0.0 0.0 2.4373 -1.0 0.0 0.0 2.4109 -1.0 0.0 0.0 2.3846 -1.0 0.0 0.0 2.3586 -1.0 0.0 0.0 2.3328 -1.0 0.0 0.0 2.3073 -1.0 0.0 0.0 2.2821 -1.0 0.0 0.0 2.3073 -1.0 0.0 0.0 2.3328 -1.0 0.0 0.0 2.3586 -1.0 0.0 0.0 2.3846 -1.0 0.0 0.0 2.4109 -1.0 0.0 0.0 2.4373 -1.0 0.0 0.0 2.4639 -1.0 0.0 0.0 2.4906 -1.0 0.0 0.0 2.5174 -1.0 0.0 0.0 2.5442 -1.0 0.0 0.0 2.5711 -1.0 0.0 0.0 2.5978 -1.0 0.0 0.0 2.6245 -1.0 0.0 0.0 2.6511 -1.0 0.0 0.0 2.6776" id="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-ccd5b0" DEF="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-ccd5b0" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7b4a1d-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-ccd5b0"></Route><Route fromField="value_changed" fromNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-ccd5b0" toField="set_rotation" toNode="x3d-obj-7b4a1d-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.3992 -0.0986 -0.0 -0.3931 -0.1064 -0.0 -0.3869 -0.114 -0.0 -0.3805 -0.1217 -0.0 -0.374 -0.1293 -0.0 -0.3673 -0.1368 -0.0 -0.3606 -0.1442 -0.0 -0.3537 -0.1515 -0.0 -0.3467 -0.1587 -0.0 -0.3396 -0.1658 -0.0 -0.3324 -0.1728 -0.0 -0.3252 -0.1797 -0.0 -0.3178 -0.1865 -0.0 -0.3105 -0.1931 -0.0 -0.303 -0.1996 -0.0 -0.2955 -0.2059 -0.0 -0.303 -0.1996 -0.0 -0.3105 -0.1931 -0.0 -0.3178 -0.1865 -0.0 -0.3252 -0.1797 -0.0 -0.3324 -0.1728 -0.0 -0.3396 -0.1658 -0.0 -0.3467 -0.1587 -0.0 -0.3537 -0.1515 -0.0 -0.3606 -0.1442 -0.0 -0.3673 -0.1368 -0.0 -0.374 -0.1293 -0.0 -0.3805 -0.1217 -0.0 -0.3869 -0.114 -0.0 -0.3931 -0.1064 -0.0 -0.3992 -0.0986" id="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-8534c1" DEF="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-8534c1" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7b4a1d-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-8534c1"></Route><Route fromField="value_changed" fromNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-8534c1" toField="set_translation" toNode="x3d-obj-7b4a1d-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1597 0.1 0.1 0.1581 0.1 0.1 0.1569 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1568 0.1 0.1 0.158 0.1 0.1 0.1596 0.1 0.1 0.1614 0.1 0.1 0.1636 0.1 0.1 0.1662 0.1 0.1 0.1691 0.1 0.1 0.1722 0.1 0.1 0.1691 0.1 0.1 0.1662 0.1 0.1 0.1636 0.1 0.1 0.1614 0.1 0.1 0.1596 0.1 0.1 0.158 0.1 0.1 0.1568 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1569 0.1 0.1 0.1581 0.1 0.1 0.1597 0.1"
+ id="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-890a82" DEF="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-890a82" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7b4a1d-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-890a82"></Route><Route fromField="value_changed" fromNode="x3d-obj-7b4a1d-transform-interpolator-x3d-obj-890a82" toField="set_scale" toNode="x3d-obj-7b4a1d-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-1.0 0.0 -0.0 0.464 -1.0 0.0 -0.0 0.4905 -1.0 0.0 -0.0 0.5171 -1.0 0.0 -0.0 0.5438 -1.0 0.0 -0.0 0.5705 -1.0 0.0 -0.0 0.5974 -1.0 0.0 -0.0 0.6242 -1.0 0.0 -0.0 0.651 -1.0 0.0 0.0 0.6777 -1.0 0.0 0.0 0.7043 -1.0 0.0 0.0 0.7307 -1.0 0.0 0.0 0.757 -1.0 0.0 0.0 0.783 -1.0 0.0 0.0 0.8088 -1.0 0.0 0.0 0.8343 -1.0 0.0 0.0 0.8595 -1.0 0.0 0.0 0.8343 -1.0 0.0 0.0 0.8088 -1.0 0.0 0.0 0.783 -1.0 0.0 0.0 0.757 -1.0 0.0 0.0 0.7307 -1.0 0.0 0.0 0.7043 -1.0 0.0 0.0 0.6777 -1.0 0.0 -0.0 0.651 -1.0 0.0 -0.0 0.6242 -1.0 0.0 -0.0 0.5974 -1.0 0.0 -0.0 0.5705 -1.0 0.0 -0.0 0.5438 -1.0 0.0 -0.0 0.5171 -1.0 0.0 -0.0 0.4905 -1.0 0.0 -0.0 0.464" id="x3d-obj-7248b1-transform-interpolator-x3d-obj-64cce9" DEF="x3d-obj-7248b1-transform-interpolator-x3d-obj-64cce9" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7248b1-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-64cce9"></Route><Route fromField="value_changed" fromNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-64cce9" toField="set_rotation" toNode="x3d-obj-7248b1-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.0 0.5437 -0.1709 0.0 0.5343 -0.1817 0.0 0.5249 -0.1925 0.0 0.5156 -0.2034 0.0 0.5064 -0.2142 0.0 0.4973 -0.2252 0.0 0.4882 -0.2361 0.0 0.4792 -0.2471 -0.0 0.4703 -0.2582 -0.0 0.4615 -0.2694 -0.0 0.4527 -0.2806 -0.0 0.4439 -0.2919 -0.0 0.4352 -0.3032 -0.0 0.4265 -0.3147 -0.0 0.4178 -0.3262 -0.0 0.4092 -0.3378 -0.0 0.4178 -0.3262 -0.0 0.4265 -0.3147 -0.0 0.4352 -0.3032 -0.0 0.4439 -0.2919 -0.0 0.4527 -0.2806 -0.0 0.4615 -0.2694 -0.0 0.4703 -0.2582 0.0 0.4792 -0.2471 0.0 0.4882 -0.2361 0.0 0.4973 -0.2252 0.0 0.5064 -0.2142 0.0 0.5156 -0.2034 0.0 0.5249 -0.1925 0.0 0.5343 -0.1817 0.0 0.5437 -0.1709" id="x3d-obj-7248b1-transform-interpolator-x3d-obj-1f439c" DEF="x3d-obj-7248b1-transform-interpolator-x3d-obj-1f439c" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7248b1-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-1f439c"></Route><Route fromField="value_changed" fromNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-1f439c" toField="set_translation" toNode="x3d-obj-7248b1-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1634 0.1 0.1 0.1619 0.1 0.1 0.1607 0.1 0.1 0.1598 0.1 0.1 0.1593 0.1 0.1 0.1591 0.1 0.1 0.1592 0.1 0.1 0.1597 0.1 0.1 0.1606 0.1 0.1 0.1618 0.1 0.1 0.1633 0.1 0.1 0.1652 0.1 0.1 0.1674 0.1 0.1 0.17 0.1 0.1 0.1728 0.1 0.1 0.176 0.1 0.1 0.1728 0.1 0.1 0.17 0.1 0.1 0.1674 0.1 0.1 0.1652 0.1 0.1 0.1633 0.1 0.1 0.1618 0.1 0.1 0.1606 0.1 0.1 0.1597 0.1 0.1 0.1592 0.1 0.1 0.1591 0.1 0.1 0.1593 0.1 0.1 0.1598 0.1 0.1 0.1607 0.1 0.1 0.1619 0.1 0.1 0.1634 0.1" id="x3d-obj-7248b1-transform-interpolator-x3d-obj-53d5a4" DEF="x3d-obj-7248b1-transform-interpolator-x3d-obj-53d5a4" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7248b1-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-53d5a4"></Route><Route fromField="value_changed" fromNode="x3d-obj-7248b1-transform-interpolator-x3d-obj-53d5a4" toField="set_scale" toNode="x3d-obj-7248b1-transform"></Route><OrientationInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-1.0 0.0 -0.0 0.464 -1.0 0.0 -0.0 0.4905 -1.0 0.0 -0.0 0.5171 -1.0 0.0 -0.0 0.5438 -1.0 0.0 -0.0 0.5705 -1.0 0.0 -0.0 0.5974 -1.0 0.0 -0.0 0.6242 -1.0 0.0 -0.0 0.651 -1.0 0.0 0.0 0.6777 -1.0 0.0 0.0 0.7043 -1.0 0.0 0.0 0.7307 -1.0 0.0 0.0 0.757 -1.0 0.0 0.0 0.783 -1.0 0.0 0.0 0.8088 -1.0 0.0 0.0 0.8343 -1.0 0.0 0.0 0.8595 -1.0 0.0 0.0 0.8343 -1.0 0.0 0.0 0.8088 -1.0 0.0 0.0 0.783 -1.0 0.0 0.0 0.757 -1.0 0.0 0.0 0.7307 -1.0 0.0 0.0 0.7043 -1.0 0.0 0.0 0.6777 -1.0 0.0 -0.0 0.651 -1.0 0.0 -0.0 0.6242 -1.0 0.0 -0.0 0.5974 -1.0 0.0 -0.0 0.5705 -1.0 0.0 -0.0 0.5438 -1.0 0.0 -0.0 0.5171 -1.0 0.0 -0.0 0.4905 -1.0 0.0 -0.0 0.464" id="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-a08617" DEF="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-a08617" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-cfe4e8-transform"></OrientationInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-a08617"></Route><Route fromField="value_changed" fromNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-a08617" toField="set_rotation" toNode="x3d-obj-cfe4e8-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.0 0.3992 -0.0986 0.0 0.3931 -0.1064 0.0 0.3869 -0.114 0.0 0.3805 -0.1217 0.0 0.374 -0.1293 0.0 0.3673 -0.1368 0.0 0.3606 -0.1442 0.0 0.3537 -0.1515 -0.0 0.3467 -0.1587 -0.0 0.3396 -0.1658 -0.0 0.3324 -0.1728 -0.0 0.3252 -0.1797 -0.0 0.3178 -0.1865 -0.0 0.3105 -0.1931 -0.0 0.303 -0.1996 -0.0 0.2955 -0.2059 -0.0 0.303 -0.1996 -0.0 0.3105 -0.1931 -0.0 0.3178 -0.1865 -0.0 0.3252 -0.1797 -0.0 0.3324 -0.1728 -0.0 0.3396 -0.1658 -0.0 0.3467 -0.1587 0.0 0.3537 -0.1515 0.0 0.3606 -0.1442 0.0 0.3673 -0.1368 0.0 0.374 -0.1293 0.0 0.3805 -0.1217 0.0 0.3869 -0.114 0.0 0.3931 -0.1064 0.0 0.3992 -0.0986" id="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-ac3acd" DEF="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-ac3acd" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-cfe4e8-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-ac3acd"></Route><Route fromField="value_changed" fromNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-ac3acd" toField="set_translation" toNode="x3d-obj-cfe4e8-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.1 0.1597 0.1 0.1 0.1581 0.1 0.1 0.1569 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1568 0.1 0.1 0.158 0.1 0.1 0.1596 0.1 0.1 0.1614 0.1 0.1 0.1636 0.1 0.1 0.1662 0.1 0.1 0.1691 0.1 0.1 0.1722 0.1 0.1 0.1691 0.1 0.1 0.1662 0.1 0.1 0.1636 0.1 0.1 0.1614 0.1 0.1 0.1596 0.1 0.1 0.158 0.1 0.1 0.1568 0.1 0.1 0.156 0.1 0.1 0.1555 0.1 0.1 0.1553 0.1 0.1 0.1555 0.1 0.1 0.156 0.1 0.1 0.1569 0.1 0.1 0.1581 0.1 0.1 0.1597 0.1"
+ id="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-3e0c3f" DEF="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-3e0c3f" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-cfe4e8-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-3e0c3f"></Route><Route fromField="value_changed" fromNode="x3d-obj-cfe4e8-transform-interpolator-x3d-obj-3e0c3f" toField="set_scale" toNode="x3d-obj-cfe4e8-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 -0.8697 -0.3341 -0.0 -0.8552 -0.3531 -0.0 -0.8406 -0.3721 -0.0 -0.826 -0.391 -0.0 -0.8115 -0.41 -0.0 -0.7969 -0.429 -0.0 -0.7823 -0.448 -0.0 -0.7678 -0.4669 -0.0 -0.7532 -0.4859 -0.0 -0.7387 -0.5049 -0.0 -0.7241 -0.5239 -0.0 -0.7095 -0.5428 -0.0 -0.695 -0.5618 -0.0 -0.6804 -0.5808 -0.0 -0.6659 -0.5998 -0.0 -0.6513 -0.6187 -0.0 -0.6659 -0.5998 -0.0 -0.6804 -0.5808 -0.0 -0.695 -0.5618 -0.0 -0.7095 -0.5428 -0.0 -0.7241 -0.5239 -0.0 -0.7387 -0.5049 -0.0 -0.7532 -0.4859 -0.0 -0.7678 -0.4669 -0.0 -0.7823 -0.448 -0.0 -0.7969 -0.429 -0.0 -0.8115 -0.41 -0.0 -0.826 -0.391 -0.0 -0.8406 -0.3721 -0.0 -0.8552 -0.3531 -0.0 -0.8697 -0.3341" id="x3d-obj-a1733d-transform-interpolator-x3d-obj-07406b" DEF="x3d-obj-a1733d-transform-interpolator-x3d-obj-07406b" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-a1733d-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-a1733d-transform-interpolator-x3d-obj-07406b"></Route><Route fromField="value_changed" fromNode="x3d-obj-a1733d-transform-interpolator-x3d-obj-07406b" toField="set_translation" toNode="x3d-obj-a1733d-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="0.0 0.8697 -0.3341 0.0 0.8552 -0.3531 0.0 0.8406 -0.3721 0.0 0.826 -0.391 0.0 0.8115 -0.41 0.0 0.7969 -0.429 0.0 0.7823 -0.448 0.0 0.7678 -0.4669 -0.0 0.7532 -0.4859 -0.0 0.7387 -0.5049 -0.0 0.7241 -0.5239 -0.0 0.7095 -0.5428 -0.0 0.695 -0.5618 -0.0 0.6804 -0.5808 -0.0 0.6659 -0.5998 -0.0 0.6513 -0.6187 -0.0 0.6659 -0.5998 -0.0 0.6804 -0.5808 -0.0 0.695 -0.5618 -0.0 0.7095 -0.5428 -0.0 0.7241 -0.5239 -0.0 0.7387 -0.5049 -0.0 0.7532 -0.4859 0.0 0.7678 -0.4669 0.0 0.7823 -0.448 0.0 0.7969 -0.429 0.0 0.8115 -0.41 0.0 0.826 -0.391 0.0 0.8406 -0.3721 0.0 0.8552 -0.3531 0.0 0.8697 -0.3341" id="x3d-obj-7e6d5e-transform-interpolator-x3d-obj-02b0ad" DEF="x3d-obj-7e6d5e-transform-interpolator-x3d-obj-02b0ad" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-7e6d5e-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-7e6d5e-transform-interpolator-x3d-obj-02b0ad"></Route><Route fromField="value_changed" fromNode="x3d-obj-7e6d5e-transform-interpolator-x3d-obj-02b0ad" toField="set_translation" toNode="x3d-obj-7e6d5e-transform"></Route><PositionInterpolator key="0 0.033 0.067 0.100 0.133 0.167 0.200 0.233 0.267 0.300 0.333 0.367 0.400 0.433 0.467 0.500 0.533 0.567 0.600 0.633 0.667 0.700 0.733 0.767 0.800 0.833 0.867 0.900 0.933 0.967 1" keyValue="-0.0 0.0 0.1012 -0.0 0.0 0.1036 -0.0 0.0 0.106 -0.0 0.0 0.1083 -0.0 0.0 0.1107 -0.0 0.0 0.1131 -0.0 0.0 0.1155 -0.0 -0.0 0.1179 0.0 -0.0 0.1203 0.0 -0.0 0.1227 0.0 -0.0 0.1251 0.0 -0.0 0.1275 0.0 -0.0 0.1299 0.0 -0.0 0.1323 0.0 -0.0 0.1346 0.0 -0.0 0.137 0.0 -0.0 0.1346 0.0 -0.0 0.1323 0.0 -0.0 0.1299 0.0 -0.0 0.1275 0.0 -0.0 0.1251 0.0 -0.0 0.1227 0.0 -0.0 0.1203 -0.0 -0.0 0.1179 -0.0 0.0 0.1155 -0.0 0.0 0.1131 -0.0 0.0 0.1107 -0.0 0.0 0.1083 -0.0 0.0 0.106 -0.0 0.0 0.1036 -0.0 0.0 0.1012" id="x3d-obj-a0c9a6-transform-interpolator-x3d-obj-b4a921" DEF="x3d-obj-a0c9a6-transform-interpolator-x3d-obj-b4a921" clockId="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" targetId="x3d-obj-a0c9a6-transform"></PositionInterpolator><Route fromField="fraction_changed" fromNode="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1" toField="set_fraction" toNode="x3d-obj-a0c9a6-transform-interpolator-x3d-obj-b4a921"></Route><Route fromField="value_changed" fromNode="x3d-obj-a0c9a6-transform-interpolator-x3d-obj-b4a921" toField="set_translation" toNode="x3d-obj-a0c9a6-transform"></Route></Group></Scene></X3D></div><div id="animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1-playback" class="mcutils-x3d-component"><div class="mcutils-x3d-playback" style="display:flex; align-items:center; gap:.5em; flex-wrap:wrap; position:relative; z-index:1; pointer-events:auto;"><button type="button" data-role="playback-toggle">Pause</button><button type="button" data-role="playback-restart">Restart</button><button type="button" title="Step backward" data-role="playback-previous" aria-label="Step backward">&#8249;</button><button type="button" title="Step forward" data-role="playback-next" aria-label="Step forward">&#8250;</button><input type="range" min="0" max="1" step="any" value="0" data-role="playback-position" aria-label="Animation position"><label>Speed <input type="number" min=".01" step=".25" value="1" data-role="playback-speed" style="width:4.5em;"></label><label><input type="checkbox" checked="true" data-role="playback-loop"> Loop</label></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
  onload="
 (function(image) {
   const root = image.parentElement;
   image.remove();
   if (!root || root.__mcutilsX3DMounted) return;
   root.__mcutilsX3DMounted = true;
-  const config = {&quot;sceneId&quot;: &quot;x3d-dc15d168-f412-45a6-9c0c-1bec4ee66195&quot;, &quot;data&quot;: {}, &quot;nodes&quot;: {&quot;clock&quot;: &quot;animation-clock-04a26617-cc94-4d19-b068-8f73515fb9dd&quot;}, &quot;timeout&quot;: 10000.0};
+  const config = {&quot;sceneId&quot;: &quot;x3d-8e2ca32a-bfc6-4689-89ff-3cdb1c848429&quot;, &quot;data&quot;: {}, &quot;nodes&quot;: {&quot;clock&quot;: &quot;animation-clock-6998ae8c-6dbc-4f4e-9082-ed63e48c5bf1&quot;}, &quot;timeout&quot;: 10000.0};
   let scene = null, wrapper = null, timer = null, disposed = false;
   const removers = [], callbacks = [], started = Date.now();
   root.setAttribute('data-x3d-state', 'loading');
@@ -400,12 +390,214 @@ return X3DPlayback(component, {...component.data, clock: component.nodes.clock})
   wait();
 })(this);
 "
- alt="" style="display:none;"></div></div><figcaption>Bend excitation that prepares the hot-band initial state (1622.3 cm&#8315;&#185;)</figcaption></figure></div><details open="true" id="mcr-thermal_populations_at_298_15_k" class="mcr-section"><summary><span class="mcr-h mcr-h1">Thermal populations at 298.15 K</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>temperature K</dt><dd>298.15</dd><dt>ground population</dt><dd>0.999494</dd><dt>bend excited population</dt><dd>0.000505536</dd><dt>bend excited percent</dt><dd>0.0505536</dd><dt>p1 over p0</dt><dd>0.000505792</dd><dt>partition states</dt><dd>10</dd></dl></div></details><div class="mcr-block-title">Intrinsic ground-state and hot-band spectra</div><figure class="mcr-plot"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="366.252813pt" height="345.563125pt" viewBox="0 0 366.252813 345.563125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ alt="" style="display:none;"></div></div></template><div data-x3d-content=""></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+ onload="
+(function(image) {
+  const root = image.parentElement;
+  image.remove();
+  if (!root) return;
+  function initialize(root) {
+  if (root.__mcutilsX3DVisibility) return;
+  root.__mcutilsX3DVisibility = true;
+  const template = root.querySelector('template');
+  const content = root.querySelector('[data-x3d-content]');
+  const resources = JSON.parse(root.getAttribute('data-x3d-resources'));
+  const loads = window.__mcutilsX3DVisibilityLoads ||= new Map();
+  let intersecting = false, active = false, disposed = false;
+  let generation = 0, timer = null, dependencies = null;
+  function state(value) { root.setAttribute('data-x3d-visibility', value); }
+  function loadResource(markup) {
+    const node = document.createRange().createContextualFragment(markup).firstElementChild;
+    const url = node.src || node.href;
+    if (!url) { document.head.append(node); return Promise.resolve(); }
+    const key = node.tagName + ':' + url;
+    if (loads.has(key)) return loads.get(key);
+    const existing = Array.from(document.querySelectorAll('script[src],link[href]'))
+      .find(other =&gt; other.tagName === node.tagName &amp;&amp; (other.src || other.href) === url);
+    if (existing) return Promise.resolve();
+    const promise = new Promise((resolve, reject) =&gt; {
+      node.onload = resolve;
+      node.onerror = () =&gt; {
+        loads.delete(key); node.remove();
+        reject(new Error('Could not load X3D resource: ' + url));
+      };
+      if (node.tagName === 'SCRIPT') node.async = false;
+      document.head.append(node);
+    });
+    loads.set(key, promise);
+    return promise;
+  }
+  function fail(error, version) {
+    if (disposed || version !== generation) return;
+    state('error');
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-error', {detail: error}));
+    console.error('X3D visibility loading failed:', error);
+  }
+  function mount(version, started) {
+    if (disposed || version !== generation || !active || !root.isConnected) return;
+    if (!window.x3dom || typeof window.x3dom.reload !== 'function') {
+      if (Date.now() - started &gt;= 10000) {
+        fail(new Error('Timed out waiting for X3DOM'), version);
+      } else {
+        timer = setTimeout(() =&gt; mount(version, started), 25);
+      }
+      return;
+    }
+    try {
+      // X3DOM's capability probe creates an unattached WebGL context for every
+      // canvas. Cache the capability and release the probe immediately instead
+      // of making a gallery depend on the browser's garbage-collection timing.
+      const utils = window.x3dom.Utils;
+      if (utils &amp;&amp; !utils.isWebGL2Enabled.__mcutilsContextSafe) {
+        let supported;
+        const probe = function() {
+          if (supported === undefined) {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl2');
+            supported = Boolean(gl);
+            const lose = gl &amp;&amp; gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+          }
+          return supported;
+        };
+        probe.__mcutilsContextSafe = true;
+        utils.isWebGL2Enabled = probe;
+      }
+      content.append(template.content.cloneNode(true));
+      window.x3dom.reload();
+      state('loaded');
+    } catch (error) {
+      unload();
+      fail(error, generation);
+    }
+  }
+  function load() {
+    active = true;
+    const version = ++generation;
+    state('loading');
+    if (!dependencies) {
+      dependencies = resources.reduce((ready, markup) =&gt; ready.then(() =&gt; loadResource(markup)), Promise.resolve())
+        .catch(error =&gt; { dependencies = null; throw error; });
+    }
+    dependencies.then(() =&gt; mount(version, Date.now()), error =&gt; fail(error, version));
+  }
+  function unload() {
+    active = false;
+    ++generation;
+    clearTimeout(timer);
+    timer = null;
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-unload', {bubbles: true}));
+    const height = root.getBoundingClientRect().height;
+    if (height &gt; 0) root.style.minHeight = height + 'px';
+    for (const scene of content.querySelectorAll('x3d')) {
+      const canvas = scene.runtime &amp;&amp; scene.runtime.canvas;
+      const doc = canvas &amp;&amp; canvas.doc;
+      const gl = scene.context;
+      // X3DOM's DOM-removal path shuts down this scene and its RAF loop.
+      // Disconnect its document observers as well, so repeated mounts do
+      // not retain old scenes, and explicitly release the WebGL context.
+      if (doc) {
+        // Keep captured references: shutdown can clear scene.runtime.canvas.
+        // X3DOM's DOM-removal helper dereferences that value after shutdown.
+        if (doc.mutationObserver) doc.mutationObserver.disconnect();
+        if (doc.X3DMutationObserver) doc.X3DMutationObserver.disconnect();
+        // Shutdown needs the registered background/environment bindables.
+        // Removing the graph first can invalidate their namespace mid-cleanup.
+        // A browser may already have reclaimed a context. X3DOM's shader-cache
+        // cleanup assumes getAttachedShaders returns an array, which is false
+        // for a lost context; the GPU resources are already gone in that case.
+        if (!gl || !gl.isContextLost()) {
+          // X3DOM can cache one program under several shader keys. Its cache
+          // release visits every key and assumes each program is still valid.
+          // Keep one live reference so that the native release deletes it once.
+          const cache = canvas.gl &amp;&amp; canvas.gl.cache, programs = new Set();
+          if (gl &amp;&amp; cache &amp;&amp; cache.shaders) for (const key of Object.keys(cache.shaders)) {
+            const program = cache.shaders[key].program;
+            if (!gl.isProgram(program) || programs.has(program)) delete cache.shaders[key];
+            else programs.add(program);
+          }
+          doc.shutdown(canvas.gl);
+        }
+        if (doc._scene &amp;&amp; typeof doc.removeX3DOMBackendGraph === 'function') {
+          doc.removeX3DOMBackendGraph(doc._scene._xmlNode);
+        }
+        const index = window.x3dom.canvases.indexOf(canvas);
+        if (index &gt;= 0) window.x3dom.canvases.splice(index, 1);
+        doc._scene = doc._viewarea = null;
+        canvas.doc = null;
+        scene.runtime = null;
+        scene.context = null;
+      }
+      if (gl) {
+        const extension = gl.getExtension('WEBGL_lose_context');
+        if (extension) extension.loseContext();
+      }
+    }
+    content.replaceChildren();
+    state('unloaded');
+  }
+  function sync() {
+    if (disposed) return;
+    if (!root.isConnected) { dispose(); return; }
+    const style = getComputedStyle(root);
+    const visible = intersecting &amp;&amp; !document.hidden &amp;&amp; !root.hidden &amp;&amp; root.getClientRects().length &gt; 0 &amp;&amp;
+      style.visibility !== 'hidden' &amp;&amp; style.visibility !== 'collapse';
+    if (visible &amp;&amp; !active) load();
+    else if (!visible &amp;&amp; active) unload();
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (intersection) intersection.disconnect();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    unload();
+    root.__mcutilsX3DVisibility = false;
+    root.__mcutilsX3DDispose = null;
+  }
+  const intersection = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries =&gt; {
+    intersecting = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, {rootMargin: '0px', threshold: 0}) : null;
+  const observer = new MutationObserver(records =&gt; {
+    if (records.some(record =&gt; record.target.contains(root))) sync();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true, attributes: true,
+    attributeFilter: ['style', 'class', 'hidden', 'open']
+  });
+  document.addEventListener('visibilitychange', sync);
+  root.__mcutilsX3DDispose = dispose;
+  if (intersection) intersection.observe(root);
+  else { intersecting = true; sync(); }
+  }
+  const tag = 'mcutils-x3d-visibility';
+  if (!customElements.get(tag)) {
+    customElements.define(tag, class extends HTMLElement {
+      static get observedAttributes() { return ['hidden']; }
+      attributeChangedCallback() { this.style.display = this.hidden ? 'none' : 'block'; }
+      connectedCallback() { this.start(); }
+      start() {
+        if (!this.isConnected || this.__mcutilsX3DVisibility) return;
+        if (!this.querySelector('template') || !this.querySelector('[data-x3d-content]')) {
+          this.__mcutilsX3DStart = setTimeout(() =&gt; this.start(), 0);
+        } else initialize(this);
+      }
+      disconnectedCallback() {
+        clearTimeout(this.__mcutilsX3DStart);
+        if (this.__mcutilsX3DDispose) this.__mcutilsX3DDispose();
+      }
+    });
+  }
+  root.start();
+})(this);
+"
+ alt="" style="display:none;"></mcutils-x3d-visibility><figcaption>Bend excitation that prepares the hot-band initial state (1622.3 cm&#8315;&#185;)</figcaption></figure></div><details open="true" id="mcr-thermal_populations_at_298_15_k" class="mcr-section"><summary><span class="mcr-h mcr-h1">Thermal populations at 298.15 K</span></summary><div class="mcr-body"><dl class="mcr-fields"><dt>temperature K</dt><dd>298.15</dd><dt>ground population</dt><dd>0.999494</dd><dt>bend excited population</dt><dd>0.000505536</dd><dt>bend excited percent</dt><dd>0.0505536</dd><dt>p1 over p0</dt><dd>0.000505792</dd><dt>partition states</dt><dd>10</dd></dl></div></details><div class="mcr-block-title">Intrinsic ground-state and hot-band spectra</div><figure class="mcr-plot"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="366.252813pt" height="345.563125pt" viewBox="0 0 366.252813 345.563125" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:50:30.542008</dc:date>
+    <dc:date>2026-12-07T18:51:28.933561</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -440,12 +632,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="mfc15394e34" d="M 0 0 
+       <path id="m8191a279c4" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mfc15394e34" x="78.318784" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="78.318784" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -508,7 +700,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#mfc15394e34" x="127.239649" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="127.239649" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -558,7 +750,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#mfc15394e34" x="176.160515" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="176.160515" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -595,7 +787,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#mfc15394e34" x="225.081381" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="225.081381" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -638,7 +830,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#mfc15394e34" x="274.002246" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="274.002246" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -686,7 +878,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#mfc15394e34" x="322.923112" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8191a279c4" x="322.923112" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -977,12 +1169,12 @@ z
     <g id="ytick_1">
      <g id="line2d_7">
       <defs>
-       <path id="mca9610e04c" d="M 0 0 
+       <path id="m8a48d598bc" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
@@ -995,7 +1187,7 @@ L -3.5 0
     <g id="ytick_2">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="240.938211" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="240.938211" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -1024,7 +1216,7 @@ z
     <g id="ytick_3">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="193.085513" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="193.085513" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -1037,7 +1229,7 @@ z
     <g id="ytick_4">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="145.232814" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="145.232814" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
@@ -1050,7 +1242,7 @@ z
     <g id="ytick_5">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="97.380116" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="97.380116" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
@@ -1063,7 +1255,7 @@ z
     <g id="ytick_6">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#mca9610e04c" x="39.052812" y="49.527418" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m8a48d598bc" x="39.052812" y="49.527418" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
@@ -1411,7 +1603,7 @@ L 334.42966 288.781165
 L 336.313113 288.790909 
 L 344.507358 288.790909 
 L 344.507358 288.790909 
-" clip-path="url(#pb1c8fbc7bc)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pf6cbdf9daa)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_14">
     <path d="M 53.598267 288.78991 
@@ -1484,7 +1676,7 @@ L 164.599711 288.771335
 L 165.455826 288.790906 
 L 267.578133 288.790909 
 L 267.578133 288.790909 
-" clip-path="url(#pb1c8fbc7bc)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pf6cbdf9daa)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 39.052812 302.2 
@@ -1636,7 +1828,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pb1c8fbc7bc">
+  <clipPath id="pf6cbdf9daa">
    <rect x="39.052812" y="7.2" width="320" height="295"/>
   </clipPath>
  </defs>
@@ -1646,7 +1838,7 @@ z
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:50:30.594641</dc:date>
+    <dc:date>2026-12-07T18:51:29.080425</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1681,12 +1873,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="mf0f433b2c5" d="M 0 0 
+       <path id="m433ce71dc5" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mf0f433b2c5" x="90.721596" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="90.721596" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -1749,7 +1941,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#mf0f433b2c5" x="139.642462" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="139.642462" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -1799,7 +1991,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#mf0f433b2c5" x="188.563327" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="188.563327" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -1836,7 +2028,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#mf0f433b2c5" x="237.484193" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="237.484193" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -1879,7 +2071,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#mf0f433b2c5" x="286.405059" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="286.405059" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -1927,7 +2119,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#mf0f433b2c5" x="335.325924" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m433ce71dc5" x="335.325924" y="302.2" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -2218,12 +2410,12 @@ z
     <g id="ytick_1">
      <g id="line2d_7">
       <defs>
-       <path id="m4808a11b5a" d="M 0 0 
+       <path id="m0dea562275" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="288.790909" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
@@ -2247,7 +2439,7 @@ z
     <g id="ytick_2">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="239.571052" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="239.571052" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
@@ -2262,7 +2454,7 @@ z
     <g id="ytick_3">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="190.351194" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="190.351194" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -2293,7 +2485,7 @@ z
     <g id="ytick_4">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="141.131337" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="141.131337" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
@@ -2308,7 +2500,7 @@ z
     <g id="ytick_5">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="91.911479" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="91.911479" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
@@ -2323,7 +2515,7 @@ z
     <g id="ytick_6">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m4808a11b5a" x="51.455625" y="42.691622" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m0dea562275" x="51.455625" y="42.691622" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
@@ -2755,7 +2947,7 @@ L 346.71017 288.744509
 L 347.27276 288.790328 
 L 356.91017 288.790909 
 L 356.91017 288.790909 
-" clip-path="url(#p8c6a0b38f4)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pe0427c5809)" style="fill: none; stroke: #001c7f; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_14">
     <path d="M 66.00108 288.790908 
@@ -2769,7 +2961,7 @@ L 176.635617 288.79055
 L 224.235619 288.790909 
 L 279.980946 288.790909 
 L 279.980946 288.790909 
-" clip-path="url(#p8c6a0b38f4)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pe0427c5809)" style="fill: none; stroke: #068021; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 51.455625 302.2 
@@ -2981,7 +3173,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p8c6a0b38f4">
+  <clipPath id="pe0427c5809">
    <rect x="51.455625" y="7.2" width="320" height="295"/>
   </clipPath>
  </defs>
@@ -2991,7 +3183,7 @@ z
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-05T13:50:30.631696</dc:date>
+    <dc:date>2026-12-07T18:51:29.197156</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -3026,12 +3218,12 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="md8cf5c195c" d="M 0 0 
+       <path id="m620185d190" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#md8cf5c195c" x="95.303551" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="95.303551" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
@@ -3092,7 +3284,7 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#md8cf5c195c" x="134.661242" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="134.661242" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
@@ -3105,7 +3297,7 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#md8cf5c195c" x="174.018934" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="174.018934" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
@@ -3121,7 +3313,7 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#md8cf5c195c" x="213.376626" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="213.376626" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
@@ -3163,7 +3355,7 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#md8cf5c195c" x="252.734317" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="252.734317" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
@@ -3213,7 +3405,7 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#md8cf5c195c" x="292.092009" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="292.092009" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
@@ -3250,7 +3442,7 @@ z
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#md8cf5c195c" x="331.449701" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="331.449701" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
@@ -3293,7 +3485,7 @@ z
     <g id="xtick_8">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#md8cf5c195c" x="370.807392" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m620185d190" x="370.807392" y="305.957872" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
@@ -3604,12 +3796,12 @@ z
     <g id="ytick_1">
      <g id="line2d_9">
       <defs>
-       <path id="m957fec4dbd" d="M 0 0 
+       <path id="mef0e5a3006" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m957fec4dbd" x="58.217656" y="269.014755" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mef0e5a3006" x="58.217656" y="269.014755" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
@@ -3624,7 +3816,7 @@ L -3.5 0
     <g id="ytick_2">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m957fec4dbd" x="58.217656" y="204.795813" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mef0e5a3006" x="58.217656" y="204.795813" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
@@ -3637,7 +3829,7 @@ L -3.5 0
     <g id="ytick_3">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m957fec4dbd" x="58.217656" y="140.57687" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mef0e5a3006" x="58.217656" y="140.57687" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
@@ -3651,7 +3843,7 @@ L -3.5 0
     <g id="ytick_4">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m957fec4dbd" x="58.217656" y="76.357927" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mef0e5a3006" x="58.217656" y="76.357927" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
@@ -3666,7 +3858,7 @@ L -3.5 0
     <g id="ytick_5">
      <g id="line2d_13">
       <g>
-       <use xlink:href="#m957fec4dbd" x="58.217656" y="12.138984" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mef0e5a3006" x="58.217656" y="12.138984" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
@@ -3828,31 +4020,31 @@ z
    <g id="LineCollection_1">
     <path d="M 72.763111 204.795813 
 L 72.763111 292.548781 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 220.147521 204.795813 
 L 220.147521 204.424332 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 215.315856 204.795813 
 L 215.315856 202.85174 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 363.672202 204.795813 
 L 363.672202 204.766163 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 354.401004 204.795813 
 L 354.401004 204.785264 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 195.456422 204.795813 
 L 195.456422 24.366963 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 356.152792 204.795813 
 L 356.152792 204.746231 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 281.137642 204.795813 
 L 281.137642 115.212493 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 276.423958 204.795813 
 L 276.423958 201.824181 
-" clip-path="url(#p984908967e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p3820f33637)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
    </g>
    <g id="line2d_14"/>
    <g id="line2d_15"/>
@@ -3869,7 +4061,7 @@ L 378.217656 305.957872
   </g>
  </g>
  <defs>
-  <clipPath id="p984908967e">
+  <clipPath id="p3820f33637">
    <rect x="58.217656" y="10.957872" width="320" height="295"/>
   </clipPath>
  </defs>

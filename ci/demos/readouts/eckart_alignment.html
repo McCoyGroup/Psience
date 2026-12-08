@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A common frame for two structures</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body>
-<!-- demo-portfolio-navigation:start -->
-<style>
-.demo-site-nav{font:14px/1.5 system-ui,sans-serif;display:flex;justify-content:space-between;
-gap:16px;flex-wrap:wrap;max-width:1100px;margin:0 auto 16px;padding:16px 22px;
-background:#fff;border-bottom:1px solid #d8e1ea}
-.demo-site-nav a{color:#1f4e79;text-underline-offset:3px;padding:6px 0}
-.demo-site-nav a:focus-visible{outline:3px solid #c55a11;outline-offset:4px}
-</style><nav id="demo-portfolio-navigation" aria-label="Demo navigation" class="demo-site-nav"><a href="../index.html">&#8592; All Psience demos</a><a href="../downloads/eckart_alignment/demo.zip" download="demo.zip">Download demo.zip</a></nav>
-<!-- demo-portfolio-navigation:end -->
-<div id="mcr-readout" class="mcr-root"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A common frame for two structures</title><style>html,body{margin:0;background:#F6F8FA} body{padding:16px 0}</style></head><body><div id="mcr-readout" class="mcr-root"><style>
 .mcr-root{--mcr-text:#1F2328;--mcr-muted:#656D76;--mcr-primary:#1F4E79;--mcr-accent:#C55A11;
  --mcr-rule:#D0D7DE;--mcr-header-fill:#1F4E79;--mcr-header-text:#FFFFFF;--mcr-stripe:#F3F6F9;
  --mcr-bg:#FFFFFF;--mcr-label:#656D76;
@@ -31,9 +21,9 @@ background:#fff;border-bottom:1px solid #d8e1ea}
 .mcr-subsection{margin-top:6px}
 .mcr-block-title{font-weight:600;color:var(--mcr-muted);margin:8px 0 4px;font-size:12px;
  text-transform:uppercase;letter-spacing:.04em}
-.mcr-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
-.mcr-fields dt{color:var(--mcr-label)}
-.mcr-fields dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mcr-fields{display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:3px 20px;margin:4px 0 8px}
+.mcr-fields dt{color:var(--mcr-label);min-width:0;overflow-wrap:anywhere}
+.mcr-fields dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcr-mono{font-family:Menlo, Consolas, 'DejaVu Sans Mono', monospace;font-size:.92em}
 .mcr-table-wrap{max-height:380px;overflow:auto;border:1px solid var(--mcr-rule);
  border-radius:6px;display:inline-block;max-width:100%;margin:4px 0 8px}
@@ -64,8 +54,614 @@ pre.mcr-code{background:var(--mcr-stripe);border:1px solid var(--mcr-rule);borde
  white-space:pre}
 .mcr-cell{display:inline-block;vertical-align:top;max-width:100%}
 .mcr-html{margin:4px 0 8px}
-</style><div class="mcr-header"><div class="mcr-title">A common frame for two structures</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">Rotate and translate the bundled water geometry, then align it with the native Eckart embedding. This example compares geometry only; property embedding is disabled explicitly.</p></div></details><p class="mcr-text">The molecule is unchanged by the constructed rotation/translation. A real geometry difference remains after rigid alignment; symmetry-equivalent atom permutations require an additional correspondence choice.</p><details open="true" id="mcr-coordinate_rmsd" class="mcr-section"><summary><span class="mcr-h mcr-h1">Coordinate RMSD</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-l">representation</th><th class="mcr-r">RMSD (a&#8320;)</th></tr></thead><tbody><tr><td class="mcr-l">moved</td><td class="mcr-r">4.00818</td></tr><tr><td class="mcr-l">aligned</td><td class="mcr-r">8.83752e-16</td></tr></tbody></table></div></div></details><div class="mcr-gallery" style="display:grid; grid-template-columns:repeat(3, max-content);"><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-f80e57" DEF="x3d-obj-f80e57"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-5c6f69"></Environment><Background skyColor="1 1 1" id="x3d-opts-07360d" transparency="1" DEF="x3d-opts-07360d"></Background><Transform id="x3d-obj-fde085-transform" DEF="x3d-obj-fde085-transform" translation="-0 0.350 -0.155" rotation="-0.096 0 0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-fde085-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-fde085" DEF="x3d-obj-fde085"></Cylinder></Shape></Transform><Transform id="x3d-obj-209d48-transform" DEF="x3d-obj-209d48-transform" translation="-0 0.475 -0.253" rotation="-0.099 0 0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-209d48-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-209d48" DEF="x3d-obj-209d48"></Cylinder></Shape></Transform><Transform id="x3d-obj-ac0e32-transform" DEF="x3d-obj-ac0e32-transform" translation="-0 -0.350 -0.155" rotation="-0.096 0 0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-ac0e32-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-ac0e32" DEF="x3d-obj-ac0e32"></Cylinder></Shape></Transform><Transform id="x3d-obj-6eabf4-transform" DEF="x3d-obj-6eabf4-transform" translation="-0 -0.475 -0.253" rotation="-0.099 0 0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-6eabf4-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-6eabf4" DEF="x3d-obj-6eabf4"></Cylinder></Shape></Transform><Transform id="x3d-obj-87f32e-transform" DEF="x3d-obj-87f32e-transform" translation="0 -0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-87f32e-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-87f32e" DEF="x3d-obj-87f32e"></Sphere></Shape></Transform><Transform id="x3d-obj-93e066-transform" DEF="x3d-obj-93e066-transform" translation="-0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-93e066-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-93e066"
- DEF="x3d-obj-93e066"></Sphere></Shape></Transform><Transform id="x3d-obj-06c4e0-transform" DEF="x3d-obj-06c4e0-transform" translation="-0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-06c4e0-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-06c4e0" DEF="x3d-obj-06c4e0"></Sphere></Shape></Transform></Scene></X3D><figcaption>Reference lab frame</figcaption></figure><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-4f36dd" DEF="x3d-obj-4f36dd"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-c1158b"></Environment><Background skyColor="1 1 1" id="x3d-opts-6a9cea" transparency="1" DEF="x3d-opts-6a9cea"></Background><Transform id="x3d-obj-ce783c-transform" DEF="x3d-obj-ce783c-transform" translation="1.324 -0.305 1.428" rotation="-0.094 0 -0.107 1.139" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-ce783c-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-ce783c" DEF="x3d-obj-ce783c"></Cylinder></Shape></Transform><Transform id="x3d-obj-8136de-transform" DEF="x3d-obj-8136de-transform" translation="1.433 -0.238 1.333" rotation="-0.096 0 -0.109 1.139" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-8136de-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-8136de" DEF="x3d-obj-8136de"></Cylinder></Shape></Transform><Transform id="x3d-obj-bda143-transform" DEF="x3d-obj-bda143-transform" translation="0.891 -0.853 1.471" rotation="-0.078 0 0.045 2.524" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-bda143-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-bda143" DEF="x3d-obj-bda143"></Cylinder></Shape></Transform><Transform id="x3d-obj-e5307d-transform" DEF="x3d-obj-e5307d-transform" translation="0.845 -0.982 1.391" rotation="-0.080 0 0.046 2.524" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-e5307d-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-e5307d" DEF="x3d-obj-e5307d"></Cylinder></Shape></Transform><Transform id="x3d-obj-82beb6-transform" DEF="x3d-obj-82beb6-transform" translation="1.020 -0.491 1.694"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-82beb6-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-82beb6" DEF="x3d-obj-82beb6"></Sphere></Shape></Transform><Transform id="x3d-obj-269bb7-transform" DEF="x3d-obj-269bb7-transform" translation="1.680 -0.087 1.116"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-269bb7-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-269bb7" DEF="x3d-obj-269bb7"></Sphere></Shape></Transform><Transform id="x3d-obj-42d982-transform" DEF="x3d-obj-42d982-transform" translation="0.740 -1.278 1.210"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-42d982-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-42d982" DEF="x3d-obj-42d982"></Sphere></Shape></Transform></Scene></X3D><figcaption>Rigidly moved coordinates</figcaption></figure><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-96b698" DEF="x3d-obj-96b698"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-377fe2"></Environment><Background skyColor="1 1 1" id="x3d-opts-64e31c" transparency="1" DEF="x3d-opts-64e31c"></Background><Transform id="x3d-obj-2138a3-transform" DEF="x3d-obj-2138a3-transform" translation="0 0.350 -0.155" rotation="-0.096 0 0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-2138a3-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-2138a3" DEF="x3d-obj-2138a3"></Cylinder></Shape></Transform><Transform id="x3d-obj-2ffdde-transform" DEF="x3d-obj-2ffdde-transform" translation="0 0.475 -0.253" rotation="-0.099 0 0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-2ffdde-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-2ffdde" DEF="x3d-obj-2ffdde"></Cylinder></Shape></Transform><Transform id="x3d-obj-73391c-transform" DEF="x3d-obj-73391c-transform" translation="0 -0.350 -0.155" rotation="-0.096 0 -0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-73391c-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-73391c" DEF="x3d-obj-73391c"></Cylinder></Shape></Transform><Transform id="x3d-obj-b64d56-transform" DEF="x3d-obj-b64d56-transform" translation="0 -0.475 -0.253" rotation="-0.099 0 -0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-b64d56-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-b64d56" DEF="x3d-obj-b64d56"></Cylinder></Shape></Transform><Transform id="x3d-obj-516438-transform" DEF="x3d-obj-516438-transform" translation="0 0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-516438-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-516438" DEF="x3d-obj-516438"></Sphere></Shape></Transform><Transform id="x3d-obj-0e303f-transform" DEF="x3d-obj-0e303f-transform" translation="0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-0e303f-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-0e303f" DEF="x3d-obj-0e303f"></Sphere></Shape></Transform><Transform id="x3d-obj-a5e53c-transform" DEF="x3d-obj-a5e53c-transform" translation="0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-a5e53c-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-a5e53c" DEF="x3d-obj-a5e53c"></Sphere></Shape></Transform></Scene></X3D><figcaption>Eckart-aligned coordinates</figcaption></figure></div></div><script id="mcutils-x3dom-js">
+</style><div class="mcr-header"><div class="mcr-title">A common frame for two structures</div></div><details open="true" id="mcr-inputs_and_model" class="mcr-section"><summary><span class="mcr-h mcr-h1">Inputs and model</span></summary><div class="mcr-body"><p class="mcr-text">Rotate and translate the bundled water geometry, then align it with the native Eckart embedding. This example compares geometry only; property embedding is disabled explicitly.</p></div></details><p class="mcr-text">The molecule is unchanged by the constructed rotation/translation. A real geometry difference remains after rigid alignment; symmetry-equivalent atom permutations require an additional correspondence choice.</p><details open="true" id="mcr-coordinate_rmsd" class="mcr-section"><summary><span class="mcr-h mcr-h1">Coordinate RMSD</span></summary><div class="mcr-body"><div class="mcr-table-wrap"><table class="mcr-table"><thead><tr><th class="mcr-l">representation</th><th class="mcr-r">RMSD (a&#8320;)</th></tr></thead><tbody><tr><td class="mcr-l">moved</td><td class="mcr-r">4.00818</td></tr><tr><td class="mcr-l">aligned</td><td class="mcr-r">9.07549e-16</td></tr></tbody></table></div></div></details><div class="mcr-gallery" style="display:grid; width:100%; max-width:990px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 322px), 1fr));"><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><mcutils-x3d-visibility data-x3d-visibility="unloaded" data-x3d-resources="[]" class="mcutils-x3d-visibility" style="display:block; width:320px; min-height:260px;"><template><div id="x3d-9f7e8e74-4fb3-48b9-a361-ac591888850b" style="width:320px; height:260px;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-e58d0a" DEF="x3d-obj-e58d0a"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-22ffdb"></Environment><Background skyColor="1 1 1" id="x3d-opts-d141a3" transparency="1" DEF="x3d-opts-d141a3"></Background><Transform id="x3d-obj-bce828-transform" DEF="x3d-obj-bce828-transform" translation="-0 0.350 -0.155" rotation="-1 0 0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-bce828-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-bce828" DEF="x3d-obj-bce828"></Cylinder></Shape></Transform><Transform id="x3d-obj-c8f62e-transform" DEF="x3d-obj-c8f62e-transform" translation="-0 0.475 -0.253" rotation="-1 0 0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-c8f62e-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-c8f62e" DEF="x3d-obj-c8f62e"></Cylinder></Shape></Transform><Transform id="x3d-obj-21a8bd-transform" DEF="x3d-obj-21a8bd-transform" translation="-0 -0.350 -0.155" rotation="-1 0 0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-21a8bd-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-21a8bd" DEF="x3d-obj-21a8bd"></Cylinder></Shape></Transform><Transform id="x3d-obj-0bc34c-transform" DEF="x3d-obj-0bc34c-transform" translation="-0 -0.475 -0.253" rotation="-1 0 0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-0bc34c-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-0bc34c" DEF="x3d-obj-0bc34c"></Cylinder></Shape></Transform><Transform id="x3d-obj-59ee01-transform" DEF="x3d-obj-59ee01-transform" translation="0 -0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-59ee01-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48"
+ id="x3d-obj-59ee01" DEF="x3d-obj-59ee01"></Sphere></Shape></Transform><Transform id="x3d-obj-6954e6-transform" DEF="x3d-obj-6954e6-transform" translation="-0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-6954e6-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-6954e6" DEF="x3d-obj-6954e6"></Sphere></Shape></Transform><Transform id="x3d-obj-1c69f3-transform" DEF="x3d-obj-1c69f3-transform" translation="-0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-1c69f3-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-1c69f3" DEF="x3d-obj-1c69f3"></Sphere></Shape></Transform></Scene></X3D></div></template><div data-x3d-content=""></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+ onload="
+(function(image) {
+  const root = image.parentElement;
+  image.remove();
+  if (!root) return;
+  function initialize(root) {
+  if (root.__mcutilsX3DVisibility) return;
+  root.__mcutilsX3DVisibility = true;
+  const template = root.querySelector('template');
+  const content = root.querySelector('[data-x3d-content]');
+  const resources = JSON.parse(root.getAttribute('data-x3d-resources'));
+  const loads = window.__mcutilsX3DVisibilityLoads ||= new Map();
+  let intersecting = false, active = false, disposed = false;
+  let generation = 0, timer = null, dependencies = null;
+  function state(value) { root.setAttribute('data-x3d-visibility', value); }
+  function loadResource(markup) {
+    const node = document.createRange().createContextualFragment(markup).firstElementChild;
+    const url = node.src || node.href;
+    if (!url) { document.head.append(node); return Promise.resolve(); }
+    const key = node.tagName + ':' + url;
+    if (loads.has(key)) return loads.get(key);
+    const existing = Array.from(document.querySelectorAll('script[src],link[href]'))
+      .find(other =&gt; other.tagName === node.tagName &amp;&amp; (other.src || other.href) === url);
+    if (existing) return Promise.resolve();
+    const promise = new Promise((resolve, reject) =&gt; {
+      node.onload = resolve;
+      node.onerror = () =&gt; {
+        loads.delete(key); node.remove();
+        reject(new Error('Could not load X3D resource: ' + url));
+      };
+      if (node.tagName === 'SCRIPT') node.async = false;
+      document.head.append(node);
+    });
+    loads.set(key, promise);
+    return promise;
+  }
+  function fail(error, version) {
+    if (disposed || version !== generation) return;
+    state('error');
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-error', {detail: error}));
+    console.error('X3D visibility loading failed:', error);
+  }
+  function mount(version, started) {
+    if (disposed || version !== generation || !active || !root.isConnected) return;
+    if (!window.x3dom || typeof window.x3dom.reload !== 'function') {
+      if (Date.now() - started &gt;= 10000) {
+        fail(new Error('Timed out waiting for X3DOM'), version);
+      } else {
+        timer = setTimeout(() =&gt; mount(version, started), 25);
+      }
+      return;
+    }
+    try {
+      // X3DOM's capability probe creates an unattached WebGL context for every
+      // canvas. Cache the capability and release the probe immediately instead
+      // of making a gallery depend on the browser's garbage-collection timing.
+      const utils = window.x3dom.Utils;
+      if (utils &amp;&amp; !utils.isWebGL2Enabled.__mcutilsContextSafe) {
+        let supported;
+        const probe = function() {
+          if (supported === undefined) {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl2');
+            supported = Boolean(gl);
+            const lose = gl &amp;&amp; gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+          }
+          return supported;
+        };
+        probe.__mcutilsContextSafe = true;
+        utils.isWebGL2Enabled = probe;
+      }
+      content.append(template.content.cloneNode(true));
+      window.x3dom.reload();
+      state('loaded');
+    } catch (error) {
+      unload();
+      fail(error, generation);
+    }
+  }
+  function load() {
+    active = true;
+    const version = ++generation;
+    state('loading');
+    if (!dependencies) {
+      dependencies = resources.reduce((ready, markup) =&gt; ready.then(() =&gt; loadResource(markup)), Promise.resolve())
+        .catch(error =&gt; { dependencies = null; throw error; });
+    }
+    dependencies.then(() =&gt; mount(version, Date.now()), error =&gt; fail(error, version));
+  }
+  function unload() {
+    active = false;
+    ++generation;
+    clearTimeout(timer);
+    timer = null;
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-unload', {bubbles: true}));
+    const height = root.getBoundingClientRect().height;
+    if (height &gt; 0) root.style.minHeight = height + 'px';
+    for (const scene of content.querySelectorAll('x3d')) {
+      const canvas = scene.runtime &amp;&amp; scene.runtime.canvas;
+      const doc = canvas &amp;&amp; canvas.doc;
+      const gl = scene.context;
+      // X3DOM's DOM-removal path shuts down this scene and its RAF loop.
+      // Disconnect its document observers as well, so repeated mounts do
+      // not retain old scenes, and explicitly release the WebGL context.
+      if (doc) {
+        // Keep captured references: shutdown can clear scene.runtime.canvas.
+        // X3DOM's DOM-removal helper dereferences that value after shutdown.
+        if (doc.mutationObserver) doc.mutationObserver.disconnect();
+        if (doc.X3DMutationObserver) doc.X3DMutationObserver.disconnect();
+        // Shutdown needs the registered background/environment bindables.
+        // Removing the graph first can invalidate their namespace mid-cleanup.
+        // A browser may already have reclaimed a context. X3DOM's shader-cache
+        // cleanup assumes getAttachedShaders returns an array, which is false
+        // for a lost context; the GPU resources are already gone in that case.
+        if (!gl || !gl.isContextLost()) {
+          // X3DOM can cache one program under several shader keys. Its cache
+          // release visits every key and assumes each program is still valid.
+          // Keep one live reference so that the native release deletes it once.
+          const cache = canvas.gl &amp;&amp; canvas.gl.cache, programs = new Set();
+          if (gl &amp;&amp; cache &amp;&amp; cache.shaders) for (const key of Object.keys(cache.shaders)) {
+            const program = cache.shaders[key].program;
+            if (!gl.isProgram(program) || programs.has(program)) delete cache.shaders[key];
+            else programs.add(program);
+          }
+          doc.shutdown(canvas.gl);
+        }
+        if (doc._scene &amp;&amp; typeof doc.removeX3DOMBackendGraph === 'function') {
+          doc.removeX3DOMBackendGraph(doc._scene._xmlNode);
+        }
+        const index = window.x3dom.canvases.indexOf(canvas);
+        if (index &gt;= 0) window.x3dom.canvases.splice(index, 1);
+        doc._scene = doc._viewarea = null;
+        canvas.doc = null;
+        scene.runtime = null;
+        scene.context = null;
+      }
+      if (gl) {
+        const extension = gl.getExtension('WEBGL_lose_context');
+        if (extension) extension.loseContext();
+      }
+    }
+    content.replaceChildren();
+    state('unloaded');
+  }
+  function sync() {
+    if (disposed) return;
+    if (!root.isConnected) { dispose(); return; }
+    const style = getComputedStyle(root);
+    const visible = intersecting &amp;&amp; !document.hidden &amp;&amp; !root.hidden &amp;&amp; root.getClientRects().length &gt; 0 &amp;&amp;
+      style.visibility !== 'hidden' &amp;&amp; style.visibility !== 'collapse';
+    if (visible &amp;&amp; !active) load();
+    else if (!visible &amp;&amp; active) unload();
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (intersection) intersection.disconnect();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    unload();
+    root.__mcutilsX3DVisibility = false;
+    root.__mcutilsX3DDispose = null;
+  }
+  const intersection = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries =&gt; {
+    intersecting = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, {rootMargin: '0px', threshold: 0}) : null;
+  const observer = new MutationObserver(records =&gt; {
+    if (records.some(record =&gt; record.target.contains(root))) sync();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true, attributes: true,
+    attributeFilter: ['style', 'class', 'hidden', 'open']
+  });
+  document.addEventListener('visibilitychange', sync);
+  root.__mcutilsX3DDispose = dispose;
+  if (intersection) intersection.observe(root);
+  else { intersecting = true; sync(); }
+  }
+  const tag = 'mcutils-x3d-visibility';
+  if (!customElements.get(tag)) {
+    customElements.define(tag, class extends HTMLElement {
+      static get observedAttributes() { return ['hidden']; }
+      attributeChangedCallback() { this.style.display = this.hidden ? 'none' : 'block'; }
+      connectedCallback() { this.start(); }
+      start() {
+        if (!this.isConnected || this.__mcutilsX3DVisibility) return;
+        if (!this.querySelector('template') || !this.querySelector('[data-x3d-content]')) {
+          this.__mcutilsX3DStart = setTimeout(() =&gt; this.start(), 0);
+        } else initialize(this);
+      }
+      disconnectedCallback() {
+        clearTimeout(this.__mcutilsX3DStart);
+        if (this.__mcutilsX3DDispose) this.__mcutilsX3DDispose();
+      }
+    });
+  }
+  root.start();
+})(this);
+"
+ alt="" style="display:none;"></mcutils-x3d-visibility><figcaption>Reference lab frame</figcaption></figure><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><mcutils-x3d-visibility data-x3d-visibility="unloaded" data-x3d-resources="[]" class="mcutils-x3d-visibility" style="display:block; width:320px; min-height:260px;"><template><div id="x3d-4d3c23bf-d7a7-45ae-942c-f6a8caca00a6" style="width:320px; height:260px;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-a693fe" DEF="x3d-obj-a693fe"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-d9f8ba"></Environment><Background skyColor="1 1 1" id="x3d-opts-07b443" transparency="1" DEF="x3d-opts-07b443"></Background><Transform id="x3d-obj-3c7462-transform" DEF="x3d-obj-3c7462-transform" translation="1.324 -0.305 1.428" rotation="-0.659 0 -0.752 1.139" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-3c7462-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-3c7462" DEF="x3d-obj-3c7462"></Cylinder></Shape></Transform><Transform id="x3d-obj-79b319-transform" DEF="x3d-obj-79b319-transform" translation="1.433 -0.238 1.333" rotation="-0.659 0 -0.752 1.139" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-79b319-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-79b319" DEF="x3d-obj-79b319"></Cylinder></Shape></Transform><Transform id="x3d-obj-2e4ca4-transform" DEF="x3d-obj-2e4ca4-transform" translation="0.891 -0.853 1.471" rotation="-0.865 0 0.502 2.524" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-2e4ca4-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-2e4ca4" DEF="x3d-obj-2e4ca4"></Cylinder></Shape></Transform><Transform id="x3d-obj-620e5f-transform" DEF="x3d-obj-620e5f-transform" translation="0.845 -0.982 1.391" rotation="-0.865 0 0.502 2.524" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-620e5f-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-620e5f" DEF="x3d-obj-620e5f"></Cylinder></Shape></Transform><Transform id="x3d-obj-d2cd51-transform" DEF="x3d-obj-d2cd51-transform" translation="1.020 -0.491 1.694"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-d2cd51-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-d2cd51" DEF="x3d-obj-d2cd51"></Sphere></Shape></Transform><Transform id="x3d-obj-c3ee1b-transform" DEF="x3d-obj-c3ee1b-transform" translation="1.680 -0.087 1.116"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-c3ee1b-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-c3ee1b" DEF="x3d-obj-c3ee1b"></Sphere></Shape></Transform><Transform id="x3d-obj-b1ed1b-transform" DEF="x3d-obj-b1ed1b-transform" translation="0.740 -1.278 1.210"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-b1ed1b-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-b1ed1b" DEF="x3d-obj-b1ed1b"></Sphere></Shape></Transform></Scene></X3D></div></template><div data-x3d-content=""></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+ onload="
+(function(image) {
+  const root = image.parentElement;
+  image.remove();
+  if (!root) return;
+  function initialize(root) {
+  if (root.__mcutilsX3DVisibility) return;
+  root.__mcutilsX3DVisibility = true;
+  const template = root.querySelector('template');
+  const content = root.querySelector('[data-x3d-content]');
+  const resources = JSON.parse(root.getAttribute('data-x3d-resources'));
+  const loads = window.__mcutilsX3DVisibilityLoads ||= new Map();
+  let intersecting = false, active = false, disposed = false;
+  let generation = 0, timer = null, dependencies = null;
+  function state(value) { root.setAttribute('data-x3d-visibility', value); }
+  function loadResource(markup) {
+    const node = document.createRange().createContextualFragment(markup).firstElementChild;
+    const url = node.src || node.href;
+    if (!url) { document.head.append(node); return Promise.resolve(); }
+    const key = node.tagName + ':' + url;
+    if (loads.has(key)) return loads.get(key);
+    const existing = Array.from(document.querySelectorAll('script[src],link[href]'))
+      .find(other =&gt; other.tagName === node.tagName &amp;&amp; (other.src || other.href) === url);
+    if (existing) return Promise.resolve();
+    const promise = new Promise((resolve, reject) =&gt; {
+      node.onload = resolve;
+      node.onerror = () =&gt; {
+        loads.delete(key); node.remove();
+        reject(new Error('Could not load X3D resource: ' + url));
+      };
+      if (node.tagName === 'SCRIPT') node.async = false;
+      document.head.append(node);
+    });
+    loads.set(key, promise);
+    return promise;
+  }
+  function fail(error, version) {
+    if (disposed || version !== generation) return;
+    state('error');
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-error', {detail: error}));
+    console.error('X3D visibility loading failed:', error);
+  }
+  function mount(version, started) {
+    if (disposed || version !== generation || !active || !root.isConnected) return;
+    if (!window.x3dom || typeof window.x3dom.reload !== 'function') {
+      if (Date.now() - started &gt;= 10000) {
+        fail(new Error('Timed out waiting for X3DOM'), version);
+      } else {
+        timer = setTimeout(() =&gt; mount(version, started), 25);
+      }
+      return;
+    }
+    try {
+      // X3DOM's capability probe creates an unattached WebGL context for every
+      // canvas. Cache the capability and release the probe immediately instead
+      // of making a gallery depend on the browser's garbage-collection timing.
+      const utils = window.x3dom.Utils;
+      if (utils &amp;&amp; !utils.isWebGL2Enabled.__mcutilsContextSafe) {
+        let supported;
+        const probe = function() {
+          if (supported === undefined) {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl2');
+            supported = Boolean(gl);
+            const lose = gl &amp;&amp; gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+          }
+          return supported;
+        };
+        probe.__mcutilsContextSafe = true;
+        utils.isWebGL2Enabled = probe;
+      }
+      content.append(template.content.cloneNode(true));
+      window.x3dom.reload();
+      state('loaded');
+    } catch (error) {
+      unload();
+      fail(error, generation);
+    }
+  }
+  function load() {
+    active = true;
+    const version = ++generation;
+    state('loading');
+    if (!dependencies) {
+      dependencies = resources.reduce((ready, markup) =&gt; ready.then(() =&gt; loadResource(markup)), Promise.resolve())
+        .catch(error =&gt; { dependencies = null; throw error; });
+    }
+    dependencies.then(() =&gt; mount(version, Date.now()), error =&gt; fail(error, version));
+  }
+  function unload() {
+    active = false;
+    ++generation;
+    clearTimeout(timer);
+    timer = null;
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-unload', {bubbles: true}));
+    const height = root.getBoundingClientRect().height;
+    if (height &gt; 0) root.style.minHeight = height + 'px';
+    for (const scene of content.querySelectorAll('x3d')) {
+      const canvas = scene.runtime &amp;&amp; scene.runtime.canvas;
+      const doc = canvas &amp;&amp; canvas.doc;
+      const gl = scene.context;
+      // X3DOM's DOM-removal path shuts down this scene and its RAF loop.
+      // Disconnect its document observers as well, so repeated mounts do
+      // not retain old scenes, and explicitly release the WebGL context.
+      if (doc) {
+        // Keep captured references: shutdown can clear scene.runtime.canvas.
+        // X3DOM's DOM-removal helper dereferences that value after shutdown.
+        if (doc.mutationObserver) doc.mutationObserver.disconnect();
+        if (doc.X3DMutationObserver) doc.X3DMutationObserver.disconnect();
+        // Shutdown needs the registered background/environment bindables.
+        // Removing the graph first can invalidate their namespace mid-cleanup.
+        // A browser may already have reclaimed a context. X3DOM's shader-cache
+        // cleanup assumes getAttachedShaders returns an array, which is false
+        // for a lost context; the GPU resources are already gone in that case.
+        if (!gl || !gl.isContextLost()) {
+          // X3DOM can cache one program under several shader keys. Its cache
+          // release visits every key and assumes each program is still valid.
+          // Keep one live reference so that the native release deletes it once.
+          const cache = canvas.gl &amp;&amp; canvas.gl.cache, programs = new Set();
+          if (gl &amp;&amp; cache &amp;&amp; cache.shaders) for (const key of Object.keys(cache.shaders)) {
+            const program = cache.shaders[key].program;
+            if (!gl.isProgram(program) || programs.has(program)) delete cache.shaders[key];
+            else programs.add(program);
+          }
+          doc.shutdown(canvas.gl);
+        }
+        if (doc._scene &amp;&amp; typeof doc.removeX3DOMBackendGraph === 'function') {
+          doc.removeX3DOMBackendGraph(doc._scene._xmlNode);
+        }
+        const index = window.x3dom.canvases.indexOf(canvas);
+        if (index &gt;= 0) window.x3dom.canvases.splice(index, 1);
+        doc._scene = doc._viewarea = null;
+        canvas.doc = null;
+        scene.runtime = null;
+        scene.context = null;
+      }
+      if (gl) {
+        const extension = gl.getExtension('WEBGL_lose_context');
+        if (extension) extension.loseContext();
+      }
+    }
+    content.replaceChildren();
+    state('unloaded');
+  }
+  function sync() {
+    if (disposed) return;
+    if (!root.isConnected) { dispose(); return; }
+    const style = getComputedStyle(root);
+    const visible = intersecting &amp;&amp; !document.hidden &amp;&amp; !root.hidden &amp;&amp; root.getClientRects().length &gt; 0 &amp;&amp;
+      style.visibility !== 'hidden' &amp;&amp; style.visibility !== 'collapse';
+    if (visible &amp;&amp; !active) load();
+    else if (!visible &amp;&amp; active) unload();
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (intersection) intersection.disconnect();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    unload();
+    root.__mcutilsX3DVisibility = false;
+    root.__mcutilsX3DDispose = null;
+  }
+  const intersection = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries =&gt; {
+    intersecting = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, {rootMargin: '0px', threshold: 0}) : null;
+  const observer = new MutationObserver(records =&gt; {
+    if (records.some(record =&gt; record.target.contains(root))) sync();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true, attributes: true,
+    attributeFilter: ['style', 'class', 'hidden', 'open']
+  });
+  document.addEventListener('visibilitychange', sync);
+  root.__mcutilsX3DDispose = dispose;
+  if (intersection) intersection.observe(root);
+  else { intersecting = true; sync(); }
+  }
+  const tag = 'mcutils-x3d-visibility';
+  if (!customElements.get(tag)) {
+    customElements.define(tag, class extends HTMLElement {
+      static get observedAttributes() { return ['hidden']; }
+      attributeChangedCallback() { this.style.display = this.hidden ? 'none' : 'block'; }
+      connectedCallback() { this.start(); }
+      start() {
+        if (!this.isConnected || this.__mcutilsX3DVisibility) return;
+        if (!this.querySelector('template') || !this.querySelector('[data-x3d-content]')) {
+          this.__mcutilsX3DStart = setTimeout(() =&gt; this.start(), 0);
+        } else initialize(this);
+      }
+      disconnectedCallback() {
+        clearTimeout(this.__mcutilsX3DStart);
+        if (this.__mcutilsX3DDispose) this.__mcutilsX3DDispose();
+      }
+    });
+  }
+  root.start();
+})(this);
+"
+ alt="" style="display:none;"></mcutils-x3d-visibility><figcaption>Rigidly moved coordinates</figcaption></figure><figure data-mcr-scene-size="[320, 260]" class="mcr-scene" style="width:322px; max-width:100%;"><mcutils-x3d-visibility data-x3d-visibility="unloaded" data-x3d-resources="[]" class="mcutils-x3d-visibility" style="display:block; width:320px; min-height:260px;"><template><div id="x3d-0c21ece0-b52d-4ec8-94be-f6a22e3bdb7f" style="width:320px; height:260px;"><X3D width="320px" height="260px" profile="Immersive" version="3.3" style="background:transparent;"><Scene id="x3d-obj-a8058c" DEF="x3d-obj-a8058c"><Viewpoint orientation="0 1 0 1.571" position="5.643 -0.259 0.649" centerOfRotation="0.800 -0.259 0.649" fieldOfView="0.785"></Viewpoint><Environment reflectionIntensity="1" id="x3d-opts-c92d81"></Environment><Background skyColor="1 1 1" id="x3d-opts-87119c" transparency="1" DEF="x3d-opts-87119c"></Background><Transform id="x3d-obj-0bff18-transform" DEF="x3d-obj-0bff18-transform" translation="0 0.350 -0.155" rotation="-1 0 -0 0.664" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-0bff18-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-0bff18" DEF="x3d-obj-0bff18"></Cylinder></Shape></Transform><Transform id="x3d-obj-8f9831-transform" DEF="x3d-obj-8f9831-transform" translation="0 0.475 -0.253" rotation="-1 0 -0 0.664" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-8f9831-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-8f9831" DEF="x3d-obj-8f9831"></Cylinder></Shape></Transform><Transform id="x3d-obj-8379cc-transform" DEF="x3d-obj-8379cc-transform" translation="0 -0.350 -0.155" rotation="-1 0 0 2.477" scale="0.100 0.156 0.100"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-8379cc-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="true" top="false" id="x3d-obj-8379cc" DEF="x3d-obj-8379cc"></Cylinder></Shape></Transform><Transform id="x3d-obj-742e32-transform" DEF="x3d-obj-742e32-transform" translation="0 -0.475 -0.253" rotation="-1 0 0 2.477" scale="0.100 0.160 0.100"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-742e32-appearance-material"></Material></Appearance><Cylinder radius="1" height="1" bottom="false" top="true" id="x3d-obj-742e32" DEF="x3d-obj-742e32"></Cylinder></Shape></Transform><Transform id="x3d-obj-0d5236-transform" DEF="x3d-obj-0d5236-transform" translation="0 0 0.119"><Shape><Appearance><Material diffuseColor="1 0.051 0.051" id="x3d-obj-0d5236-appearance-material"></Material></Appearance><Sphere radius="0.380" sphere-points="48" id="x3d-obj-0d5236" DEF="x3d-obj-0d5236"></Sphere></Shape></Transform><Transform id="x3d-obj-5dd94e-transform" DEF="x3d-obj-5dd94e-transform" translation="0 0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-5dd94e-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-5dd94e" DEF="x3d-obj-5dd94e"></Sphere></Shape></Transform><Transform id="x3d-obj-3077ac-transform" DEF="x3d-obj-3077ac-transform" translation="0 -0.760 -0.476"><Shape><Appearance><Material diffuseColor="1 1 1" id="x3d-obj-3077ac-appearance-material"></Material></Appearance><Sphere radius="0.300" sphere-points="48" id="x3d-obj-3077ac" DEF="x3d-obj-3077ac"></Sphere></Shape></Transform></Scene></X3D></div></template><div data-x3d-content=""></div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+ onload="
+(function(image) {
+  const root = image.parentElement;
+  image.remove();
+  if (!root) return;
+  function initialize(root) {
+  if (root.__mcutilsX3DVisibility) return;
+  root.__mcutilsX3DVisibility = true;
+  const template = root.querySelector('template');
+  const content = root.querySelector('[data-x3d-content]');
+  const resources = JSON.parse(root.getAttribute('data-x3d-resources'));
+  const loads = window.__mcutilsX3DVisibilityLoads ||= new Map();
+  let intersecting = false, active = false, disposed = false;
+  let generation = 0, timer = null, dependencies = null;
+  function state(value) { root.setAttribute('data-x3d-visibility', value); }
+  function loadResource(markup) {
+    const node = document.createRange().createContextualFragment(markup).firstElementChild;
+    const url = node.src || node.href;
+    if (!url) { document.head.append(node); return Promise.resolve(); }
+    const key = node.tagName + ':' + url;
+    if (loads.has(key)) return loads.get(key);
+    const existing = Array.from(document.querySelectorAll('script[src],link[href]'))
+      .find(other =&gt; other.tagName === node.tagName &amp;&amp; (other.src || other.href) === url);
+    if (existing) return Promise.resolve();
+    const promise = new Promise((resolve, reject) =&gt; {
+      node.onload = resolve;
+      node.onerror = () =&gt; {
+        loads.delete(key); node.remove();
+        reject(new Error('Could not load X3D resource: ' + url));
+      };
+      if (node.tagName === 'SCRIPT') node.async = false;
+      document.head.append(node);
+    });
+    loads.set(key, promise);
+    return promise;
+  }
+  function fail(error, version) {
+    if (disposed || version !== generation) return;
+    state('error');
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-error', {detail: error}));
+    console.error('X3D visibility loading failed:', error);
+  }
+  function mount(version, started) {
+    if (disposed || version !== generation || !active || !root.isConnected) return;
+    if (!window.x3dom || typeof window.x3dom.reload !== 'function') {
+      if (Date.now() - started &gt;= 10000) {
+        fail(new Error('Timed out waiting for X3DOM'), version);
+      } else {
+        timer = setTimeout(() =&gt; mount(version, started), 25);
+      }
+      return;
+    }
+    try {
+      // X3DOM's capability probe creates an unattached WebGL context for every
+      // canvas. Cache the capability and release the probe immediately instead
+      // of making a gallery depend on the browser's garbage-collection timing.
+      const utils = window.x3dom.Utils;
+      if (utils &amp;&amp; !utils.isWebGL2Enabled.__mcutilsContextSafe) {
+        let supported;
+        const probe = function() {
+          if (supported === undefined) {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('experimental-webgl2');
+            supported = Boolean(gl);
+            const lose = gl &amp;&amp; gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+          }
+          return supported;
+        };
+        probe.__mcutilsContextSafe = true;
+        utils.isWebGL2Enabled = probe;
+      }
+      content.append(template.content.cloneNode(true));
+      window.x3dom.reload();
+      state('loaded');
+    } catch (error) {
+      unload();
+      fail(error, generation);
+    }
+  }
+  function load() {
+    active = true;
+    const version = ++generation;
+    state('loading');
+    if (!dependencies) {
+      dependencies = resources.reduce((ready, markup) =&gt; ready.then(() =&gt; loadResource(markup)), Promise.resolve())
+        .catch(error =&gt; { dependencies = null; throw error; });
+    }
+    dependencies.then(() =&gt; mount(version, Date.now()), error =&gt; fail(error, version));
+  }
+  function unload() {
+    active = false;
+    ++generation;
+    clearTimeout(timer);
+    timer = null;
+    root.dispatchEvent(new CustomEvent('mcutils-x3d-unload', {bubbles: true}));
+    const height = root.getBoundingClientRect().height;
+    if (height &gt; 0) root.style.minHeight = height + 'px';
+    for (const scene of content.querySelectorAll('x3d')) {
+      const canvas = scene.runtime &amp;&amp; scene.runtime.canvas;
+      const doc = canvas &amp;&amp; canvas.doc;
+      const gl = scene.context;
+      // X3DOM's DOM-removal path shuts down this scene and its RAF loop.
+      // Disconnect its document observers as well, so repeated mounts do
+      // not retain old scenes, and explicitly release the WebGL context.
+      if (doc) {
+        // Keep captured references: shutdown can clear scene.runtime.canvas.
+        // X3DOM's DOM-removal helper dereferences that value after shutdown.
+        if (doc.mutationObserver) doc.mutationObserver.disconnect();
+        if (doc.X3DMutationObserver) doc.X3DMutationObserver.disconnect();
+        // Shutdown needs the registered background/environment bindables.
+        // Removing the graph first can invalidate their namespace mid-cleanup.
+        // A browser may already have reclaimed a context. X3DOM's shader-cache
+        // cleanup assumes getAttachedShaders returns an array, which is false
+        // for a lost context; the GPU resources are already gone in that case.
+        if (!gl || !gl.isContextLost()) {
+          // X3DOM can cache one program under several shader keys. Its cache
+          // release visits every key and assumes each program is still valid.
+          // Keep one live reference so that the native release deletes it once.
+          const cache = canvas.gl &amp;&amp; canvas.gl.cache, programs = new Set();
+          if (gl &amp;&amp; cache &amp;&amp; cache.shaders) for (const key of Object.keys(cache.shaders)) {
+            const program = cache.shaders[key].program;
+            if (!gl.isProgram(program) || programs.has(program)) delete cache.shaders[key];
+            else programs.add(program);
+          }
+          doc.shutdown(canvas.gl);
+        }
+        if (doc._scene &amp;&amp; typeof doc.removeX3DOMBackendGraph === 'function') {
+          doc.removeX3DOMBackendGraph(doc._scene._xmlNode);
+        }
+        const index = window.x3dom.canvases.indexOf(canvas);
+        if (index &gt;= 0) window.x3dom.canvases.splice(index, 1);
+        doc._scene = doc._viewarea = null;
+        canvas.doc = null;
+        scene.runtime = null;
+        scene.context = null;
+      }
+      if (gl) {
+        const extension = gl.getExtension('WEBGL_lose_context');
+        if (extension) extension.loseContext();
+      }
+    }
+    content.replaceChildren();
+    state('unloaded');
+  }
+  function sync() {
+    if (disposed) return;
+    if (!root.isConnected) { dispose(); return; }
+    const style = getComputedStyle(root);
+    const visible = intersecting &amp;&amp; !document.hidden &amp;&amp; !root.hidden &amp;&amp; root.getClientRects().length &gt; 0 &amp;&amp;
+      style.visibility !== 'hidden' &amp;&amp; style.visibility !== 'collapse';
+    if (visible &amp;&amp; !active) load();
+    else if (!visible &amp;&amp; active) unload();
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (intersection) intersection.disconnect();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    unload();
+    root.__mcutilsX3DVisibility = false;
+    root.__mcutilsX3DDispose = null;
+  }
+  const intersection = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries =&gt; {
+    intersecting = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, {rootMargin: '0px', threshold: 0}) : null;
+  const observer = new MutationObserver(records =&gt; {
+    if (records.some(record =&gt; record.target.contains(root))) sync();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true, attributes: true,
+    attributeFilter: ['style', 'class', 'hidden', 'open']
+  });
+  document.addEventListener('visibilitychange', sync);
+  root.__mcutilsX3DDispose = dispose;
+  if (intersection) intersection.observe(root);
+  else { intersecting = true; sync(); }
+  }
+  const tag = 'mcutils-x3d-visibility';
+  if (!customElements.get(tag)) {
+    customElements.define(tag, class extends HTMLElement {
+      static get observedAttributes() { return ['hidden']; }
+      attributeChangedCallback() { this.style.display = this.hidden ? 'none' : 'block'; }
+      connectedCallback() { this.start(); }
+      start() {
+        if (!this.isConnected || this.__mcutilsX3DVisibility) return;
+        if (!this.querySelector('template') || !this.querySelector('[data-x3d-content]')) {
+          this.__mcutilsX3DStart = setTimeout(() =&gt; this.start(), 0);
+        } else initialize(this);
+      }
+      disconnectedCallback() {
+        clearTimeout(this.__mcutilsX3DStart);
+        if (this.__mcutilsX3DDispose) this.__mcutilsX3DDispose();
+      }
+    });
+  }
+  root.start();
+})(this);
+"
+ alt="" style="display:none;"></mcutils-x3d-visibility><figcaption>Eckart-aligned coordinates</figcaption></figure></div></div><script id="mcutils-x3dom-js">
 /** 
  * X3DOM 1.8.3
  * Build : 7482

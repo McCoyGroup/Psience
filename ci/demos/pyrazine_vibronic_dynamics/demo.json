@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Two-state molecular vibronic dynamics",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Use a published pyrazine Hamiltonian to predict electronic population transfer and state-resolved nuclear motion with Psience.",
+  "readout": "../readouts/pyrazine_vibronic_dynamics.html",
+  "thumbnail": "thumbnail.png"
+}

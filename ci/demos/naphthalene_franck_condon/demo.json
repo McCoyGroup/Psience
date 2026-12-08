@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "A molecular Franck\u2013Condon spectrum with Duschinsky mixing",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Connect a real molecular S0/S1 geometry change to a forty-eight-mode Franck\u2013Condon envelope, with native Duschinsky mixing, molecular modes and intensity accounting.",
+  "readout": "../readouts/naphthalene_franck_condon.html",
+  "thumbnail": "thumbnail.png"
+}

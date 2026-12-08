@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Reactive-site descriptors and density views",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compare native vertical Fukui functions and electron-addition/removal descriptors for anisole, nitrobenzene, and pyrazine, with signed molecular density views and quantitative population checks.",
+  "readout": "../readouts/aromatic_reactivity_descriptors.html",
+  "thumbnail": "thumbnail.png"
+}

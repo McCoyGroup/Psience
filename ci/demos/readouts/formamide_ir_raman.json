@@ -1,0 +1,289 @@
+{
+  "id": "readout",
+  "title": "Formamide infrared and Raman spectra from MACE and electronic response",
+  "data": {
+    "mode_assignments_and_absolute_activities": {
+      "reference_mode": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "MACE_mode": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "PBE0_frequency_cm_1": [
+        281.8591590242591,
+        571.5828952267142,
+        660.1282305044647,
+        1057.2197367692775,
+        1058.9899370576604,
+        1290.8399216019684,
+        1424.8450617515455,
+        1588.9296563686835,
+        1892.498441237154,
+        2951.196770143117,
+        3617.0908534548353,
+        3764.5436082883093
+      ],
+      "MACE_frequency_cm_1": [
+        210.92147522698565,
+        569.3637823774442,
+        630.6225388330731,
+        1049.1783071064601,
+        1059.1527941838858,
+        1274.5590940922027,
+        1414.2991866357356,
+        1615.171528225829,
+        1811.5231532618354,
+        2977.0981840970667,
+        3599.6443712204523,
+        3738.656639876578
+      ],
+      "frequency_difference_cm_1": [
+        -70.93768379727346,
+        -2.219112849270024,
+        -29.50569167139162,
+        -8.041429662817425,
+        0.16285712622540788,
+        -16.280827509765874,
+        -10.545875115809668,
+        26.241871857145384,
+        -80.97528797531875,
+        25.90141395394912,
+        -17.44648223438294,
+        -25.886968411731505
+      ],
+      "squared_mode_overlap": [
+        0.9966606306929304,
+        0.9991170409221959,
+        0.9966349912665011,
+        0.9961967179996968,
+        0.9908382537534558,
+        0.9904581424752543,
+        0.9950096084955694,
+        0.9917441575572433,
+        0.9976909685560346,
+        0.9999165813175288,
+        0.9948745223499434,
+        0.9948993829134548
+      ],
+      "PBE0_IR_km_mol": [
+        220.48550895874024,
+        12.032118243195901,
+        24.182988729848727,
+        0.05633437565625896,
+        0.9928175175801667,
+        84.35527076811351,
+        5.207992446582149,
+        83.13636469018921,
+        390.0391011247124,
+        111.80675924306416,
+        43.81753405715604,
+        56.291116002063326
+      ],
+      "MACE_MDP_IR_km_mol": [
+        209.14645581066705,
+        11.126594514644697,
+        14.56363594471768,
+        2.0134911579348644,
+        5.358351223298165,
+        122.05372189380466,
+        4.4051993409825485,
+        60.945880916574346,
+        487.9945345790234,
+        62.04159385925583,
+        45.77410286032563,
+        55.67402114382729
+      ],
+      "PBE0_Raman_A4_u": [
+        0.7409050561495474,
+        1.3902376420898526,
+        0.9569060723912238,
+        2.8369640726323824,
+        5.0988785387861295,
+        4.790839476501064,
+        7.335920021568257,
+        6.080911313363115,
+        6.840288761544994,
+        139.3566799736739,
+        113.30057847663058,
+        57.25326167280257
+      ],
+      "MACE_MDP_Raman_A4_u": [
+        0.0034168547041158338,
+        0.8954397529938383,
+        0.023924953247406656,
+        1.8464007093418733,
+        5.036905147821127,
+        7.149174867916555,
+        8.947335924124928,
+        2.6698610744177538,
+        16.797460935088083,
+        101.33276533532236,
+        118.99754115803348,
+        37.34029645641661
+      ]
+    },
+    "predicted_charges_and_molecular_response": {
+      "mace_mdp_atomic_charges": {
+        "atom": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "element": [
+          "N",
+          "C",
+          "O",
+          "H",
+          "H",
+          "H"
+        ],
+        "charge_e": [
+          -0.003857818630774091,
+          -0.0030669994918688373,
+          -0.009743973763722439,
+          0.006383307226117018,
+          0.008359054283000922,
+          0.0019264303772474319
+        ]
+      },
+      "electrical_response_at_the_mace_omol_minimum": {
+        "charge_sum_e": 7.806255641895632e-18,
+        "molecular_dipole_au": [
+          -1.3434509434502009,
+          0.7690219414020514,
+          -0.04288222602129777
+        ],
+        "charge_contribution_to_dipole_au": [
+          -0.05553524329911534,
+          0.01818238716699357,
+          -0.0052528518257381526
+        ],
+        "atomic_dipole_contribution_au": [
+          -1.2879157001510855,
+          0.7508395542350578,
+          -0.03762937419555962
+        ],
+        "polarizability_au": [
+          [
+            33.76038789498649,
+            -2.984710244767182,
+            1.6678707157567834
+          ],
+          [
+            -2.984710244767182,
+            28.366176064646595,
+            1.5751535443168323
+          ],
+          [
+            1.6678707157567836,
+            1.5751535443168356,
+            20.826705343310344
+          ]
+        ]
+      }
+    },
+    "numerical_validation": {
+      "maximum_MACE_force_Eh_bohr": 3.028860402201426e-07,
+      "dipole_derivative_check_max_error_au": 9.632015522953452e-07,
+      "polarizability_derivative_check_max_error_au": 3.70533581951632e-05,
+      "nuclear_check_step_bohr": 0.001
+    }
+  },
+  "meta": {
+    "mode_assignments_and_absolute_activities/reference_mode": {
+      "label": "reference mode"
+    },
+    "mode_assignments_and_absolute_activities/MACE_mode": {
+      "label": "MACE mode"
+    },
+    "mode_assignments_and_absolute_activities/PBE0_frequency_cm_1": {
+      "label": "PBE0 frequency cm 1"
+    },
+    "mode_assignments_and_absolute_activities/MACE_frequency_cm_1": {
+      "label": "MACE frequency cm 1"
+    },
+    "mode_assignments_and_absolute_activities/frequency_difference_cm_1": {
+      "label": "frequency difference cm 1"
+    },
+    "mode_assignments_and_absolute_activities/squared_mode_overlap": {
+      "label": "squared mode overlap"
+    },
+    "mode_assignments_and_absolute_activities/PBE0_IR_km_mol": {
+      "label": "PBE0 IR km mol"
+    },
+    "mode_assignments_and_absolute_activities/MACE_MDP_IR_km_mol": {
+      "label": "MACE MDP IR km mol"
+    },
+    "mode_assignments_and_absolute_activities/PBE0_Raman_A4_u": {
+      "label": "PBE0 Raman A4 u"
+    },
+    "mode_assignments_and_absolute_activities/MACE_MDP_Raman_A4_u": {
+      "label": "MACE MDP Raman A4 u"
+    },
+    "predicted_charges_and_molecular_response/mace_mdp_atomic_charges/atom": {
+      "label": "atom"
+    },
+    "predicted_charges_and_molecular_response/mace_mdp_atomic_charges/element": {
+      "label": "element"
+    },
+    "predicted_charges_and_molecular_response/mace_mdp_atomic_charges/charge_e": {
+      "label": "charge e"
+    },
+    "predicted_charges_and_molecular_response/electrical_response_at_the_mace_omol_minimum/charge_sum_e": {
+      "label": "charge sum e"
+    },
+    "predicted_charges_and_molecular_response/electrical_response_at_the_mace_omol_minimum/molecular_dipole_au": {
+      "label": "molecular dipole au"
+    },
+    "predicted_charges_and_molecular_response/electrical_response_at_the_mace_omol_minimum/charge_contribution_to_dipole_au": {
+      "label": "charge contribution to dipole au"
+    },
+    "predicted_charges_and_molecular_response/electrical_response_at_the_mace_omol_minimum/atomic_dipole_contribution_au": {
+      "label": "atomic dipole contribution au"
+    },
+    "predicted_charges_and_molecular_response/electrical_response_at_the_mace_omol_minimum/polarizability_au": {
+      "label": "polarizability au"
+    },
+    "numerical_validation/maximum_MACE_force_Eh_bohr": {
+      "label": "maximum MACE force Eh bohr"
+    },
+    "numerical_validation/dipole_derivative_check_max_error_au": {
+      "label": "dipole derivative check max error au"
+    },
+    "numerical_validation/polarizability_derivative_check_max_error_au": {
+      "label": "polarizability derivative check max error au"
+    },
+    "numerical_validation/nuclear_check_step_bohr": {
+      "label": "nuclear check step bohr"
+    },
+    "": {
+      "title": "Formamide infrared and Raman spectra from MACE and electronic response",
+      "units": {}
+    }
+  }
+}

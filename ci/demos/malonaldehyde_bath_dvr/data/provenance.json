@@ -1,0 +1,12 @@
+{
+  "potential": "MACE-OMol extra_large",
+  "coordinate_model": "Cartesian proton x,y plus a reflection-symmetric linear backbone displacement; other coordinates fixed",
+  "grid_shape": [
+    17,
+    17,
+    9
+  ],
+  "symmetry_residual_hartree": 5.684341886080802e-14,
+  "cpu_cores": 8,
+  "seconds": 412.88925221096724
+}

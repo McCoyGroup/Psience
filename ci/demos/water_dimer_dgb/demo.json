@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Anharmonic molecular DGB with sampled centers",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Measure potential-energy pruning of a fixed 529-center water-dimer DGB: retained grids, probability densities, spectral errors and computation time.",
+  "readout": "../readouts/water_dimer_dgb.html",
+  "thumbnail": "thumbnail.png"
+}

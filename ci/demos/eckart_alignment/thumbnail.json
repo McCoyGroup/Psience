@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "eckart_alignment",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Reference water geometry in a principal-axis embedding",
+  "status": "passed",
+  "method": "Native molecular renderer default camera; X3D.rasterize"
+}

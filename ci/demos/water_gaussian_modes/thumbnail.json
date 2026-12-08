@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_gaussian_modes",
+  "kind": "plot",
+  "index": 0,
+  "caption": "Native Psience Cartesian projections of the Gaussian ground-state wavefunction onto the molecular XY plane. Lobes show the spatial extent of each nucleus, rather than a scatter plot of abstract mode coordinates.",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

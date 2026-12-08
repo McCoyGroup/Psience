@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Water-trimer IR: matrix effective Hamiltonians",
+  "python": "3.11",
+  "target": "demo.ipynb",
+  "notebook": true,
+  "kernel": "python3",
+  "launcher": [
+    "{python}",
+    "-m",
+    "jupyterlab",
+    "{target}"
+  ],
+  "description": "Compute the water-trimer VPT2 infrared spectrum, then isolate how the third-order effective Hamiltonian shifts and redistributes O\u2013H absorption with the same force field and effective dipole.",
+  "readout": "../readouts/matrix_analytic_vpt.html",
+  "thumbnail": "thumbnail.png"
+}

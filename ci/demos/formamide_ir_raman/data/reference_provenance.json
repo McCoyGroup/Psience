@@ -1,0 +1,13 @@
+{
+  "method": "PBE0/def2-SVP",
+  "pyscf_version": "2.15.1",
+  "density_fit": true,
+  "grid_level": 3,
+  "scf_tolerance_hartree": 1e-11,
+  "nuclear_derivative_step_bohr": 0.003,
+  "derivative_stencil": 3,
+  "maximum_force_hartree_bohr": 3.040360926170882e-05,
+  "seconds": 2518.477593705058,
+  "cpu_cores": 8,
+  "properties_commit": "4eee5a430fb47eca5962f36fdcaf75c2b87e7ede"
+}

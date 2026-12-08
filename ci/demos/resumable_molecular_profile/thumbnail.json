@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "resumable_molecular_profile",
+  "kind": "scene",
+  "index": 1,
+  "caption": "Highest-energy returned image",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

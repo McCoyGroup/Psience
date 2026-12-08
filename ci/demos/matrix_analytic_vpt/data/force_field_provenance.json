@@ -1,0 +1,119 @@
+{
+  "source_name": "water_trimer_freq.fchk",
+  "source_sha256": "6490117b533c74c4215c3c9340808d30da66d704f27a6eb576db6a049ea55aa4",
+  "extracted_sha256": "2b972b4e0b0ddf3172fce983bb09ce1d55f5821a5354783a5932720cdce95c8d",
+  "bytes": 553369,
+  "electronic_structure": "Gaussian RMP2-FC/aug-cc-pVDZ",
+  "kept_labels": [
+    "Number of atoms",
+    "Charge",
+    "Multiplicity",
+    "Atomic numbers",
+    "Current cartesian coordinates",
+    "Force Field",
+    "Integer atomic weights",
+    "Real atomic weights",
+    "Total Energy",
+    "RMS Force",
+    "Internal Forces",
+    "Internal Force Constants",
+    "Force Field",
+    "Cartesian Gradient",
+    "Cartesian Force Constants",
+    "Cartesian 3rd/4th derivatives",
+    "Dipole Moment",
+    "Dipole Derivatives",
+    "Dipole Moment num derivs",
+    "Dipole Derivatives num derivs",
+    "Number of Normal Modes",
+    "Vib-LE2Fix",
+    "Vib-NDFDPol",
+    "Vib-NumROA",
+    "Vib-NDim",
+    "Vib-NDim0",
+    "Vib-LFlags",
+    "Vib-IFlags",
+    "Vib-AtMass",
+    "Vib-E2",
+    "Vib-Modes",
+    "Anharmonic Number of Normal Modes",
+    "Anharmonic Vib-LE2Fix",
+    "Anharmonic Vib-NDFDPol",
+    "Anharmonic Vib-NumROA",
+    "Anharmonic Vib-NDim",
+    "Anharmonic Vib-NDim0",
+    "Anharmonic Vib-LFlags",
+    "Anharmonic Vib-IFlags",
+    "Anharmonic Vib-AtMass",
+    "Anharmonic Vib-E2",
+    "Anharmonic Vib-Modes",
+    "Anharmonic number of displacements",
+    "Anharmonic displacement N1",
+    "Anharmonic displacement flags",
+    "Anharmonic displacements"
+  ],
+  "potential_derivative_shapes": [
+    [
+      27
+    ],
+    [
+      27,
+      27
+    ],
+    [
+      21,
+      27,
+      27
+    ],
+    [
+      21,
+      21,
+      27,
+      27
+    ]
+  ],
+  "dipole_derivative_shapes": [
+    [
+      3
+    ],
+    [
+      27,
+      3
+    ],
+    [
+      21,
+      27,
+      3
+    ],
+    [
+      21,
+      21,
+      27,
+      3
+    ]
+  ],
+  "frequencies_cm_1": [
+    156.4467380000025,
+    171.71436900000276,
+    184.03583900000297,
+    192.41840900000307,
+    216.91473100000346,
+    233.06159000000372,
+    340.0771900000054,
+    349.1679360000056,
+    441.04676400000704,
+    567.9196220000091,
+    663.5348710000106,
+    858.4073120000137,
+    1630.986890000026,
+    1634.0344500000263,
+    1658.3947100000264,
+    3574.7400200000575,
+    3632.492490000058,
+    3641.286780000058,
+    3890.298720000062,
+    3894.1918000000624,
+    3895.6660900000625
+  ],
+  "quartic_coverage": "Gaussian semi-diagonal quartic derivatives; no unavailable general four-mode quartics computed"
+}

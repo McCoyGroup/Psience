@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_vpt_approximations",
+  "kind": "scene",
+  "index": 1,
+  "caption": "Symmetric stretch (3803.3 cm\u207b\u00b9)",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

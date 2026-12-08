@@ -1,0 +1,9 @@
+{
+  "potential": "MACE-OMol extra_large",
+  "dipole": "AIMNet2-NSE",
+  "isotope": "one 13C carbonyl carbon",
+  "carbon_13_atom": 1,
+  "maximum_force_Eh_bohr": 4.996583134226904e-06,
+  "cpu_cores": 8,
+  "seconds": 225.51577818579972
+}

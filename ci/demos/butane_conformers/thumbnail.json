@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "butane_conformers",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Conformer 5",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

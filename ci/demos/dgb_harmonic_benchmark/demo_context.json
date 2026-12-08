@@ -1,3 +1,3 @@
 {
-  "model": "The one-dimensional oscillator $V(q)=q^2/2$ with unit mass has $E_n=n+1/2$. Gaussian centers, widths and overlap conditioning define a numerical approximation."
+  "model": "A one-dimensional harmonic oscillator with unit mass and unit frequency. Gaussian centers, widths and overlap conditioning define the numerical approximation."
 }

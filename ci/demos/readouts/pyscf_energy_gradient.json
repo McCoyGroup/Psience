@@ -4,8 +4,8 @@
   "data": {
     "calculation": {
       "method": "HF/STO-3G",
-      "energy_hartree": -74.9641918613807,
-      "net_gradient_residual": 8.675155596265598e-15
+      "energy_hartree": -74.96419186138063,
+      "net_gradient_residual": 1.1769746848973602e-14
     },
     "cartesian_gradient": {
       "atom": [
@@ -14,23 +14,23 @@
         "H"
       ],
       "gx": [
-        -1.7983742162417813e-17,
-        -7.565559705481294e-17,
-        9.363933921723102e-17
+        -1.0622634223737043e-16,
+        6.3676983511401495e-18,
+        9.985864388623525e-17
       ],
       "gy": [
-        -1.4970771391051706e-16,
-        -0.015714375327789742,
-        0.01571437532779041
+        -1.2906342661267445e-15,
+        -0.01571437532778952,
+        0.01571437532779063
       ],
       "gz": [
-        -0.04690210005344175,
-        0.02345105002671688,
-        0.023451050026716214
+        -0.046902100053447526,
+        0.023451050026717546,
+        0.023451050026718212
       ]
     },
     "geometry_relaxation_diagnostic": {
-      "largest_atomic_force_Eh_per_bohr": 0.04690210005344175,
+      "largest_atomic_force_Eh_per_bohr": 0.046902100053447526,
       "interpretation": "The reference geometry belongs to a different electronic model, so these forces indicate how the HF model would relax it."
     }
   },

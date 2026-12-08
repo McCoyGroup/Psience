@@ -1,5 +1,19 @@
 [
   {
+    "package": "Psience",
+    "slug": "amide_pair_two_dimensional_ir",
+    "title": "Molecular 2D IR of a hydrogen-bonded amide pair",
+    "description": "Compute a coupled, isotope-resolved amide-pair vibrational manifold from molecular MLIP samples and visualize its native third-order infrared response.",
+    "path": "ci/demos/amide_pair_two_dimensional_ir",
+    "data_bytes": 42414,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
+  },
+  {
     "topic": "P23",
     "slug": "ammonia_franck_condon",
     "package": "Psience",
@@ -9,11 +23,11 @@
       "FranckCondonModel",
       "DiscreteSpectrum"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -25,12 +39,26 @@
     "objects": [
       "AnalyticModel"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "aromatic_reactivity_descriptors",
+    "title": "Reactive-site descriptors and density views",
+    "description": "Compare native vertical Fukui functions and electron-addition/removal descriptors for anisole, nitrobenzene, and pyrazine, with signed molecular density views and quantitative population checks.",
+    "path": "ci/demos/aromatic_reactivity_descriptors",
+    "data_bytes": 25004,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P04",
@@ -41,11 +69,11 @@
     "objects": [
       "Internal coordinate representation"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -58,12 +86,12 @@
       "RDMolecule conformer ensemble",
       "Conformer library"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "title": "Generate and rank a small conformer ensemble",
     "description": "Generate and rank butane conformers, then select an energy-table entry to inspect its molecular structure.",
     "package_commits": {
-      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -77,11 +105,11 @@
       "HarmonicSpectrum",
       "Molecule"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -94,12 +122,26 @@
       "DGB",
       "DGBWavefunctions"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "diels_alder_dynamics",
+    "title": "Diels–Alder transition-state dynamics with two MLIPs",
+    "description": "Follow matched molecular trajectory ensembles launched from Diels–Alder transition structures, comparing bond formation, recrossing and energy conservation for MACE-OMol and AIMNet2-NSE.",
+    "path": "ci/demos/diels_alder_dynamics",
+    "data_bytes": 1631880,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "package": "Psience",
@@ -108,11 +150,39 @@
     "description": "Compare cyclopentadiene–maleic anhydride pathways with AIMNet2-NSE and MACE-OMol, inspect bond-forming transition states, and follow mass-weighted IRCs to verify endo/exo product connections alongside climbing-image NEB.",
     "path": "ci/demos/diels_alder_mlip",
     "data_bytes": 943874,
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "package_commits": {
-      "McUtils": "5b5b4749a6533601fbe5e556ca37baf5f049938b",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "diels_alder_path_modes",
+    "title": "Reaction-path mode tracking through changing bonding",
+    "description": "Project the actual IRC tangent from molecular Hessians and follow the changing carbonyl and forming-bond response through Diels–Alder reactions with two MLIPs.",
+    "path": "ci/demos/diels_alder_path_modes",
+    "data_bytes": 1281260,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
+  },
+  {
+    "package": "Psience",
+    "slug": "diels_alder_thermochemistry",
+    "title": "Diels–Alder thermochemistry and temperature-dependent selectivity",
+    "description": "Compute molecular free energies, zero-point corrections, rotational symmetry factors, and temperature-dependent endo/exo transition-state selectivity from actual MACE-OMol and AIMNet2-NSE stationary points.",
+    "path": "ci/demos/diels_alder_thermochemistry",
+    "data_bytes": 253219,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P25",
@@ -125,11 +195,11 @@
       "Molecule",
       "Spin density"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -142,11 +212,11 @@
       "DVRResults",
       "DVRWavefunctions"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -158,12 +228,40 @@
     "objects": [
       "Molecular embedding/alignment result"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "formaldehyde_analytic_model",
+    "title": "One analytic molecular Hamiltonian for VPT2, DVR and DGB",
+    "description": "Carry a fitted anharmonic formaldehyde stretch Hamiltonian and dipole through native matrix VPT2, DVR and DGB, with molecular modes, spectra and independent validation.",
+    "path": "ci/demos/formaldehyde_analytic_model",
+    "data_bytes": 85726,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
+  },
+  {
+    "package": "Psience",
+    "slug": "formamide_ir_raman",
+    "title": "Molecular IR and Raman response",
+    "description": "Compare formamide infrared and Raman spectra from a MACE-oMOL force field and MACE-MDP electrical response against PBE0/def2-SVP, with molecular mode animations and predicted charges.",
+    "path": "ci/demos/formamide_ir_raman",
+    "data_bytes": 33806,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P03",
@@ -175,11 +273,11 @@
       "MolecularTopology",
       "Fragment mapping"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -191,31 +289,40 @@
     "objects": [
       "DGB convergence study"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
-    "topic": "P_DVR_application",
-    "slug": "hf_vinyl_chloride_dvr",
     "package": "Psience",
+    "slug": "hf_vinyl_chloride_dvr",
+    "title": "HF–vinyl chloride: coupled and potential-optimized DVR",
+    "description": "Resolve molecular positioning states on a DFT surface, then retain their energies and densities with compact potential-optimized modal bases and the full coordinate-dependent kinetic energy.",
     "path": "ci/demos/hf_vinyl_chloride_dvr",
-    "description": "Scan rigid HF around vinyl chloride at ωB97M-V/def2-SVP, then resolve coupled radial and angular bound states in its lowest sampled binding well with periodic interpolation and a coordinate-dependent moment of inertia.",
     "data_bytes": 78505,
     "package_commits": {
-      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     },
-    "status": "executed and validated on both platforms",
-    "objects": [
-      "DVRResults",
-      "DVRWavefunctions",
-      "ProductGridInterpolator"
-    ],
-    "title": "HF–vinyl chloride: a coupled radial–angular DVR"
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "upgrade"
+  },
+  {
+    "package": "Psience",
+    "slug": "hydrogen_bonded_oh_dvr",
+    "title": "Water rocking coupled to a hydrogen-bonded OH stretch",
+    "description": "Couple acceptor-water rocking to a hydrogen-bonded OH stretch using orientation-resolved stretch DVRs, a coupled 3D vibrationally adiabatic PO-DVR and real H-position densities.",
+    "path": "ci/demos/hydrogen_bonded_oh_dvr",
+    "data_bytes": 540990,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P26",
@@ -228,11 +335,11 @@
       "NEB diagnostics",
       "Molecule"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -243,9 +350,24 @@
     "path": "ci/demos/localized_water_modes",
     "data_bytes": 84690,
     "package_commits": {
-      "McUtils": "d635c6f3ff3312056917d16ec374da621d78d944",
-      "Psience": "5e0f40fd7ea150096f14735eedfa67dd93d40ab9"
-    }
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits"
+  },
+  {
+    "package": "Psience",
+    "slug": "malonaldehyde_bath_dvr",
+    "title": "Malonaldehyde: coupled 3D proton/backbone DVR",
+    "description": "Solve a coupled 3D proton/backbone Hamiltonian, visualize hydrogen densities at different O–O distances, and compare full-grid and PO-DVR wavefunctions.",
+    "path": "ci/demos/malonaldehyde_bath_dvr",
+    "data_bytes": 29410,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P_DVR_application",
@@ -255,16 +377,35 @@
     "description": "Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O–H radius and angle with coordinate-dependent kinetic energy.",
     "data_bytes": 49823,
     "package_commits": {
-      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     },
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "objects": [
       "DVRResults",
       "DVRWavefunctions",
       "ProductGridInterpolator"
     ],
     "title": "Malonaldehyde: a two-dimensional proton-transfer DVR"
+  },
+  {
+    "package": "Psience",
+    "slug": "matrix_analytic_vpt",
+    "title": "Water-trimer IR: matrix effective Hamiltonians",
+    "description": "Compute the water-trimer VPT2 infrared spectrum, then isolate how the third-order effective Hamiltonian shifts and redistributes O–H absorption with the same force field and effective dipole.",
+    "path": "ci/demos/matrix_analytic_vpt",
+    "data_bytes": 1559885,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: matrix effective-Hamiltonian spectral comparison; one-core Linux execution",
+    "change": "new",
+    "objects": [
+      "VPTRunner",
+      "VPTAnalyzer",
+      "DiscreteSpectrum"
+    ]
   },
   {
     "topic": "P09",
@@ -276,12 +417,26 @@
       "Relaxed-scan result",
       "Optimization result"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "naphthalene_franck_condon",
+    "title": "A molecular Franck–Condon spectrum with Duschinsky mixing",
+    "description": "Connect a real molecular S0/S1 geometry change to a forty-eight-mode Franck–Condon envelope, with native Duschinsky mixing, molecular modes and intensity accounting.",
+    "path": "ci/demos/naphthalene_franck_condon",
+    "data_bytes": 151436,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P14",
@@ -293,11 +448,11 @@
       "DVRResults",
       "Coordinate-dependent kinetic model"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -307,8 +462,8 @@
     "description": "",
     "data_bytes": 8811080,
     "package_commits": {
-      "McUtils": "6118bf425ad8d5f0d82fd07e09cd0335649c0829",
-      "Psience": "c68b0566b253a42d7a4898e274b61c54d54b2bbe"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     },
     "topic": "P-new",
     "objects": [
@@ -320,7 +475,21 @@
       "Checkpointer",
       "NumpyTreeArchive"
     ],
-    "status": "executed and validated on both platforms"
+    "status": "passed: executed on one Linux CPU core with pinned commits"
+  },
+  {
+    "package": "Psience",
+    "slug": "peroxide_contracted_dvr",
+    "title": "Peroxide torsion and the full harmonic vibrational bath",
+    "description": "Calculate the 0–500 cm⁻¹ vibrational state density of tert-butyl hydrogen peroxide with the full 41-mode adiabatic bath. Compare finite coupled torsion/bath bases, their numerical sensitivity and archived harmonic/VPT2 responses.",
+    "path": "ci/demos/peroxide_contracted_dvr",
+    "data_bytes": 1152161,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P13",
@@ -328,12 +497,26 @@
     "package": "Psience",
     "path": "ci/demos/proton_transfer",
     "data_bytes": 0,
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "pyrazine_vibronic_dynamics",
+    "title": "Two-state molecular vibronic dynamics",
+    "description": "Use a published pyrazine Hamiltonian to predict electronic population transfer and state-resolved nuclear motion with Psience.",
+    "path": "ci/demos/pyrazine_vibronic_dynamics",
+    "data_bytes": 8028,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P25",
@@ -346,11 +529,11 @@
       "Reduced vibrational Hamiltonian",
       "Molecule"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -362,11 +545,11 @@
     "objects": [
       "Energy/gradient evaluation result"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -380,11 +563,11 @@
       "Profile diagnostics",
       "Checkpointer (existing Readout)"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -396,11 +579,11 @@
     "objects": [
       "Molecule"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -414,11 +597,11 @@
       "Trajectory",
       "Plotly frame integration"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -432,11 +615,11 @@
       "DiscreteSpectrum",
       "Channel-resolved wavefunction"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -448,12 +631,26 @@
     "objects": [
       "VPTAnalyzer (existing Readout)"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
+  },
+  {
+    "package": "Psience",
+    "slug": "water_dimer_dgb",
+    "title": "Anharmonic molecular DGB with sampled centers",
+    "description": "Measure potential-energy pruning of a fixed 529-center water-dimer DGB: retained grids, probability densities, spectral errors and computation time.",
+    "path": "ci/demos/water_dimer_dgb",
+    "data_bytes": 47700,
+    "package_commits": {
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
+    },
+    "status": "passed: executed on one Linux CPU core with pinned commits",
+    "change": "new"
   },
   {
     "topic": "P21",
@@ -464,11 +661,11 @@
     "objects": [
       "VPTAnalyzer (existing resonance Readout)"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -482,11 +679,11 @@
       "NormalModes",
       "DGBWavefunctions"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -499,11 +696,11 @@
       "VPTAnalyzer (existing Readout)",
       "Operator matrix elements"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -512,11 +709,11 @@
     "package": "Psience",
     "path": "ci/demos/water_ir",
     "data_bytes": 85002,
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -530,11 +727,11 @@
       "NormalModes",
       "HarmonicSpectrum"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -548,11 +745,11 @@
       "TwoDimensionalSpectrum",
       "VPT transition network"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   },
   {
@@ -564,11 +761,11 @@
     "objects": [
       "VPTAnalyzer (existing correction Readout)"
     ],
-    "status": "executed and validated on both platforms",
+    "status": "passed: executed on one Linux CPU core with pinned commits",
     "description": "",
     "package_commits": {
-      "McUtils": "8a8278302179d06bab7a91b788ffacd937b68e83",
-      "Psience": "5547870b6e0732f3ffed884e0e140c38a4a704c6"
+      "McUtils": "e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+      "Psience": "12392d61fdabdbe70ff13e0cc6567dd8c2f444cf"
     }
   }
 ]

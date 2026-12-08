@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "pyscf_energy_gradient",
+  "kind": "scene",
+  "index": 0,
+  "caption": "HF/STO-3G force directions; native arrows enlarged \u00d75",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}

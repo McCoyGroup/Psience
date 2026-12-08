@@ -11,6 +11,7 @@
     "jupyterlab",
     "{target}"
   ],
-  "description": "Localize the two water stretching modes onto individual O\u2013H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.",
-  "readout": "../readouts/localized_water_modes.html"
+  "description": "Localize the two water stretching modes onto individual O–H bonds, compare their motions with normal modes, and measure the remaining bond mixing and force coupling.",
+  "readout": "../readouts/localized_water_modes.html",
+  "thumbnail": "thumbnail.png"
 }

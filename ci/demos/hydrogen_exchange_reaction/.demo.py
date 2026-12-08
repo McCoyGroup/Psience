@@ -37,6 +37,9 @@ class Demo:
     ``files`` maps demo-relative destinations to source files or directories to
     copy. Installable local packages must also appear in ``environment``'s pip
     dependencies, using their copied paths relative to the demo directory.
+    ``thumbnail`` is an image path relative to the demo directory, or an HTTP(S)
+    URL. Include local images through ``files``. If omitted, a file named
+    thumbnail.png/svg/webp/jpg/jpeg is discovered in an authored demo directory.
     """
 
     package_names = {"mcutils": "mccoygroup-mcutils", "psience": "mccoygroup-psience"}
@@ -47,8 +50,9 @@ class Demo:
     }
 
     readme_names = ("README.md", "README.rst", "README.txt", "README")
+    thumbnail_names = ("thumbnail.png", "thumbnail.svg", "thumbnail.webp", "thumbnail.jpg", "thumbnail.jpeg")
 
-    def __init__(self, name, *, description=None, readout=None, cells=None, notebook=None, script=None,
+    def __init__(self, name, *, description=None, readout=None, thumbnail=None, cells=None, notebook=None, script=None,
                  environment=None, packages=("mcutils", "psience"),
                  python="3.12", launcher=None, launcher_scripts=None, files=None):
         if sum(x is not None for x in (cells, notebook, script)) > 1:
@@ -59,6 +63,7 @@ class Demo:
         self.description = description
         self.directory = None
         self._readout = os.fspath(readout) if readout is not None else None
+        self.thumbnail = thumbnail
         self._archive_file = None
         self.cells = cells
         self.notebook = notebook
@@ -158,7 +163,7 @@ class Demo:
         if target is not None:generated.add(PurePosixPath(str(target)).parts[0])
         files = {path.name:path for path in directory.iterdir()
                  if path.name not in generated | {".demo", ".git", "__pycache__", ".ipynb_checkpoints", ".DS_Store"}}
-        options = dict(description=config.get("description"), readout=config.get("readout"),
+        options = dict(description=config.get("description"), readout=config.get("readout"), thumbnail=config.get("thumbnail"),
                        notebook=source if config.get("notebook") else None,
                        script=source if source is not None and not config.get("notebook") else None,
                        environment=directory / "environment.yml", packages=(),
@@ -169,6 +174,35 @@ class Demo:
         demo = cls(config.get("name", directory.name), **options)
         demo.directory = directory
         return demo
+
+    @property
+    def thumbnail(self):
+        """Explicit image reference, or thumbnail.* in the authored demo folder."""
+        if self._thumbnail is not None:
+            if urllib.parse.urlparse(self._thumbnail).scheme in {"http", "https"}:return self._thumbnail
+            path = Path(self._thumbnail)
+            return path if self.directory is None else self.directory / path
+        if self.directory is not None:
+            for name in self.thumbnail_names:
+                path = self.directory / name
+                if path.is_file():return path
+        return None
+
+    @thumbnail.setter
+    def thumbnail(self, value):
+        if value is not None:
+            value = os.fspath(value)
+            if not isinstance(value, str):raise TypeError("thumbnail must be a path, URL, or None")
+            url = urllib.parse.urlparse(value)
+            if url.scheme in {"http", "https"} and url.netloc:
+                pass
+            else:
+                path = PurePosixPath(value.replace("\\", "/"))
+                if (url.scheme or url.netloc or not value or path.is_absolute()
+                        or PureWindowsPath(value).drive or not path.parts or ".." in path.parts):
+                    raise ValueError("thumbnail must be a demo-relative image path or an HTTP(S) URL")
+                value = path.as_posix()
+        self._thumbnail = value
 
     def archive(self, target=None, *, overwrite=False):
         """ZIP a written/loaded demo, including its hidden bootstrap but excluding environments."""
@@ -325,6 +359,7 @@ class Demo:
         }
         if self._description is not None:config["description"] = self._description
         if self._readout is not None:config["readout"] = self._readout
+        if self._thumbnail is not None:config["thumbnail"] = self._thumbnail
         files["demo.json"] = json.dumps(config, indent=2) + "\n"
         # JSON is valid YAML. This keeps generated demos independent of a YAML
         # installation until a user chooses to edit this as conventional YAML.
@@ -443,12 +478,22 @@ class DemoPortfolio:
         primary = JHTML.Anchor("View readout" if readout is not None else "Notebook file" if demo.notebook else "Script file",
                               href=url, cls="button primary").tostring() if url else ""
         download = JHTML.Anchor("Download demo.zip", href=download_url, download="demo.zip", cls="button secondary").tostring() if download_url else ""
+        thumbnail = demo.thumbnail
+        if isinstance(thumbnail, Path) and not thumbnail.is_file():raise FileNotFoundError(thumbnail)
+        thumbnail_url = self._url(thumbnail, directory) if thumbnail is not None else ""
+        thumbnail_html = ""
+        if thumbnail_url:
+            image = JHTML.Image(src=thumbnail_url, alt=demo.name, loading="lazy", decoding="async",
+                                cls="demo-thumbnail")
+            thumbnail_html = (JHTML.Anchor(image, href=url, cls="demo-thumbnail-link").tostring()
+                              if url else image.tostring())
         return dict(id="demo-"+str(index), name=html.escape(demo.name), description=html.escape(demo.description),
                     name_link=JHTML.Anchor(demo.name, href=url).tostring() if url else html.escape(demo.name),
                     url=html.escape(url, quote=True), readout_url=html.escape(self._url(readout,directory),quote=True) if readout is not None else "",
                     download_url=html.escape(download_url,quote=True), primary_link=primary, download_link=download,
                     python=demo.python, kind="Notebook" if demo.notebook else "Script" if demo.script else "Interactive Python",
-                    demo=demo)
+                    thumbnail_url=html.escape(thumbnail_url, quote=True), thumbnail_html=thumbnail_html,
+                    thumbnail_alt=html.escape(demo.name, quote=True), demo=demo)
 
     def _render(self, engine, template, parameters):
         path = Path(template)
@@ -470,6 +515,9 @@ class DemoPortfolio:
         # Validate templates before creating output archives.
         for template in [self.index_template, self.card_template]:
             if not Path(template).is_file() and engine.locator.locate(os.fspath(template)) is None:raise FileNotFoundError(template)
+        for demo in demos:
+            thumbnail = demo.thumbnail
+            if isinstance(thumbnail, Path) and not thumbnail.is_file():raise FileNotFoundError(thumbnail)
         if create_archives:
             for demo, archive in zip(demos,archive_targets):demo.archive(archive,overwrite=overwrite)
         rows = [self.get_demo_parameters(demo,target,index) for index,demo in enumerate(demos)]

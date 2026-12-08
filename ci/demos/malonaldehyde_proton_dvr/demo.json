@@ -11,6 +11,7 @@
     "jupyterlab",
     "{target}"
   ],
-  "description": "Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O\u2013H radius and angle with coordinate-dependent kinetic energy.",
-  "readout": "../readouts/malonaldehyde_proton_dvr.html"
+  "description": "Resolve proton-transfer doublets and H/D isotope shifts on an archived DFT surface, using an O–H radius and angle with coordinate-dependent kinetic energy.",
+  "readout": "../readouts/malonaldehyde_proton_dvr.html",
+  "thumbnail": "thumbnail.png"
 }

@@ -1,0 +1,30 @@
+{
+  "dependencies": [
+    "python=3.11",
+    {
+      "pip": [
+        "numpy",
+        "scipy",
+        "matplotlib",
+        "sympy",
+        "numba",
+        "h5py",
+        "rdkit",
+        "plotly",
+        "nbclient",
+        "nbformat",
+        "mccoygroup-mcutils @ git+https://github.com/McCoyGroup/McUtils.git@e1a326c6cc955bde88a5a1b536ef7c19b817486a",
+        "mccoygroup-psience @ git+https://github.com/McCoyGroup/Psience.git@12392d61fdabdbe70ff13e0cc6567dd8c2f444cf",
+        "PyYAML",
+        "packaging",
+        "jupyterlab",
+        "ipykernel"
+      ]
+    },
+    "pip"
+  ],
+  "name": "Reactive-site-descriptors-and-density-views",
+  "channels": [
+    "conda-forge"
+  ]
+}

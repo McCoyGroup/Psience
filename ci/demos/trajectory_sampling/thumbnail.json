@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "trajectory_sampling",
+  "kind": "plot",
+  "index": 0,
+  "caption": "Native McUtils animation: the time slider moves the trajectories over the fixed quartic surface.",
+  "status": "passed",
+  "method": "Native McUtils Plotly figure from executed readout; browser raster export"
+}

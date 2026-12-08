@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "water_two_dimensional_ir",
+  "kind": "plot",
+  "index": 0,
+  "caption": "Stretch-manifold 2D IR, T = 0 fs",
+  "status": "passed",
+  "method": "Native JHTML raster export of the executed McUtils SVG figure"
+}

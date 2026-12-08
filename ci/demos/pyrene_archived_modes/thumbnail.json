@@ -1,0 +1,9 @@
+{
+  "package": "Psience",
+  "slug": "pyrene_archived_modes",
+  "kind": "scene",
+  "index": 0,
+  "caption": "Pyrene anion geometry from the original calculation",
+  "status": "passed",
+  "method": "Native X3D.rasterize (same rendering path as savefig), preserving the executed scene"
+}
