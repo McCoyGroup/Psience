@@ -310,6 +310,72 @@ class DVRWavefunctions(Wavefunctions):
         # print("--->", wfs.shape, other.shape, ev.shape)
         return ev
 
+    def probability_distribution(self, mapping, bins=50, range=None, states=None,
+                                 coordinate_units=None):
+        """Push DVR probability masses through a coordinate map into scalar fields.
+
+        ``mapping`` evaluates a flat coordinate-last grid and returns
+        ``(n_grid, n_mapped_dimensions)`` values. ``abs(coefficients)**2`` are
+        already quadrature masses, including on nonuniform and potential-
+        optimized grids: no extra grid-spacing factor is applied. Each returned
+        :class:`McUtils.Zachary.ScalarField` holds bin-averaged probability
+        density at bin centers and integrates with ``method='sum'``.
+
+        Integer ``states`` selects one field; a sequence or None returns a list.
+        Bins must be uniform (one count per mapped dimension). An explicit
+        ``range`` may exclude part of the probability, which is reported rather
+        than renormalized. Summing separately mapped particle densities gives
+        a particle-number density, not a single-particle probability density.
+        """
+        from McUtils.Zachary import ScalarField
+        grid = self.grid[0] if isinstance(self.grid, tuple) else self.grid
+        grid = np.asarray(grid)
+        if grid.ndim == 1:
+            flat = grid[:, np.newaxis]
+        else:
+            flat = grid.reshape((-1, grid.shape[-1]))
+        mapped = np.asarray(mapping(flat) if callable(mapping) else mapping)
+        if (mapped.ndim != 2 or len(mapped) != len(flat) or np.iscomplexobj(mapped)
+                or not np.all(np.isfinite(mapped))):
+            raise ValueError('mapping must supply one finite coordinate vector per DVR point')
+        dimension = mapped.shape[-1]
+        counts = np.asarray([bins] * dimension if np.isscalar(bins) else bins)
+        if (counts.shape != (dimension,) or not np.issubdtype(counts.dtype, np.integer)
+                or np.any(counts < 2)):
+            raise ValueError('bins must supply at least two uniform bins per mapped dimension')
+        if range is None:
+            bounds = np.stack([mapped.min(axis=0), mapped.max(axis=0)], axis=-1)
+            if np.any(bounds[:, 0] == bounds[:, 1]):
+                raise ValueError('constant mapped coordinates need an explicit nonzero bin range')
+        else:
+            bounds = np.asarray(range, dtype=float)
+            if (bounds.shape != (dimension, 2) or not np.all(np.isfinite(bounds))
+                    or np.any(bounds[:, 0] >= bounds[:, 1])):
+                raise ValueError('range must supply increasing finite bounds per mapped dimension')
+        coefficients = np.asarray(self.wavefunctions)
+        if coefficients.ndim != 2 or len(coefficients) != len(flat):
+            raise ValueError('wavefunction coefficients must use this DVR grid')
+        scalar = isinstance(states, (int, np.integer))
+        selected = (np.array([states], dtype=int) if scalar else
+                    np.arange(coefficients.shape[1]) if states is None else np.asarray(states, dtype=int))
+        if selected.ndim != 1 or np.any(selected < 0) or np.any(selected >= coefficients.shape[1]):
+            raise ValueError('states must select valid wavefunction columns')
+        delta = (bounds[:, 1] - bounds[:, 0]) / counts
+        fields = []
+        for state in selected:
+            probability = np.abs(coefficients[:, state])**2
+            histogram, _ = np.histogramdd(mapped, bins=counts.tolist(), range=bounds.tolist(),
+                                          weights=probability, density=False)
+            field = ScalarField(histogram/np.prod(delta), origin=bounds[:, 0]+delta/2,
+                                axes=np.diag(delta), coordinate_units=coordinate_units)
+            field.probability_metadata = dict(state=int(state),
+                input_probability=float(np.sum(probability)),
+                included_probability=float(histogram.sum()),
+                measure='bin-averaged density; integrate with method=sum',
+                bins=counts.copy(), range=bounds.copy())
+            fields.append(field)
+        return fields[0] if scalar else fields
+
     def overlap(self, other):
         """Return the overlap matrix of DVR coefficient vectors.
 

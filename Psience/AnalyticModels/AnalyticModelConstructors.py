@@ -548,6 +548,65 @@ class AnalyticKineticEnergyConstructor(AnalyticModelBase):
         return expr
 
     @classmethod
+    def rigid_rotor_gmatrix(cls, coordinates, moments, ordering='xyz'):
+        """Inverse mass tensor for a rotor about its specified fixed origin.
+
+        ``moments`` are the three principal moments of inertia, in mass times
+        length squared. They must be evaluated about the rotation origin, not
+        automatically about the center of mass. The Euler matrix is the ordered
+        product ``R_axis0(q0) R_axis1(q1) R_axis2(q2)``. The returned symbolic
+        matrix includes all mixed momenta and can be passed to
+        :meth:`pseudopotential_from_metric` before numerical DVR evaluation.
+        """
+        if len(coordinates) != 3 or len(moments) != 3:
+            raise ValueError('a rigid rotor needs three angles and principal moments')
+        if len(ordering) != 3 or any(axis not in 'xyz' for axis in ordering.lower()):
+            raise ValueError('ordering must contain three Cartesian axis labels')
+        from .AnalyticJacobianDotCalculator import OrientationVector
+        sym = cls.sym
+        rotation = sym.eye(3)
+        for coordinate, axis in zip(coordinates, ordering.lower()):
+            vector = [int(label == axis) for label in 'xyz']
+            matrix = OrientationVector.rotation_matrix(coordinate, OrientationVector(*vector, 'body'))
+            rotation = rotation * sym.Matrix([v.vec for v in matrix.vectors])
+        columns = []
+        for coordinate in coordinates:
+            angular = rotation.T * rotation.diff(coordinate)
+            columns.append(sym.Matrix([sym.trigsimp(angular[2, 1]),
+                                       sym.trigsimp(angular[0, 2]),
+                                       sym.trigsimp(angular[1, 0])]))
+        velocities = sym.Matrix.hstack(*columns)
+        inverse = velocities.inv().applyfunc(sym.trigsimp)
+        inverse_inertia = sym.diag(*[1/sym.sympify(moment) for moment in moments])
+        return sym.Array((inverse * inverse_inertia * inverse.T).applyfunc(sym.trigsimp))
+
+    @classmethod
+    def pseudopotential_from_metric(cls, coordinates, gmatrix, volume_element=None):
+        r"""Flat-measure potential for a Laplace--Beltrami kinetic operator.
+
+        ``gmatrix`` is the contravariant inverse mass tensor ``G``. The default
+        volume element is ``w = 1/sqrt(det(G))``; a caller may specify ``w`` for
+        an already reduced coordinate measure. On a nonsingular chart the
+        transformation ``chi = sqrt(w) psi`` gives
+        ``T = -1/2 d_i G_ij d_j + Vprime`` with
+        ``Vprime = 1/4 d_i(G_ij d_j log(w)) + 1/8 d_i log(w) G_ij d_j log(w)``.
+        Units assume hbar=1. This is the energy, including its full prefactor,
+        rather than the eight-times-energy convention of the primitive ``vp``.
+        """
+        sym = cls.sym
+        coordinates = tuple(coordinates)
+        metric = sym.Matrix(gmatrix.tolist() if hasattr(gmatrix, 'tolist') else gmatrix)
+        if metric.shape != (len(coordinates), len(coordinates)):
+            raise ValueError('gmatrix dimensions must match the coordinates')
+        log_volume = (-sym.log(metric.det())/2 if volume_element is None
+                      else sym.log(sym.sympify(volume_element)))
+        gradient = sym.Matrix([sym.simplify(sym.diff(log_volume, coordinate))
+                               for coordinate in coordinates])
+        flux = metric * gradient
+        divergence = sum(sym.diff(flux[i], coordinate) for i, coordinate in enumerate(coordinates))
+        return sym.trigsimp(divergence/4 + (gradient.T * flux)[0]/8)
+
+    @classmethod
     def g_matrix(cls, coord_specs, return_function=False, return_matrix=True, method='lookup'):
         ndim = len(coord_specs)
         rows, cols = np.triu_indices(ndim)

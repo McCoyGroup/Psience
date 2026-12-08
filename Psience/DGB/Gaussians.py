@@ -527,7 +527,7 @@ class DGBGaussians:
                 full_good_pos = np.concatenate(pivots)
                 logger.log_print("pruned {nD} Gaussians", nD=len(potential_values) - len(full_good_pos))
         else:
-            if cutoff is not None:
+            if cutoff is None:
                 cutoff = self.default_energy_cutoff
             with logger.block(tag="pruning Gaussians with energies larger than {ec} cm-1",
                               ec=np.round(cutoff * UnitsData.hartrees_to_wavenumbers, 3)

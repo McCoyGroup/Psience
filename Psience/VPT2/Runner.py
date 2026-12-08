@@ -702,7 +702,8 @@ class VPTStateSpace:
         # else:
         #     raise NotImplementedError("don't know what to do with degeneracy spec {}".format(degeneracy_specs))
 
-    def filter_generator(self, target_property, order=2, initial_states=None, postfilters=None):
+    def filter_generator(self, target_property, order=2, initial_states=None, postfilters=None,
+                         complete_resonance_property_spaces=True):
         """
         **LLM Docstring**
 
@@ -719,6 +720,17 @@ class VPTStateSpace:
         :return: the constructed filter-generating function
         :rtype: callable
         """
+        def planner_options(opts):
+            # A solver can override the option on an already constructed runner.
+            enabled = opts.pop('complete_resonance_property_spaces',
+                               complete_resonance_property_spaces)
+            opts['complete_resonance_property_spaces'] = enabled
+            if enabled:
+                opts.setdefault('degenerate_spaces', self.degenerate_states)
+            else:
+                opts.pop('degenerate_spaces', None)
+            return opts
+
         def filter(states, **opts):
             """
             **LLM Docstring**
@@ -732,6 +744,7 @@ class VPTStateSpace:
             :return: the constructed state-space filter
             :rtype: BasisStateSpaceFilter
             """
+            opts = planner_options(opts)
             return self.get_state_space_filter(states,
                                                initial_states=initial_states,
                                                target=target_property,
@@ -739,12 +752,15 @@ class VPTStateSpace:
                                                **opts
                                                )
         filter.target_property = target_property
+        filter.complete_resonance_property_spaces = complete_resonance_property_spaces
+        filter._resonance_property_space_options = True
         filter.correction_filter = PropertyCorrectionFilter.from_property(
             self.states, initial_space=initial_states, order=order,
-            target_property=target_property)
-        filter.estimate_storage = lambda states: self.get_state_space_filter(
+            target_property=target_property, degenerate_spaces=self.degenerate_states,
+            complete_resonance_property_spaces=complete_resonance_property_spaces)
+        filter.estimate_storage = lambda states, **opts: self.get_state_space_filter(
             states, initial_states=initial_states, target=target_property, order=order,
-            postfilters=postfilters, estimate=True)
+            postfilters=postfilters, estimate=True, **planner_options(opts))
         return filter
     def get_filter(self, target_property, order=2, initial_states=None, postfilters=None):
         """
@@ -824,7 +840,10 @@ class VPTStateSpace:
                 ],
                 None,
                 order=order,
-                postfilters=postfilters, compact=opts.get('compact',False)
+                postfilters=postfilters, compact=opts.get('compact',False),
+                complete_resonance_property_spaces=opts.get('complete_resonance_property_spaces',True),
+                **({'degenerate_spaces':opts['degenerate_spaces']}
+                   if opts.get('complete_resonance_property_spaces',True) and 'degenerate_spaces' in opts else {})
                 # [
                 #     # (),
                 #     # (),
@@ -1292,6 +1311,7 @@ class VPTSolverOptions:
         "handle_strong_couplings",
         "project_new_state_resonances",
         "strong_coupling_property_filter",
+        "complete_resonance_property_spaces",
         "strong_coupling_correction_filter",
         # "strong_coupling_test_modes",
         # "strong_couplings_state_filter",
@@ -1335,7 +1355,8 @@ class VPTSolverOptions:
                  strong_coupling_property_filter=None,
                  strong_coupling_correction_filter=None,
                  evaluation_mode=None,
-                 project_new_state_resonances=None
+                 project_new_state_resonances=None,
+                 complete_resonance_property_spaces=None
                  ):
         """
         :param evaluation_mode: Omitted/None preserves all current stored paths, including H(0).
@@ -1387,6 +1408,10 @@ class VPTSolverOptions:
         :type zero_order_energy_corrections: dict
         :param check_overlap: whether or not to ensure states are normalized in the VPT
         :type check_overlap: bool default:True
+        :param complete_resonance_property_spaces: rebuild property support by default
+            for all references after resonance discovery and retaining resolved peer paths.
+            Set False to recover the previous, cheaper filtering behavior.
+        :type complete_resonance_property_spaces: bool
         :param project_new_state_resonances: opt in to one final projection-only pass for
             strong partners of discovery-added states outside the retained state list.
             Does not extend the basis or final resonance Hamiltonians.
@@ -1439,6 +1464,7 @@ class VPTSolverOptions:
             sparse_low_order_corrections=sparse_low_order_corrections,
             evaluation_mode=evaluation_mode,
             strong_coupling_property_filter=strong_coupling_property_filter,
+            complete_resonance_property_spaces=complete_resonance_property_spaces,
             strong_coupling_correction_filter=strong_coupling_correction_filter
         )
 
@@ -1555,7 +1581,9 @@ class VPTRunner:
                     initial_space=self.initial_states.states,
                     target_property=self.target_property,
                     property_rules=strong_coupling_property_rules,
-                    order=self.pt_opts.opts.get('order', 2)))
+                    order=self.pt_opts.opts.get('order', 2),
+                    degenerate_spaces=self.states.degenerate_states,
+                    complete_resonance_property_spaces=self.pt_opts.opts.get('complete_resonance_property_spaces',True)))
 
     def get_Hamiltonian(self):
         """
@@ -2084,7 +2112,8 @@ class VPTRunner:
             par.ops['state_space_filters'] = states.filter_generator(target_property,
                                                                      initial_states=initial_states.state_list if initial_states is not None else None,
                                                                      order=order,
-                                                                     postfilters=basis_filters
+                                                                     postfilters=basis_filters,
+                                                                     complete_resonance_property_spaces=opts.get('complete_resonance_property_spaces',True)
                                                                      )
 
         if extended_space_target_property is not None:
@@ -2097,7 +2126,8 @@ class VPTRunner:
                     extended_space_target_property,
                     initial_states=initial_states.state_list if initial_states is not None else None,
                     order=order,
-                    postfilters=basis_filters
+                    postfilters=basis_filters,
+                                                                     complete_resonance_property_spaces=opts.get('complete_resonance_property_spaces',True)
                 )
         if 'extended_state_space_postprocessor' not in opts:
             par.ops['extended_state_space_postprocessor'] = cls._matrix_element_filler
@@ -2209,7 +2239,9 @@ class VPTRunner:
                     target_property=('wavefunctions' if target_property == 'wavefunctions' or
                         (rules is None and operators is not None) else
                         'intensities' if calculate_intensities else 'frequencies'),
-                    order=runner.pt_opts.opts.get('order', 2), property_rules=rules))
+                    order=runner.pt_opts.opts.get('order', 2), property_rules=rules,
+                    degenerate_spaces=runner.states.degenerate_states,
+                    complete_resonance_property_spaces=runner.pt_opts.opts.get('complete_resonance_property_spaces',True)))
 
         logger = runner.hamiltonian.logger
         state_prepper = lambda a: VPTStateMaker.format_states(a, state_formatting)

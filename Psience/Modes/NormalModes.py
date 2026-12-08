@@ -293,7 +293,8 @@ class ReactionPathModes(NormalModes):
                      zero_gradient_cutoff=None,
                      use_max_gradient_cutoff=True,
                      gradient_check_transformation=None,
-                     return_indices=False
+                     return_indices=False,
+                     reaction_path=None
                      ):
         """
         **LLM Docstring**
@@ -382,12 +383,26 @@ class ReactionPathModes(NormalModes):
         if gradient_check_transformation is not None:
             print(gradient_check_transformation)
             raw_grad = nput.tensor_reexpand(gradient_check_transformation, [gradient])
-        gradient = g12 @ gradient
+        if reaction_path is None:
+            gradient = g12 @ gradient
+        else:
+            # reaction_path is a coordinate displacement dq/ds, unlike the
+            # covariant energy gradient. Its Euclidean mass-weighted direction
+            # is G^(-1/2) dq/ds, including at a stationary point.
+            direction = np.asanyarray(reaction_path)
+            dimension = f_matrix.shape[-1]
+            direction = direction.reshape((-1, dimension, 1))
+            direction = np.broadcast_to(direction, (len(f_matrix), dimension, 1))
+            gradient = gi12 @ direction
+            if projector is not None:
+                gradient = projector @ gradient
+            if np.any(nput.vec_norms(gradient, axis=1) < 1.e-14):
+                raise ValueError("reaction_path must have a nonzero unconstrained direction")
         check_grad = g12 @ raw_grad
 
         grad_norm = nput.vec_norms(gradient, axis=1)
         check_norm = nput.vec_norms(check_grad, axis=1)
-        if zero_gradient_cutoff is not None:
+        if zero_gradient_cutoff is not None and reaction_path is None:
             if use_max_gradient_cutoff:
                 regular_mode_pos = np.where(np.max(np.abs(raw_grad), axis=1) < zero_gradient_cutoff)
             else:
@@ -444,8 +459,10 @@ class ReactionPathModes(NormalModes):
             gi12 = gi12[rem_pos,]
             g12 = g12[rem_pos,]
             gradient_inv = np.moveaxis(gradient, -1, -2)
-            f_grad = gradient_inv @ f_matrix @ np.moveaxis(gradient_inv, -1, -2)
-            grad_g = np.moveaxis(gradient, -1, -2) @ g_matrix @ gradient
+            # Curvature along a unit mass-weighted direction must use the
+            # mass-weighted Hessian, not a Cartesian Rayleigh quotient times
+            # a separately averaged inverse mass (incorrect for mixed masses).
+            f_grad = gradient_inv @ g12 @ f_matrix @ g12 @ gradient
             if not mass_weighted:
                 gradient = gi12 @ gradient
                 gradient_inv = gradient_inv @ g12
@@ -469,8 +486,8 @@ class ReactionPathModes(NormalModes):
                     else:
                         freqs, modes, inv = np.array(freqs_), np.array(modes_), np.array(inv_)
 
-            rows, cols = np.diag_indices(grad_g.shape[-1])
-            loc_2 = f_grad[..., rows, cols] * grad_g[..., rows, cols]
+            rows, cols = np.diag_indices(f_grad.shape[-1])
+            loc_2 = f_grad[..., rows, cols]
             freq = np.sign(loc_2) * np.sqrt(np.abs(loc_2))
 
             if isinstance(freqs, list):
@@ -604,6 +621,7 @@ class ReactionPathModes(NormalModes):
             zero_gradient_cutoff=None,
             gradient_check_transformation=None,
             return_status=False,
+            reaction_path=None,
             **opts
     ):
         """
@@ -628,7 +646,8 @@ class ReactionPathModes(NormalModes):
             projector=projector,
             zero_gradient_cutoff=zero_gradient_cutoff,
             gradient_check_transformation=gradient_check_transformation,
-            return_indices=True
+            return_indices=True,
+            reaction_path=reaction_path
         )
         if mode_data is None:
             return None
@@ -666,6 +685,7 @@ class ReactionPathModes(NormalModes):
                       return_status=False,
                       gradient_check_internals=None,
                       gradient_check_transformation=None,
+                      reaction_path=None,
                       **opts
                       ):
         """
@@ -695,6 +715,11 @@ class ReactionPathModes(NormalModes):
         :type gradient_check_internals: object | None
         :param gradient_check_transformation: an optional coordinate-transformation expansion used only to test the gradient against the zero-gradient cutoff
         :type gradient_check_transformation: list[np.ndarray] | None
+        :param reaction_path: optional Cartesian displacement dq/ds (flat or atoms-by-3),
+            in the same frame as mol.coords. Supplying it fixes the projected
+            direction even at a stationary point. The first returned mode is
+            that direction; remaining modes are orthogonal in the mass metric.
+            Internal-coordinate reaction_path input is not supported.
         :param opts: extra options forwarded to `from_grad_fg`
         :type opts: dict
         :return: the constructed reaction-path modes, or `(modes, status)` if `return_status` is set
@@ -710,6 +735,8 @@ class ReactionPathModes(NormalModes):
             potential_derivatives = mol.potential_derivatives
             if potential_derivatives is None and mol.energy_evaluator is not None:
                 potential_derivatives = mol.calculate_energy(order=2)[1:]
+        if reaction_path is not None and use_internals:
+            raise ValueError("explicit reaction_path currently requires Cartesian coordinates")
         if use_internals:
             hess = nput.tensor_reexpand(
                 mol.get_cartesians_by_internals(1, strip_embedding=True, reembed=True),
@@ -749,6 +776,8 @@ class ReactionPathModes(NormalModes):
                 mw_inv = np.diag(np.repeat(np.sqrt(masses), 3))
                 proj = mw_inv @ proj @ mw
                 hess = proj @ hess @ proj.T
+                if reaction_path is not None:
+                    reaction_path = proj.T @ np.asarray(reaction_path).reshape(-1)
                 if zero_freq_cutoff is None:
                     zero_freq_cutoff = cls.default_projected_zero_freq_cutoff
                     if zero_freq_cutoff is None:
@@ -765,6 +794,7 @@ class ReactionPathModes(NormalModes):
                 zero_freq_cutoff=zero_freq_cutoff,
                 zero_gradient_cutoff=zero_gradient_cutoff,
                 return_status=return_status,
+                reaction_path=reaction_path,
                 gradient_check_transformation=gradient_check_transformation,
                 **opts
             )

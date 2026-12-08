@@ -14,7 +14,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from .HarmonicOscillator import HarmonicOscillatorProductBasis
-from .StateSpaces import BasisStateSpace
+from .StateSpaces import BasisStateSpace, BraKetSpace
 
 __all__ = [
     "ContractedBasisHarmonicRepresentation",
@@ -102,6 +102,7 @@ class ContractedBasisHarmonicRepresentation:
         self.basis_operator_coupling = basis_operator_coupling
         self.operator_couplings = tuple(operator_couplings or ())
         self._operator_matrices = None
+        self._targeted_pair_cache = {}
         self.operator_settings = {} if operator_settings is None else operator_settings
 
         self._coupled_space = None
@@ -109,23 +110,23 @@ class ContractedBasisHarmonicRepresentation:
 
     # -- building a single order's `Representation` -------------------------
 
-    def _potential_term_representation(self, order, coeffs, name=None):
+    def _potential_term_representation(self, order, coeffs, name=None, **settings):
         """order o -> o factors of 'x', axes = direct correspondence"""
         terms = ["x"] * order
         axes = [list(range(order)), list(range(order))]
         norm = 1.0 / math.factorial(order)
         return norm * self.basis.representation(
-            *terms, coeffs=coeffs, axes=axes, name=name, **self.operator_settings
+            *terms, coeffs=coeffs, axes=axes, name=name, **(self.operator_settings | settings)
         )
 
-    def _kinetic_term_representation(self, order, coeffs, name=None):
+    def _kinetic_term_representation(self, order, coeffs, name=None, **settings):
         """order o -> ['p'] + ['x']*o + ['p'], VPT2-style p Q...Q p sandwich"""
         terms = ["p"] + ["x"] * order + ["p"]
         naxes = order + 2
         axes = [list(range(naxes)), list(range(naxes))]
         norm = 1.0 / (2 * math.factorial(order)) if order > 0 else 0.5
         return norm * self.basis.representation(
-            *terms, coeffs=coeffs, axes=axes, name=name, **self.operator_settings
+            *terms, coeffs=coeffs, axes=axes, name=name, **(self.operator_settings | settings)
         )
 
     # -- combining a whole coupling_expansion into one Representation ------
@@ -205,18 +206,58 @@ class ContractedBasisHarmonicRepresentation:
 
     # -- realizing blocks and the total matrix ------------------------------
 
-    def _matrix_from_representation(self, rep, assume_symmetric=None):
-        # Different terms can have different selection rules. A space cached
-        # from the first block can silently omit later odd/even couplings.
-        coupled_space = rep.get_transformed_space(
-            self.state_space, filter_space=self.state_space
-        )[0]
+    def _targeted_brakets(self, dimensions, assume_symmetric):
+        """All retained pairs agreeing outside an operator's active modes.
+
+        Native representations evaluate the matrix elements, including zeros
+        inside this conservative support. Mode-pair tables are reusable across
+        coordinate and momentum monomials with the same spectator modes.
+        """
+        dimensions = tuple(sorted(set(int(i) for i in dimensions)))
+        if dimensions not in self._targeted_pair_cache:
+            spectators = np.delete(np.arange(self.state_space.ndim), dimensions)
+            excitations = self.state_space.excitations
+            if len(spectators):
+                _, groups = np.unique(excitations[:, spectators], axis=0, return_inverse=True)
+            else:
+                groups = np.zeros(len(excitations), dtype=int)
+            order = np.argsort(groups, kind='stable')
+            splits = np.r_[0, np.flatnonzero(np.diff(groups[order]))+1, len(order)]
+            rows = [np.arange(len(excitations))]
+            columns = [rows[0]]
+            for start, stop in zip(splits[:-1], splits[1:]):
+                if stop-start > 1:
+                    members = order[start:stop]
+                    i, j = np.triu_indices(len(members), 1)
+                    rows.append(members[i]); columns.append(members[j])
+            self._targeted_pair_cache[dimensions] = (np.concatenate(rows), np.concatenate(columns))
+        rows, columns = self._targeted_pair_cache[dimensions]
+        if not assume_symmetric:
+            off = rows != columns
+            rows, columns = (np.r_[rows, columns[off]], np.r_[columns, rows[off]])
+        # Cache canonical state indices once before repeated indexed takes.
+        _ = self.state_space.indices
+        return BraKetSpace(self.state_space.take_subspace(rows), self.state_space.take_subspace(columns))
+
+    def _matrix_from_representation(self, rep, assume_symmetric=None, target_dimensions=None, sparse=False):
         if assume_symmetric is None:
             assume_symmetric = self.basis_operator_coupling is None
+        if target_dimensions is None:
+            # General operators can change different modes at different orders.
+            coupled_space = rep.get_transformed_space(
+                self.state_space, filter_space=self.state_space)[0]
+        else:
+            coupled_space = self._targeted_brakets(target_dimensions, assume_symmetric)
         mat = rep.get_representation_matrix(
             coupled_space, self.state_space, zero_element_warning=False,
-            assume_symmetric=assume_symmetric
+            assume_symmetric=assume_symmetric, remove_duplicates=target_dimensions is None,
+            clear_operator_caches=target_dimensions is None,
+            clear_sparse_caches=target_dimensions is None
         )
+        if sparse:
+            matrix = mat.ascsr()
+            matrix.eliminate_zeros()
+            return matrix
         return mat.asarray()
 
     def _get_operator_matrices(self):
@@ -227,8 +268,16 @@ class ContractedBasisHarmonicRepresentation:
                 external = sp.csr_matrix(external)
                 if external.shape != (self.n_states, self.n_states):
                     raise ValueError("operator coupling matrix must use the contracted-state dimension")
+                target_dimensions = None
+                coefficients = getattr(getattr(operator, 'operator', None), 'coeffs', None)
+                if (isinstance(coefficients, np.ndarray) and coefficients.ndim == 1
+                        and coefficients.shape == (self.state_space.ndim,)):
+                    target_dimensions = np.flatnonzero(coefficients)
+                    if not len(target_dimensions):
+                        target_dimensions = None
                 matrices.append((external, sp.csr_matrix(
-                    self._matrix_from_representation(operator, assume_symmetric=False))))
+                    self._matrix_from_representation(operator, assume_symmetric=False,
+                        target_dimensions=target_dimensions, sparse=True))))
             self._operator_matrices = matrices
         return self._operator_matrices
 
@@ -483,7 +532,30 @@ class ContractedDVRHarmonicRepresentation(ContractedBasisHarmonicRepresentation)
             return super().build_total_matrix()
         n_ho_states = len(self.state_space.indices)
         dimension = self.n_states * n_ho_states
-        matrix = sp.csr_matrix((dimension, dimension))
+        # Accumulate sparse terms in a balanced tree. Repeatedly adding each
+        # small term to the full matrix would revisit its growing support for
+        # every monomial, which is costly for a many-mode harmonic bath.
+        partial_matrices = []
+        def add_term(term):
+            level = 0
+            while level < len(partial_matrices) and partial_matrices[level] is not None:
+                term = partial_matrices[level] + term
+                partial_matrices[level] = None
+                level += 1
+            if level == len(partial_matrices):
+                partial_matrices.append(term)
+            else:
+                partial_matrices[level] = term
+        # Exchanging modes whose occupation columns are identical leaves every
+        # retained state unchanged. Their projected monomials are therefore
+        # identical (while repeated and distinct mode indices remain separate).
+        # This is useful for energy-selected spaces containing many high-frequency
+        # vacuum modes; no term or virtual transition is dropped by this cache.
+        occupation_classes = None
+        if isinstance(self.basis, HarmonicOscillatorProductBasis):
+            _, occupation_classes = np.unique(self.state_space.excitations.T,
+                                               axis=0, return_inverse=True)
+        operator_cache = {}
         sources = []
         if self.coupling_potential is not None:
             sources.append(('potential', self._get_potential_matrix_elements()))
@@ -502,15 +574,34 @@ class ContractedDVRHarmonicRepresentation(ContractedBasisHarmonicRepresentation)
                     if kind == 'potential' and order == 0:
                         operator = sp.eye(n_ho_states, format='csr')
                     else:
-                        coefficient = np.zeros(component_shape)
-                        coefficient[indices] = 1.
-                        rep = (self._potential_term_representation(order, coefficient)
-                               if kind == 'potential' else
-                               self._kinetic_term_representation(order, coefficient))
-                        operator = sp.csr_matrix(self._matrix_from_representation(rep))
-                    matrix = matrix + sp.kron(sp.csr_matrix(external), operator, format='csr')
+                        if occupation_classes is None:
+                            key = (kind, order, indices)
+                        else:
+                            aliases = {}
+                            monomial_indices = indices
+                            if kind == 'potential' or (kind == 'kinetic' and order == 0):
+                                monomial_indices = sorted(indices, key=lambda i:(occupation_classes[i], i))
+                            pattern = tuple((int(occupation_classes[i]),
+                                             aliases.setdefault(i, len(aliases))) for i in monomial_indices)
+                            key = (kind, order, pattern)
+                        operator = operator_cache.get(key)
+                        if operator is None:
+                            coefficient = np.zeros(component_shape)
+                            coefficient[indices] = 1.
+                            rep = (self._potential_term_representation(order, coefficient, contraction_method='direct')
+                                   if kind == 'potential' else
+                                   self._kinetic_term_representation(order, coefficient, contraction_method='direct'))
+                            operator = sp.csr_matrix(self._matrix_from_representation(
+                                rep, target_dimensions=np.unique(indices), sparse=True))
+                            operator_cache[key] = operator
+                    if operator.nnz:
+                        add_term(sp.kron(sp.csr_matrix(external), operator, format='csr'))
         for external, operator in self._get_operator_matrices():
-            matrix = matrix + sp.kron(external, operator, format='csr')
+            add_term(sp.kron(external, operator, format='csr'))
+        matrix = sp.csr_matrix((dimension, dimension))
+        for partial in partial_matrices:
+            if partial is not None:
+                matrix = matrix + partial
         return matrix
 
     def _infer_n_ho(self):

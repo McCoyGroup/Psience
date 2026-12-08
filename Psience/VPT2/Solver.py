@@ -11,7 +11,7 @@ from McUtils.Parallelizers import Parallelizer, SerialNonParallelizer
 from McUtils.Data import UnitsData
 from McUtils.Combinatorics import LatticePathGenerator
 
-from ..BasisReps import (
+from ..BasisReps import (PropertyCorrectionFilter,
     Representation, BasisStateSpace, BasisMultiStateSpace,
     SelectionRuleStateSpace, BasisStateSpaceFilter, HarmonicOscillatorProductBasis, StateMaker
 )
@@ -35,6 +35,7 @@ class PerturbationTheorySolver:
     Supports degenerate and non-degenerate PT.
     """
 
+    complete_resonance_property_spaces = False  # Preserve older saved solvers.
     evaluation_mode = None  # Old restored solvers retain their existing backend.
     default_wavefunction_workspace_bytes = 64*1024**2
     state_formatting = 'quanta'
@@ -107,7 +108,8 @@ class PerturbationTheorySolver:
                  state_formatting='quanta',
                  state_space_flush_buffer=None,
                  evaluation_mode=None,
-                 project_new_state_resonances=False
+                 project_new_state_resonances=False,
+                 complete_resonance_property_spaces=True
                  ):
         """
 
@@ -172,9 +174,17 @@ class PerturbationTheorySolver:
         self.state_space_block_size = int(state_space_block_size)
         if self.state_space_block_size < 1:
             raise ValueError('state_space_block_size must be positive')
+        if not isinstance(complete_resonance_property_spaces, (bool, np.bool_)):
+            raise TypeError('complete_resonance_property_spaces must be boolean')
+        self.complete_resonance_property_spaces = bool(complete_resonance_property_spaces)
+        native_planner_options = (
+            dict(complete_resonance_property_spaces=self.complete_resonance_property_spaces,
+                 degenerate_spaces=degenerate_states)
+            if getattr(state_space_filters, '_resonance_property_space_options', False)
+            else {})
         estimator = getattr(state_space_filters, 'estimate_storage', None)
         if estimator is not None:
-            self.state_space_estimate = dict(estimator(states),target_property=getattr(state_space_filters,'target_property',None))
+            self.state_space_estimate = dict(estimator(states, **native_planner_options),target_property=getattr(state_space_filters,'target_property',None))
         else:
             rules = [getattr(p, 'selection_rules', None) or
                      states.basis.selection_rules(*['x']*(h+2))
@@ -223,7 +233,7 @@ class PerturbationTheorySolver:
         if isinstance(state_space_filters, (types.FunctionType, types.MethodType, types.LambdaType)):
             self.state_space_filter_generator = state_space_filters
             self.state_space_filters = BasisStateSpaceFilter.from_data(states, self.state_space_filter_generator(
-                states, **({'compact':True} if getattr(state_space_filters,'estimate_storage',None) is not None and self._state_space_store is not None else {})))
+                states, **native_planner_options, **({'compact':True} if getattr(state_space_filters,'estimate_storage',None) is not None and self._state_space_store is not None else {})))
         else:
             self.state_space_filter_generator = None
             self.state_space_filters = BasisStateSpaceFilter.from_data(states, state_space_filters)
@@ -246,6 +256,17 @@ class PerturbationTheorySolver:
         if self.strong_coupling_correction_filter is None:
             self.strong_coupling_correction_filter = getattr(
                 state_space_filters, 'correction_filter', None)
+        screen = self.strong_coupling_correction_filter
+        if type(screen) is PropertyCorrectionFilter and (
+                self.complete_resonance_property_spaces
+                or screen.complete_resonance_property_spaces != self.complete_resonance_property_spaces):
+            # Rebind owned screens, never mutate a shared generator or callback.
+            self.strong_coupling_correction_filter = PropertyCorrectionFilter(
+                screen.initial_space, screen.target_space, screen.perturbation_rules,
+                screen.property_rules, order=screen.order, unfiltered=screen.unfiltered,
+                degenerate_spaces=(degenerate_states if degenerate_states is not None
+                                   else getattr(screen, 'degenerate_spaces', None)),
+                complete_resonance_property_spaces=self.complete_resonance_property_spaces)
         self.target_property_rules=target_property_rules
 
         self.logger = logger
@@ -1118,21 +1139,29 @@ class PerturbationTheorySolver:
                 existing_spaces = {self.perts[0]:None}
                 for p,cs in zip(self.perts[1:], self.coupled_states):
                     existing_spaces[p] = ({None:cs}, cs)
+                generator = (self.extended_state_space_filter_generator
+                             or self.state_space_filter_generator)
+                # Only native, opted-in planners have the peer-support contract.
+                native = getattr(generator, '_resonance_property_space_options', False)
+                complete = self.complete_resonance_property_spaces and native
+                references = self.states.union(new_targets) if complete else new_targets
+                group_opts = (dict(complete_resonance_property_spaces=self.complete_resonance_property_spaces,
+                                   degenerate_spaces=degenerate_states) if native else {})
                 if self.extended_state_space_filter_generator is not None:
-                    filters = BasisStateSpaceFilter.from_data(new_targets,
-                                                              self.extended_state_space_filter_generator(new_targets, check_subspaces=False, **({'compact':True} if self._state_space_store is not None and getattr(self.extended_state_space_filter_generator,'estimate_storage',None) is not None else {}))
+                    filters = BasisStateSpaceFilter.from_data(references,
+                                                              self.extended_state_space_filter_generator(references, check_subspaces=False, **group_opts, **({'compact':True} if self._state_space_store is not None and getattr(self.extended_state_space_filter_generator,'estimate_storage',None) is not None else {}))
                                                               )
                 elif self.state_space_filter_generator is not None:
-                    filters = BasisStateSpaceFilter.from_data(new_targets,
-                                                              self.state_space_filter_generator(new_targets, check_subspaces=False, **({'compact':True} if self._state_space_store is not None and getattr(self.state_space_filter_generator,'estimate_storage',None) is not None else {}))
+                    filters = BasisStateSpaceFilter.from_data(references,
+                                                              self.state_space_filter_generator(references, check_subspaces=False, **group_opts, **({'compact':True} if self._state_space_store is not None and getattr(self.state_space_filter_generator,'estimate_storage',None) is not None else {}))
                                                               )
                 else:
                     filters = None #TODO: is this really the right choice...?
-                new_spaces = self.load_coupled_spaces([new_targets],
+                new_spaces = self.load_coupled_spaces([references],
                                                       filter_spaces=filters
                                                       )#, spaces=existing_spaces)
                 if self.extended_state_space_postprocessor is not None:
-                    new_spaces = self.extended_state_space_postprocessor(new_targets, new_spaces, degenerate_states)
+                    new_spaces = self.extended_state_space_postprocessor(references, new_spaces, degenerate_states)
                 self.states = self.states.union(new_targets)
 
                 if all(n is None for n in new_spaces):
@@ -2485,40 +2514,61 @@ class PerturbationTheorySolver:
 
     def _extend_strong_coupling_spaces(self, spec, degenerate_states, states):
         """Extend representations after finalized groups no longer need amplitudes."""
-        if spec.extend_spaces:
-            missing = degenerate_states.to_single().difference(states)
-            if len(missing) > 0:
-                with self.logger.block(tag='new states'):
-                    self.logger.log_print(
-                        missing.excitations,
-                        message_prepper=lambda a: StateMaker.format_states(a, self.state_formatting)
-                    )
-                extended_spaces = self.extend_state_spaces(missing, degenerate_states=degenerate_states)
-                if extended_spaces is not None:
-                    new_perts = self.extend_VPT_representations(*extended_spaces)
-                    # new_perts2 = self.get_VPT_representations()
-                    # diffs = [x.asarray()-y.asarray() for x,y in zip(new_perts, new_perts2)]
-                    # raise Exception(
-                    #     [[np.min(d), np.max(d)] for d in diffs]
-                    # )
+        if self.complete_resonance_property_spaces:
+            generator = self.extended_state_space_filter_generator or self.state_space_filter_generator
+            refresh = getattr(generator, '_resonance_property_space_options', False)
+            missing = (degenerate_states.to_single().difference(states) if spec.extend_spaces
+                       else states.take_subspace(np.array([],dtype=int)))
+            # Refresh the correction screen by replacement, preserving custom callbacks.
+            screen = self.strong_coupling_correction_filter
+            if type(screen) is PropertyCorrectionFilter and screen.complete_resonance_property_spaces:
+                self.strong_coupling_correction_filter = PropertyCorrectionFilter(
+                    screen.initial_space, self.states.union(missing), screen.perturbation_rules,
+                    screen.property_rules, order=screen.order, unfiltered=screen.unfiltered,
+                    degenerate_spaces=degenerate_states, complete_resonance_property_spaces=True)
+            if len(missing) or refresh:
+                extended = self.extend_state_spaces(missing, degenerate_states=degenerate_states)
+                if extended is not None:
+                    self.representations = self.PastIndexableTuple(self.extend_VPT_representations(*extended))
                     self._zo_engs = None
-                    self.representations = perturbations = self.PastIndexableTuple(new_perts)
-                    flat_total_space = self.flat_total_space
-                    N = self.total_space_dim
+                states = states.union(missing)
+            perturbations = self.representations
+            flat_total_space = self.flat_total_space
+            N = self.total_space_dim
+        else:
+            if spec.extend_spaces:
+                missing = degenerate_states.to_single().difference(states)
+                if len(missing) > 0:
+                    with self.logger.block(tag='new states'):
+                        self.logger.log_print(
+                            missing.excitations,
+                            message_prepper=lambda a: StateMaker.format_states(a, self.state_formatting)
+                        )
+                    extended_spaces = self.extend_state_spaces(missing, degenerate_states=degenerate_states)
+                    if extended_spaces is not None:
+                        new_perts = self.extend_VPT_representations(*extended_spaces)
+                        # new_perts2 = self.get_VPT_representations()
+                        # diffs = [x.asarray()-y.asarray() for x,y in zip(new_perts, new_perts2)]
+                        # raise Exception(
+                        #     [[np.min(d), np.max(d)] for d in diffs]
+                        # )
+                        self._zo_engs = None
+                        self.representations = perturbations = self.PastIndexableTuple(new_perts)
+                        flat_total_space = self.flat_total_space
+                        N = self.total_space_dim
+                    else:
+                        flat_total_space = self.flat_total_space
+                        N = self.total_space_dim
+                        perturbations = self.representations
+                    states = states.union(missing)
                 else:
                     flat_total_space = self.flat_total_space
                     N = self.total_space_dim
                     perturbations = self.representations
-                states = states.union(missing)
             else:
                 flat_total_space = self.flat_total_space
                 N = self.total_space_dim
                 perturbations = self.representations
-        else:
-            flat_total_space = self.flat_total_space
-            N = self.total_space_dim
-            perturbations = self.representations
-
         return states, perturbations, flat_total_space, N
 
     def _get_final_state_projections(self, sc, corrs, states):

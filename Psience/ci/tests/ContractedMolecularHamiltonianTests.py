@@ -76,5 +76,73 @@ class ContractedMolecularHamiltonianTests(unittest.TestCase):
                        for i in range(5) for j in range(5)])[:6]
         np.testing.assert_allclose(actual,exact,atol=2.e-7,rtol=0)
 
+    def test_energy_selected_sparse_assembly_includes_vacuum_mode_terms(self):
+        basis=HarmonicOscillatorProductBasis(5)
+        states=BasisStateSpace(basis,[[0,0,0,0,0],[1,0,0,0,0],
+            [0,1,0,0,0],[1,1,0,0,0],[2,0,0,0,0]])
+        rng=np.random.default_rng(710)
+        quadratic=rng.normal(size=(5,5));quadratic=(quadratic+quadratic.T)*.02
+        kinetic=rng.normal(size=(5,5));kinetic=(kinetic+kinetic.T)*.01
+        representation=ContractedDVRHarmonicRepresentation(self.wfns[:2],basis=basis,state_space=states,
+            coupling_potential=lambda q:[.01*q*q,np.broadcast_to(np.arange(5)*.01,(len(q),5)),
+                np.broadcast_to(quadratic,(len(q),5,5))],
+            coupling_kinetic=lambda q:[np.broadcast_to(kinetic,(len(q),5,5))])
+        actual=representation.build_total_matrix().toarray()
+        expected=ContractedBasisHarmonicRepresentation.build_total_matrix(representation).toarray()
+        np.testing.assert_allclose(actual,expected,atol=1e-13)
+        # Three unexcited modes still contribute their projected x^2 / p^2
+        # matrix elements; zero occupation does not remove the coordinates.
+        vacuum_basis=HarmonicOscillatorProductBasis(5)
+        vacuum=BasisStateSpace(vacuum_basis,[[0]*5])
+        only=ContractedDVRHarmonicRepresentation(self.wfns[:1],basis=vacuum_basis,state_space=vacuum,
+            coupling_potential=lambda q:[None,None,np.broadcast_to(np.eye(5),(len(q),5,5))])
+        np.testing.assert_allclose(only.build_total_matrix().toarray(),[[5/4]],atol=1e-13)
+
+    def test_identical_nonzero_occupation_columns_preserve_index_aliases(self):
+        basis=HarmonicOscillatorProductBasis(3)
+        states=BasisStateSpace(basis,[[0,0,0],[1,1,0],[2,2,0]])
+        coefficients=np.arange(27,dtype=float).reshape(3,3,3)/100
+        representation=ContractedDVRHarmonicRepresentation(self.wfns[:2],basis=basis,state_space=states,
+            coupling_potential=lambda q:[None,None,np.broadcast_to([[.1,.2,.3],[.2,.4,.5],[.3,.5,.6]],(len(q),3,3))],
+            coupling_kinetic=lambda q:[None,np.broadcast_to(coefficients,(len(q),3,3,3))])
+        actual=representation.build_total_matrix().toarray()
+        expected=ContractedBasisHarmonicRepresentation.build_total_matrix(representation).toarray()
+        np.testing.assert_allclose(actual,expected,atol=1e-13)
+
+    def test_targeted_transformations_match_unrestricted_projected_matrices(self):
+        basis=HarmonicOscillatorProductBasis(4)
+        states=BasisStateSpace(basis,[[0,0,0,0],[1,0,0,0],[0,1,0,0],
+            [2,0,0,0],[1,1,0,0],[0,0,0,1]])
+        for factors,indices in [(('x',),(0,)),(('x','x'),(0,1)),(('x','x'),(2,2)),(('p',),(3,))]:
+            coefficients=np.zeros((4,)*len(indices));coefficients[indices]=1.
+            opts={'real_momentum':True} if factors==('p',) else {}
+            operator=basis.representation(*factors,coeffs=coefficients,
+                axes=[list(range(len(indices)))]*2,contraction_method='direct',**opts)
+            full=operator.get_transformed_space(states,filter_space=states)[0]
+            representation=ContractedDVRHarmonicRepresentation(self.wfns[:1],basis=basis,state_space=states)
+            expected=operator.get_representation_matrix(full,states,zero_element_warning=False,
+                assume_symmetric=factors!=('p',)).asarray()
+            actual=representation._matrix_from_representation(operator,assume_symmetric=factors!=('p',),
+                target_dimensions=np.unique(indices))
+            np.testing.assert_allclose(actual,expected,atol=1e-13)
+
+    def test_path_centering_retains_induced_mixed_kinetic_terms(self):
+        # y -> y-a*x has unit coordinate Jacobian determinant. It removes the
+        # harmonic potential's moving center but changes the inverse masses.
+        frequency=.6;a=.3
+        basis=HarmonicOscillatorProductBasis(1)
+        external=-a*np.sqrt(frequency)*self.wfns.momentum()
+        operator=basis.representation('p',coeffs=np.ones(1),axes=[[0],[0]],real_momentum=True)
+        rep=ContractedDVRHarmonicRepresentation(self.wfns,n_ho=1,basis=basis,max_quanta=13,
+            coupling_kinetic=lambda x:[np.full((len(x),1,1),frequency*a*a)],
+            operator_couplings=[(external,operator)])
+        h=rep.build_hamiltonian(self.wfns.energies,[frequency])
+        actual=self.dvr.wavefunctions(hamiltonian=h,num_wfns=6)[0]
+        modes=NormalModes.from_fg(None,np.array([[.8**2+frequency**2*a*a,-frequency**2*a],
+            [-frequency**2*a,frequency**2]]),np.eye(2),remove_transrot=False)
+        exact=np.sort([(.5+i)*modes.freqs[0]+(.5+j)*modes.freqs[1]
+            for i in range(5) for j in range(5)])[:6]
+        np.testing.assert_allclose(actual,exact,atol=2e-7,rtol=0)
+
 
 if __name__=='__main__':unittest.main()

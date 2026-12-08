@@ -545,15 +545,38 @@ class BasisStateSpaceFilter:
 
         return full_rules
 
+    @staticmethod
+    def _degenerate_quanta_pairs(degenerate_spaces):
+        """Quanta pairs belonging to one resolved, nonsingleton reference block."""
+        pairs = set()
+        if degenerate_spaces is not None:
+            for group in degenerate_spaces:
+                if hasattr(group,'iter_excitations'):
+                    if len(group) <= 1:
+                        continue
+                    blocks = group.iter_excitations()
+                else:
+                    rows = np.asarray(group.excitations if hasattr(group,'excitations') else group,dtype=int)
+                    if rows.ndim == 1:
+                        rows = rows[None,:]
+                    if len(rows) <= 1:
+                        continue
+                    blocks = (rows,)
+                quanta = set()
+                for block in blocks:
+                    quanta.update(map(int,np.atleast_1d(np.sum(block,axis=-1))))
+                pairs.update((a,b) for a in quanta for b in quanta)
+        return pairs
+
     @classmethod
     def property_wavefunction_quanta(cls, initial_space, target_space,
-                                     perturbation_rules, property_rules, order=2):
+                                     perturbation_rules, property_rules, order=2, degenerate_spaces=None, complete_resonance_property_spaces=True):
         """Select WFC endpoints that may occur in a property expansion.
 
         This is a selection-rule screen, not a numerical VPT calculation. Reuse
         the property planner's path trees, retaining the cumulative perturbative
         order at every prefix. Prefixes include lower-order wavefunctions used
-        inside higher-order corrections. Closed energy/normalization paths keep
+        inside higher-order corrections. Closed energy/normalization paths and paths to resolved resonance peers keep
         their endpoint manifolds too: equal total quanta does not imply equal
         states. The result maps (source quanta, WFC order) to endpoint quanta.
         No Hamiltonian matrices or correction magnitudes are constructed.
@@ -563,6 +586,8 @@ class BasisStateSpaceFilter:
         _, initial = cls._build_nquanta_trees(initial_space, rules, order)
         _, target = cls._build_nquanta_trees(target_space, rules, order)
         result = {}
+        peer_quanta = (cls._degenerate_quanta_pairs(degenerate_spaces)
+                       if complete_resonance_property_spaces else set())
 
         def mark(final_quanta, paths):
             for path in paths:
@@ -577,7 +602,8 @@ class BasisStateSpaceFilter:
         for tree in (initial,target):
             for endpoints in tree:
                 for q,paths in endpoints.items():
-                    closed = [p for p in paths if sum(d for h,d in p)==0]
+                    closed = [p for p in paths if (sum(d for h,d in p)==0
+                              or (int(q-sum(d for h,d in p)),int(q)) in peer_quanta)]
                     mark(q,closed)
         if property_rules is None:
             return result
@@ -647,7 +673,9 @@ class BasisStateSpaceFilter:
                                 order=2,
                                 eliminate_negatives=True,
                                 subspace=True,
-                                check_subspaces=True
+                                check_subspaces=True,
+                                degenerate_spaces=None,
+                                complete_resonance_property_spaces=True
                                 ):
 
         # we really want to do this one at a time for every initial quanta
@@ -660,20 +688,22 @@ class BasisStateSpaceFilter:
         # with those sets built we can now figure out which property rules can connect
         # the terms at which orders
         rules = []
-        def check_zero_rule(x):
-            return (
-                sum(y[1] for y in x) == 0 # doesn't change number of quanta
-                # and # and the term will be iterated enough this rule can apply
-            )
+        peer_quanta = (cls._degenerate_quanta_pairs(degenerate_spaces)
+                       if complete_resonance_property_spaces else set())
+        def check_energy_rule(path, endpoint):
+            change = sum(y[1] for y in path)
+            # A requested effective block also returns to *peer* references.
+            # Odd-order couplings can join different total-quanta manifolds.
+            return change == 0 or (int(endpoint-change),int(endpoint)) in peer_quanta
         for k in range(order+1):
             for p1, v1 in init_places[k].items():
-                clean_v = [x for x in v1 if check_zero_rule(x)]
+                clean_v = [x for x in v1 if check_energy_rule(x,p1)]
                 if len(clean_v)>0:
                     rules.append(
                         ((p1, clean_v), None, (None, None))
                     )
             for p2, v2 in targ_places[k].items():
-                clean_v = [x for x in v2 if check_zero_rule(x)]
+                clean_v = [x for x in v2 if check_energy_rule(x,p2)]
                 if len(clean_v)>0:
                     rules.append(
                         ((None, None), None, (p2, clean_v))
@@ -743,8 +773,9 @@ class BasisStateSpaceFilter:
             )
             for k,t in full_rules.items()
         }
-        if property_rules is None:
-            new_rules[(order, 0)] = {k:((),) for k in new_rules[(order, 0)]}
+        if property_rules is None and (not complete_resonance_property_spaces
+                                     or (not peer_quanta and (order,0) in new_rules)):
+            new_rules[(order,0)] = {k:((),) for k in new_rules[(order,0)]}
         # print(new_rules, order)
 
         # # Do one final prune based on rules
@@ -906,24 +937,30 @@ class PropertyCorrectionFilter:
     """Order-aware structural screen for wavefunction-correction endpoints.
 
     Uses the same quanta-path planner as property-space generation. Closed
-    energy and normalization paths are retained as well as operator paths.
+    energy, normalization and resolved resonance-peer paths are retained as well as operator paths.
     A failed test proves the coefficient unused under these selection rules;
     a passed test does not assert a nonzero numerical operator coefficient.
     """
+    complete_resonance_property_spaces = False  # Older saved screens keep their behavior.
+
     def __init__(self, initial_space, target_space, perturbation_rules,
-                 property_rules, order=2, unfiltered=False):
+                 property_rules, order=2, unfiltered=False, degenerate_spaces=None,
+                 complete_resonance_property_spaces=True):
         self.initial_space = initial_space
         self.target_space = target_space
         self.perturbation_rules = perturbation_rules
         self.property_rules = property_rules
         self.order = order
         self.unfiltered = unfiltered
+        self.degenerate_spaces = degenerate_spaces
+        self.complete_resonance_property_spaces = complete_resonance_property_spaces
         self._uses = None
 
     @classmethod
     def from_property(cls, target_space, initial_space=None, order=2,
                       target_property='intensities', property_rules=None,
-                      perturbation_rules=None):
+                      perturbation_rules=None,degenerate_spaces=None,
+                      complete_resonance_property_spaces=True):
         if target_property not in {'intensities', 'frequencies', 'wavefunctions'}:
             raise ValueError('unknown correction-filter target: '+str(target_property))
         basis = target_space.basis
@@ -937,7 +974,8 @@ class PropertyCorrectionFilter:
                               for c in range(order+1)]
         return cls(initial_space, target_space, perturbation_rules,
                    property_rules, order=order,
-                   unfiltered=target_property == 'wavefunctions')
+                   unfiltered=target_property == 'wavefunctions',degenerate_spaces=degenerate_spaces,
+                   complete_resonance_property_spaces=complete_resonance_property_spaces)
 
     @staticmethod
     def operator_rules(basis, operators, order=2, include_intensities=True):
@@ -966,7 +1004,8 @@ class PropertyCorrectionFilter:
         if self._uses is None:
             self._uses = BasisStateSpaceFilter.property_wavefunction_quanta(
                 self.initial_space, self.target_space, self.perturbation_rules,
-                self.property_rules, order=self.order)
+                self.property_rules, order=self.order,degenerate_spaces=getattr(self,'degenerate_spaces',None),
+                complete_resonance_property_spaces=self.complete_resonance_property_spaces)
         return self._uses
 
     def __call__(self, source, endpoints, order):

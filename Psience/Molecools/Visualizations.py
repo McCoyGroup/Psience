@@ -1274,6 +1274,15 @@ class MoleculePlotter:
             ]
             # b_sty_2['color'] = 'white'
             # b_sty_1['color'] = 'white'
+        elif 0 < b[2] < 1 and render_fractional_bonds:
+            # A fractional first bond has no complete cylinder beside it.
+            # Use the same centered shortening as the fractional extra
+            # cylinder of a 1.5/2.5 bond, preserving both endpoint colors.
+            fraction = np.clip(b[2] * fractional_bond_offset, 0, 1)
+            inset = (1 - fraction) / 2
+            bond_point_list = [
+                [p1 + disp_vector * inset, p2 - disp_vector * inset, midpoint]
+            ]
         elif not render_multiple_bonds or len(b) == 2 or b[2] <= 1 or b[2] > 3:
             bond_point_list = [
                 [p1, p2, midpoint]
